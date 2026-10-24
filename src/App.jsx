@@ -16,7 +16,9 @@ const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  // Süslü parantez şart: yeni tarayıcılarda scrollTo bir Promise döndürür ve React
+  // onu temizlik fonksiyonu sanıp çağırınca sayfa geçişlerinde uygulama çöker.
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return null
 }
 
