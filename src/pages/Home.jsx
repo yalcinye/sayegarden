@@ -1,71 +1,44 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard.jsx'
-import { testimonials, categories, faqs, img } from '../data/products.js'
+import { testimonials, faqs, img } from '../data/products.js'
 import { useProducts } from '../products.jsx'
-import { Drop, Truck, Shield, Return, ChevronLeft, ChevronRight, Plus, Minus } from '../components/Icons.jsx'
-import Stars from '../components/Stars.jsx'
+import { ChevronLeft, ChevronRight, ChevronDown, Chat, Truck, Shield, Drop, Leaf } from '../components/Icons.jsx'
 
-const slides = [
-  { image: 'hero', kicker: 'Yeni sezon', title: 'Sulamayı unut,', title2: 'bitkin unutmasın.', text: 'Kendi kendini sulayan saksısında, bakım kartıyla kapına gelir.', cta: 'Hemen alışverişe başla', to: '/bitkiler' },
-  { image: 'gift', kicker: 'Hediye', title: 'Çiçekten uzun ömürlü', title2: 'bir hediye.', text: 'Kişisel notunla, fiyat etiketi olmadan, özel kutusunda.', cta: 'Hediyelik bitkiler', to: '/bitkiler?kategori=hediye' },
-  { image: 'how', kicker: 'Bakımı kolay', title: 'İlk bitkin için', title2: 'en affedici türler.', text: 'Az ışıkta bile yeşil kalan, unutulmayı seven bitkiler.', cta: 'Bakımı kolay bitkiler', to: '/bitkiler?kategori=kolay' },
-]
+const WHATSAPP = `https://wa.me/905399892929?text=${encodeURIComponent('Merhaba, bitki bakımı hakkında bir sorum var.')}`
 
-function HeroSlider() {
-  const [i, setI] = useState(0)
-  const go = (n) => setI((n + slides.length) % slides.length)
-  useEffect(() => {
-    const t = setTimeout(() => go(i + 1), 6000)
-    return () => clearTimeout(t)
-  }, [i])
+function Split({ image, title, text, cta, to, href, reverse = false, tone = 'bg-sand', icon }) {
+  const Btn = href ? 'a' : Link
+  const linkProps = href ? { href, target: '_blank', rel: 'noopener noreferrer' } : { to }
   return (
-    <section className="relative overflow-hidden bg-sand" aria-roledescription="carousel" aria-label="Kampanyalar">
-      <div className="flex transition-transform duration-700 ease-out" style={{ transform: `translateX(-${i * 100}%)` }}>
-        {slides.map((s, n) => (
-          <div key={s.image} className="relative h-[420px] w-full shrink-0 sm:h-[480px] lg:h-[540px]" aria-hidden={n !== i}>
-            <img src={img(s.image, 1800, 900)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/70 to-transparent" />
-            <div className="container-x relative flex h-full items-center sm:px-20">
-              <div className="max-w-lg">
-                <span className="inline-block bg-mint px-3 py-1 text-xs font-semibold uppercase tracking-wider text-moss-dark">{s.kicker}</span>
-                <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight text-moss-dark sm:text-5xl lg:text-6xl">
-                  {s.title}<br /><span className="font-semibold text-ink">{s.title2}</span>
-                </h1>
-                <p className="mt-4 max-w-sm text-base text-ink/75 sm:text-lg">{s.text}</p>
-                <Link to={s.to} tabIndex={n === i ? 0 : -1} className="btn-primary mt-7 rounded-full px-8 py-3.5">{s.cta} <ChevronRight width={16} height={16} /></Link>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <button onClick={() => go(i - 1)} className="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center border border-ink/70 bg-white/80 text-ink hover:bg-white sm:grid" aria-label="Önceki"><ChevronLeft /></button>
-      <button onClick={() => go(i + 1)} className="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center border border-ink/70 bg-white/80 text-ink hover:bg-white sm:grid" aria-label="Sonraki"><ChevronRight /></button>
-      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
-        {slides.map((s, n) => (
-          <button key={s.image} onClick={() => go(n)} aria-label={`Slayt ${n + 1}`} className={`h-1.5 rounded-full transition-all ${n === i ? 'w-8 bg-moss' : 'w-2 bg-ink/30'}`} />
-        ))}
+    <section className={tone}>
+      <div className={`container-x grid items-center gap-8 py-14 md:grid-cols-2 md:gap-14 lg:py-20 ${reverse ? 'md:[&>*:first-child]:order-2' : ''}`}>
+        <img src={img(image, 1000, 760)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" />
+        <div className="text-center">
+          <h2 className="h-display mx-auto max-w-sm text-4xl sm:text-5xl">{title}</h2>
+          <p className="mx-auto mt-4 max-w-xs font-ui text-[15px] leading-relaxed text-ink/75">{text}</p>
+          <Btn {...linkProps} className={icon ? 'btn-ghost mt-7' : 'btn-primary mt-7'}>{icon}{cta}</Btn>
+        </div>
       </div>
     </section>
   )
 }
 
-function ProductRow({ title, items, to }) {
-  const ref = useRef(null)
-  const scroll = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: 'smooth' })
+function Reviews() {
+  const [i, setI] = useState(0)
+  const t = testimonials[i]
+  const go = (d) => setI((i + d + testimonials.length) % testimonials.length)
   return (
-    <section className="container-x py-14">
-      <h2 className="section-title">{title}</h2>
-      <div className="relative mt-8">
-        <div ref={ref} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          {items.map((p) => (
-            <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc(25%-12px)]"><ProductCard product={p} /></div>
-          ))}
+    <section className="container-x grid items-center gap-8 py-14 md:grid-cols-2 lg:py-16">
+      <h2 className="h-display text-4xl sm:text-5xl">2.400'den fazla<br />mutlu bitki ebeveyni</h2>
+      <figure className="rounded-lg border border-ink/10 bg-white p-6 shadow-sm sm:p-8">
+        <blockquote className="min-h-[96px] text-center text-lg leading-relaxed">“{t.text}”</blockquote>
+        <div className="mt-5 flex items-center justify-between">
+          <button onClick={() => go(-1)} className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 hover:border-ink/40" aria-label="Önceki yorum"><ChevronLeft width={16} height={16} /></button>
+          <figcaption className="font-ui text-sm text-ink/70">{t.name} · {t.city}</figcaption>
+          <button onClick={() => go(1)} className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 hover:border-ink/40" aria-label="Sonraki yorum"><ChevronRight width={16} height={16} /></button>
         </div>
-        <button onClick={() => scroll(-1)} className="absolute -left-4 top-[30%] hidden h-10 w-10 place-items-center bg-white text-ink shadow-md hover:text-moss lg:grid" aria-label="Geri kaydır"><ChevronLeft /></button>
-        <button onClick={() => scroll(1)} className="absolute -right-4 top-[30%] hidden h-10 w-10 place-items-center bg-white text-ink shadow-md hover:text-moss lg:grid" aria-label="İleri kaydır"><ChevronRight /></button>
-      </div>
-      <div className="mt-8 text-center"><Link to={to} className="btn-ghost">Tümünü gör</Link></div>
+      </figure>
     </section>
   )
 }
@@ -73,18 +46,19 @@ function ProductRow({ title, items, to }) {
 function HomeFaq() {
   const [open, setOpen] = useState(-1)
   return (
-    <section className="container-x max-w-4xl py-14">
-      <h2 className="text-center text-2xl font-semibold text-ink sm:text-3xl">Sıkça Sorulan Sorular</h2>
-      <div className="mt-8 space-y-2.5">
+    <section className="container-x grid gap-8 py-14 md:grid-cols-[1fr_1.2fr] lg:py-20">
+      <h2 className="h-display text-4xl sm:text-5xl">Sıkça Sorulan<br />Sorular</h2>
+      <div className="space-y-3">
         {faqs.map((f, n) => (
-          <div key={f.q} className="overflow-hidden rounded-full bg-moss-dark text-white data-[open=true]:rounded-2xl" data-open={open === n}>
-            <button onClick={() => setOpen(open === n ? -1 : n)} className="flex w-full items-center gap-3 px-5 py-3 text-left text-sm sm:text-[15px]" aria-expanded={open === n}>
-              <span className="shrink-0">{open === n ? <Minus width={14} height={14} /> : <Plus width={14} height={14} />}</span>
+          <div key={f.q} className="rounded-md border border-ink/10 bg-white">
+            <button onClick={() => setOpen(open === n ? -1 : n)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left" aria-expanded={open === n}>
               <span>{f.q}</span>
+              <ChevronDown width={18} height={18} className={`shrink-0 transition-transform ${open === n ? 'rotate-180' : ''}`} />
             </button>
-            {open === n && <p className="px-12 pb-4 text-sm text-white/80">{f.a}</p>}
+            {open === n && <p className="px-5 pb-5 font-ui text-sm leading-relaxed text-ink/70">{f.a}</p>}
           </div>
         ))}
+        <Link to="/sss" className="inline-block pt-2 font-ui text-sm text-moss underline-offset-4 hover:underline">Tüm soruları gör</Link>
       </div>
     </section>
   )
@@ -92,105 +66,85 @@ function HomeFaq() {
 
 export default function Home() {
   const { products } = useProducts()
-  const best = [...products].sort((a, b) => b.reviews - a.reviews).slice(0, 8)
-  const fresh = [...products].reverse().slice(0, 8)
-  const [email, setEmail] = useState('')
-  const [done, setDone] = useState(false)
+  const favorites = [...products].sort((a, b) => b.reviews - a.reviews).slice(0, 4)
   return (
     <>
-      <HeroSlider />
-
-      {/* Tanıtım */}
-      <section className="container-x py-14 text-center">
-        <h2 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">#SeradanSaksına</h2>
-        <p className="mx-auto mt-4 max-w-2xl text-base font-medium text-ink/75 sm:text-lg">
-          Her bitki serada kontrol edilir, kendi kendini sulayan saksısına dikilir ve özel paketinde, fotoğrafta gördüğün gibi kapına gelir.
-        </p>
-      </section>
-
-      {/* Yuvarlak kategoriler */}
-      <section className="container-x pb-6">
-        <div className="no-scrollbar flex justify-start gap-6 overflow-x-auto pb-2 sm:justify-center sm:gap-10">
-          {categories.map((c) => (
-            <Link key={c.id} to={`/bitkiler?kategori=${c.id}`} className="group flex w-28 shrink-0 flex-col items-center gap-3 sm:w-36">
-              <span className="block aspect-square w-full overflow-hidden rounded-full bg-sand ring-1 ring-ink/5 transition group-hover:ring-4 group-hover:ring-mint">
-                <img src={img(`cat-${c.id}`, 300, 300)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              </span>
-              <span className="text-center text-sm font-medium text-ink group-hover:text-moss">{c.name}</span>
-            </Link>
-          ))}
+      {/* Hero */}
+      <section className="relative grid h-[78vh] max-h-[760px] min-h-[480px] place-items-center overflow-hidden">
+        <img src={img('home-hero', 2000, 1200)} alt="Bitkilerle dolu aydınlık bir salon" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-black/30" />
+        <div className="relative px-4 text-center text-white">
+          <h1 className="h-display text-5xl drop-shadow-sm sm:text-6xl lg:text-7xl">Bitkilerimiz<br />Kendini Sular</h1>
+          <Link to="/bitkiler" className="btn-glass mt-8">Haydi Başlayalım</Link>
         </div>
       </section>
+
+      <Reviews />
 
       {/* Güven şeridi */}
-      <section className="border-y border-ink/5">
-        <div className="container-x grid grid-cols-2 gap-6 py-8 md:grid-cols-4">
-          {[[Truck, 'Hızlı teslimat', '1–3 iş gününde kapında'], [Return, '7 gün içinde iade', 'Koşulsuz iade imkânı'], [Shield, '30 gün garanti', 'Solarsa yenisi bizden'], [Drop, 'Kendi kendini sular', '2–4 hafta su haznesi']].map(([I, t, d]) => (
-            <div key={t} className="flex items-center gap-3">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-mint text-moss-dark"><I width={22} height={22} /></span>
-              <div><p className="text-sm font-semibold">{t}</p><p className="text-xs text-ink/55">{d}</p></div>
-            </div>
+      <section className="border-y border-ink/10">
+        <div className="container-x grid grid-cols-2 gap-6 py-7 font-ui text-sm md:grid-cols-4">
+          {[[Drop, 'Kendi kendini sulayan saksı'], [Truck, 'Kapınıza özenli teslimat'], [Shield, '30 gün bitki garantisi'], [Leaf, 'Seradan özenle seçilmiş']].map(([I, t]) => (
+            <p key={t} className="flex items-center justify-center gap-2.5 text-center text-ink/80"><I className="shrink-0 text-moss" /> {t}</p>
           ))}
         </div>
       </section>
 
-      <ProductRow title="En çok satanlar" items={best} to="/bitkiler" />
-
-      {/* Kampanya bannerları */}
-      <section className="container-x grid gap-4 md:grid-cols-2">
-        {[
-          { key: 'cat-buyuk', title: 'Salonun yıldızı', text: 'Büyük bitkilerle tropik bir köşe', to: '/bitkiler?kategori=buyuk' },
-          { key: 'cat-evcil-dostu', title: 'Patili dostlar güvende', text: 'Evcil hayvan dostu bitkiler', to: '/bitkiler?kategori=evcil-dostu' },
-        ].map((b) => (
-          <Link key={b.key} to={b.to} className="group relative block h-64 overflow-hidden sm:h-72">
-            <img src={img(b.key, 900, 500)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 text-white">
-              <h3 className="text-2xl font-extrabold sm:text-3xl">{b.title}</h3>
-              <p className="mt-1 text-sm text-white/85">{b.text}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold uppercase tracking-wide underline-offset-4 group-hover:underline">Keşfet <ChevronRight width={16} height={16} /></span>
-            </div>
-          </Link>
-        ))}
-      </section>
-
-      <ProductRow title="Yeni gelenler" items={fresh} to="/bitkiler" />
-
-      {/* Yorumlar */}
-      <section className="bg-sand">
-        <div className="container-x py-14">
-          <h2 className="section-title">Müşterilerimiz ne diyor?</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <figure key={t.name} className="bg-white p-6 shadow-sm">
-                <Stars rating={5} />
-                <blockquote className="mt-3 text-[15px] leading-relaxed text-ink/85">“{t.text}”</blockquote>
-                <figcaption className="mt-4 text-sm font-semibold">{t.name} <span className="font-normal text-ink/55">· {t.city}</span></figcaption>
-              </figure>
+      {/* Nasıl çalışır */}
+      <section id="nasil" className="scroll-mt-28 bg-sand">
+        <div className="container-x py-14 lg:py-20">
+          <h2 className="section-title">İşte Böyle Çalışır</h2>
+          <div className="mx-auto mt-6 h-px w-40 border-t border-dashed border-ink/30" />
+          <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-6">
+            {[
+              ['home-step-1', 'Bitkinizi ve saksı renginizi seçin'],
+              ['home-step-2', 'Ayda bir kez su haznesini doldurun'],
+              ['home-step-3', 'Bitkiniz tam ihtiyacı kadar suyu alır'],
+            ].map(([key, text], n) => (
+              <div key={key} className="text-center">
+                <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-white text-lg shadow-sm">{n + 1}</span>
+                <p className="mx-auto mt-3 max-w-[14rem] font-ui text-[15px] text-ink/80">{text}</p>
+                <img src={img(key, 700, 760)} alt="" loading="lazy" className="mt-5 aspect-[7/8] w-full rounded-lg object-cover" />
+              </div>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-ink/40">Örnek yorumlar — demo içerik.</p>
         </div>
       </section>
 
-      {/* Bülten */}
-      <section className="relative overflow-hidden">
-        <img src={img('how', 1800, 600)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-moss-dark/80" />
-        <div className="container-x relative py-16 text-center text-white">
-          <h2 className="text-3xl font-black sm:text-4xl">İndirimleri kaçırma!</h2>
-          <p className="mx-auto mt-3 max-w-md text-sm text-white/85">Yeni ürünler, stok güncellemeleri ve bakım ipuçları için e-posta listemize katıl.</p>
-          {done ? (
-            <p className="mt-6 font-medium text-mint">Teşekkürler! Listeye eklendin.</p>
-          ) : (
-            <form className="mx-auto mt-6 flex max-w-md" onSubmit={(e) => { e.preventDefault(); if (email) setDone(true) }}>
-              <label htmlFor="home-nl" className="sr-only">E-posta</label>
-              <input id="home-nl" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-posta adresin" className="w-full bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none" />
-              <button className="shrink-0 bg-moss px-5 text-sm font-bold uppercase tracking-wide hover:bg-moss-light">Bize katıl</button>
-            </form>
-          )}
+      {/* Boyutlar */}
+      <section className="container-x py-14 lg:py-20">
+        <h2 className="section-title">Size Uygun Boyutu Bulun</h2>
+        <p className="mt-3 text-center font-ui text-[15px] text-ink/70">Bitkilerimiz her alana uyan farklı boyut ve saksılarda gelir</p>
+        <div className="mt-10 grid gap-4 md:grid-cols-[1fr_1fr_1.15fr]">
+          <div className="grid grid-cols-2 gap-4 md:col-span-2">
+            {[['size-kucuk', 'Küçük', '/bitkiler?boyut=Küçük'], ['size-orta', 'Orta', '/bitkiler?boyut=Orta'], ['size-buyuk', 'Büyük', '/bitkiler?boyut=Büyük'], ['cat-hediye', 'Hediyelik', '/bitkiler?kategori=hediye']].map(([key, label, to]) => (
+              <Link key={key} to={to} className="group text-center">
+                <span className="block overflow-hidden rounded-lg"><img src={img(key, 600, 480)} alt="" loading="lazy" className="aspect-[5/4] w-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
+                <span className="mt-2 block text-lg group-hover:text-moss">{label}</span>
+              </Link>
+            ))}
+          </div>
+          <Link to="/bitkiler" className="group flex flex-col text-center">
+            <span className="block flex-1 overflow-hidden rounded-lg"><img src={img('size-hepsi', 700, 900)} alt="" loading="lazy" className="h-full min-h-[280px] w-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
+            <span className="mt-2 block text-lg group-hover:text-moss">Tüm Bitkiler</span>
+          </Link>
         </div>
       </section>
+
+      {/* Çok sevilenler */}
+      {favorites.length > 0 && (
+        <section className="container-x pb-14 lg:pb-20">
+          <h2 className="section-title">En Çok Sevilenler</h2>
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+            {favorites.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+          <div className="mt-10 text-center"><Link to="/bitkiler" className="btn-primary">Tüm bitkileri gör</Link></div>
+        </section>
+      )}
+
+      <Split image="home-premium" title="Özenle Seçilmiş Kaliteli Bitkiler" text="Seramızdan yalnızca en sağlıklı bitkileri seçip özenle paketleyerek kapınıza gönderiyoruz." cta="Haydi Başlayalım" to="/bitkiler" />
+      <Split tone="bg-cream" reverse image="home-expert" title="Bitki Uzmanlarına Her Zaman Ulaşın" text="Bakımı kolaylaştırmak için buradayız. Bitkinizle ilgili her sorunuzda bize yazın." cta="Bize yazın" href={WHATSAPP} icon={<Chat width={18} height={18} />} />
+      <Split image="gift" title="Uzun Ömürlü Bir Hediye" text="Sevdiklerinize doğayı paylaşmanın anlamlı bir yolu. Kişisel notunuzla, özel kutusunda." cta="Hediyelik bitkiler" to="/bitkiler?kategori=hediye" />
 
       <HomeFaq />
     </>

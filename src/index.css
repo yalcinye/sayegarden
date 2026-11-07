@@ -3,14 +3,15 @@
 @tailwind utilities;
 
 @layer components {
-  .container-x { @apply mx-auto max-w-7xl px-4 sm:px-6; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold uppercase tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2; }
-  .btn-primary { @apply btn bg-moss-dark text-white hover:bg-moss; }
+  .container-x { @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 focus-visible:ring-offset-cream; }
+  .btn-primary { @apply btn bg-moss text-white hover:bg-moss-dark; }
   .btn-accent { @apply btn bg-moss text-white hover:bg-moss-dark; }
-  .btn-ghost { @apply btn border border-ink text-ink hover:bg-ink hover:text-white; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-moss; }
-  .h-display { @apply font-extrabold leading-tight tracking-tight; }
-  .section-title { @apply text-center text-2xl font-black uppercase tracking-tight text-ink sm:text-3xl lg:text-[2.2rem]; }
+  .btn-ghost { @apply btn border border-ink/20 bg-white text-ink hover:border-ink/50; }
+  .btn-glass { @apply btn border border-white/60 bg-white/15 text-xl text-white backdrop-blur-sm hover:bg-white/25; }
+  .eyebrow { @apply font-ui text-xs font-medium uppercase tracking-[0.18em] text-moss; }
+  .h-display { @apply font-serif font-normal leading-[1.1] tracking-tight; }
+  .section-title { @apply text-center font-serif text-3xl font-normal tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]; }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }

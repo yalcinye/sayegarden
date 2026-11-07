@@ -4,22 +4,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: '#FFFFFF',
-        sand: '#F4F6F4',
-        mint: '#D4EDDA',
-        moss: { DEFAULT: '#2E765E', dark: '#265126', light: '#5B9A7F' },
-        clay: { DEFAULT: '#2E765E', dark: '#265126' },
-        star: '#F5A623',
-        ink: '#1C1C1C',
-      },
-      fontFamily: {
-        serif: ['Poppins', 'system-ui', 'sans-serif'],
-        sans: ['Poppins', 'system-ui', 'sans-serif'],
+        cream: '#FFFCF9',
+        sand: '#F5F0E6',
+        mint: '#DFE9D8',
+        moss: { DEFAULT: '#375437', dark: '#2A412A', light: '#5E7D5E' },
+        clay: { DEFAULT: '#375437', dark: '#2A412A' },
+        star: '#C8963E',
+        ink: '#41342D',
       },
       keyframes: {
-        marquee: { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } },
+        fade: { from: { opacity: 0, transform: 'translateY(4px)' }, to: { opacity: 1, transform: 'none' } },
       },
-      animation: { marquee: 'marquee 35s linear infinite' },
+      fontFamily: {
+        serif: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['Fraunces', 'Georgia', 'serif'],
+        ui: ['"DM Sans"', 'system-ui', 'sans-serif'],
+      },
     },
   },
   plugins: [],

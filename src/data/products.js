@@ -2,6 +2,17 @@
 // Her anahtar sabit bir fotoğrafa bağlıdır. Kendi görsellerine geçmek için bu tabloyu ya da img() fonksiyonunu değiştir.
 const photos = {
   'hero': '1487530811176-3780de880c2d',
+  // Ana sayfa bölümleri (bitki fotoğrafları)
+  'home-hero': '1618220179428-22790b461013',
+  'home-step-1': '1545241047-6083a3684587',
+  'home-step-2': '1416879595882-3373a0480b5b',
+  'home-step-3': '1600411833196-7c1f6b1a8b90',
+  'size-kucuk': '1459411552884-841db9b3cc2a',
+  'size-orta': '1485955900006-10f4d324d411',
+  'size-buyuk': '1520412099551-62b6bafeb5bb',
+  'size-hepsi': '1604762524889-3e2fcc145683',
+  'home-premium': '1497250681960-ef046c08a56e',
+  'home-expert': '1614594975525-e45190c55d0b',
   'how': '1490750967868-88aa4486c946',
   'gift': '1523693916903-027d144a2b7d',
   'cat-kolay': '1600264195762-c10ff160b264',
