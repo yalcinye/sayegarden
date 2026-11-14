@@ -10,7 +10,7 @@ export function toProduct(row) {
   const gallery = [...(row.product_images || [])].sort((a, b) => a.sort - b.sort || a.id - b.id).map((i) => i.url)
   return {
     id: row.id, slug: row.slug, name: row.name, latin: row.latin, price: row.price, size: row.size,
-    light: row.light, water: row.water, blurb: row.blurb, badge: row.badge, categories: row.categories || [],
+    light: row.light, water: row.water, blurb: row.blurb, about: row.about, bio: row.bio, lightInfo: row.light_info, badge: row.badge, categories: row.categories || [],
     rating: Number(row.rating), reviews: row.reviews, active: row.active,
     image: gallery[0] || PLACEHOLDER, gallery: gallery.length ? gallery : [PLACEHOLDER],
   }

@@ -37,7 +37,7 @@ export function CartProvider({ children }) {
   )
   const count = detailed.reduce((s, i) => s + i.qty, 0)
   const subtotal = detailed.reduce((s, i) => s + i.qty * i.product.price, 0)
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING ? 0 : 89
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE
 
   return (
     <CartContext.Provider value={{ items: detailed, add, setQty, remove, clear, count, subtotal, shipping, open, setOpen }}>
@@ -47,5 +47,6 @@ export function CartProvider({ children }) {
 }
 
 export const FREE_SHIPPING = 1500
+export const SHIPPING_FEE = 89
 export const useCart = () => useContext(CartContext)
 export const tl = (n) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(n)

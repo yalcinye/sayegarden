@@ -2,12 +2,109 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { potColors, categories } from '../data/products.js'
 import { useProducts } from '../products.jsx'
-import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
+import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
 import Stars from '../components/Stars.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import { Sun, Drop, Leaf, Truck, Shield } from '../components/Icons.jsx'
+import { Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
 import NotFound from './NotFound.jsx'
+
+const lower = (v) => (v || '').toLocaleLowerCase('tr-TR')
+const lines = (v) => (v || '').split('\n').map((x) => x.trim()).filter(Boolean)
+
+// "Işık ihtiyacı" alanından (ör. "Az ışık – parlak") uygun ışık seviyelerini çıkarır.
+function lightLevels(light) {
+  const t = lower(light)
+  const found = [/(^|[^a-zçğıöşü])az([^a-zçğıöşü]|$)|loş|gölge/.test(t), /orta/.test(t), /parlak|direkt|güneş|aydınlık/.test(t)]
+  if (found[0] && found[2]) found[1] = true
+  return found
+}
+
+function lightText(p) {
+  if (p.lightInfo) return p.lightInfo
+  if (!p.light) return ''
+  const t = lower(p.light)
+  const [low, , bright] = lightLevels(p.light)
+  const tips = []
+  if (low) tips.push('Loş köşelerde ve kuzey cepheli odalarda da sağlıklı kalır.')
+  if (bright) tips.push(/direkt/.test(t) ? 'Pencere önünü sever; günde birkaç saat doğrudan güneş almasında sakınca yoktur.' : 'Aydınlık, pencereye yakın bir noktada en iyi hâline ulaşır; öğle güneşinin yapraklara doğrudan vurmasından kaçının.')
+  if (!low && !bright) tips.push('Pencereden bir iki metre uzakta, aydınlık bir odada mutlu olur.')
+  return `${p.name} için ideal ışık: ${t}. ${tips.join(' ')}`
+}
+
+const Bullet = ({ icon: I, children }) => (
+  <li className="flex items-start gap-3"><I width={18} height={18} className="mt-0.5 shrink-0 text-moss" /><span>{children}</span></li>
+)
+
+function buildSections(p) {
+  const about = [
+    p.water && [Drop, <><b className="font-medium text-ink">Sulama:</b> {p.water}</>],
+    p.light && [Sun, <><b className="font-medium text-ink">Işık:</b> {p.light}</>],
+    p.size && [Ruler, <><b className="font-medium text-ink">Boyut:</b> {p.size}</>],
+    ...lines(p.about).map((l) => [Check, l]),
+  ].filter(Boolean)
+  const levels = lightLevels(p.light)
+  const light = lightText(p)
+
+  return [
+    about.length > 0 && {
+      id: 'hakkinda', title: `${p.name} Hakkında`,
+      body: <ul className="space-y-3">{about.map(([I, v], i) => <Bullet key={i} icon={I}>{v}</Bullet>)}</ul>,
+    },
+    {
+      id: 'teslimat', title: 'Teslimat Seçenekleri',
+      body: (
+        <>
+          <div className="flex items-start justify-between gap-4">
+            <div><p className="font-medium text-ink">Standart teslimat</p><p className="text-ink/60">1–3 iş günü</p></div>
+            <p className="text-right"><span className="font-medium text-ink">{tl(SHIPPING_FEE)}</span><br /><span className="text-ink/60">{tl(FREE_SHIPPING)} üzeri ücretsiz</span></p>
+          </div>
+          <p className="mt-3 text-ink/60">Hafta içi 14:00’e kadar verilen siparişler aynı gün kargoya çıkar. Bitkiniz darbeye dayanıklı özel kutusunda gönderilir.</p>
+        </>
+      ),
+    },
+    p.bio && { id: 'biyografi', title: `${p.name} Biyografisi`, body: <p className="whitespace-pre-line">{p.bio}</p> },
+    light && {
+      id: 'isik', title: 'Işık Talimatları',
+      body: (
+        <>
+          <p className="whitespace-pre-line">{light}</p>
+          {levels.some(Boolean) && (
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs" aria-label="Uygun ışık seviyeleri">
+              {['Az ışık', 'Orta ışık', 'Parlak ışık'].map((t, i) => (
+                <div key={t} className={`rounded-md border px-2 py-3 ${levels[i] ? 'border-moss bg-mint text-moss-dark' : 'border-ink/10 text-ink/40'}`}>
+                  <Sun width={14 + i * 4} height={14 + i * 4} className="mx-auto mb-1.5" />{t}{levels[i] && <span className="sr-only"> (uygun)</span>}
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      ),
+    },
+    {
+      id: 'sulama', title: 'Otomatik sulama sistemi nasıl çalışır?',
+      body: (
+        <>
+          <ol className="space-y-3">
+            {['Saksının kapağını açın ve su haznesini doldurun.', 'Bitkiniz ihtiyaç duydukça hazneden kendi suyunu çeker.', 'Sonuç: ayda bir doldurmayla sağlıklı, uzun ömürlü bir bitki.'].map((t, i) => (
+              <li key={t} className="flex items-start gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint text-xs font-medium text-moss-dark">{i + 1}</span><span>{t}</span></li>
+            ))}
+          </ol>
+        </>
+      ),
+    },
+    {
+      id: 'kutu', title: 'Kutuda ne var?',
+      body: (
+        <ul className="space-y-3">
+          <Bullet icon={Box}>{p.name} (dikilmiş, sulanmış)</Bullet>
+          <Bullet icon={Box}>Su seviyesi göstergeli, kendi kendini sulayan saksı</Bullet>
+          <Bullet icon={Box}>Bitkiye özel bakım kartı</Bullet>
+        </ul>
+      ),
+    },
+  ].filter(Boolean)
+}
 
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -17,9 +114,10 @@ export default function ProductDetail() {
   const [pot, setPot] = useState(potColors[0].id)
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
-  const [tab, setTab] = useState('bakim')
+  const [closed, setClosed] = useState([])
   if (!p && loading) return <section className="container-x py-24 text-center text-ink/50">Yükleniyor…</section>
   if (!p) return <NotFound />
+  const sections = buildSections(p)
   const related = products.filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c))).slice(0, 4)
 
   return (
@@ -27,7 +125,7 @@ export default function ProductDetail() {
       <section className="container-x py-10">
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{p.name}</span></nav>
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
-          <div>
+          <div className="md:sticky md:top-24 md:self-start">
             <img key={active} src={p.gallery[active]} alt={p.name} className="aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
             <div className="mt-3 grid grid-cols-3 gap-3">
               {p.gallery.map((g, i) => (
@@ -65,24 +163,20 @@ export default function ProductDetail() {
             </ul>
 
             <div className="mt-10 border-t border-moss/10">
-              <div className="flex gap-6 border-b border-moss/10 font-ui text-sm">
-                {[['bakim', 'Bakım'], ['icerik', 'Kutuda ne var?']].map(([k, v]) => (
-                  <button key={k} onClick={() => setTab(k)} className={`-mb-px border-b-2 py-3 ${tab === k ? 'border-moss text-moss' : 'border-transparent text-ink/55'}`}>{v}</button>
-                ))}
-              </div>
-              {tab === 'bakim' ? (
-                <dl className="grid grid-cols-3 gap-4 py-6 font-ui text-sm">
-                  {[[Sun, 'Işık', p.light], [Drop, 'Su', p.water], [Leaf, 'Boyut', p.size]].map(([I, t, v]) => (
-                    <div key={t}><dt className="flex items-center gap-1.5 text-ink/55"><I width={16} height={16} /> {t}</dt><dd className="mt-1 font-medium">{v}</dd></div>
-                  ))}
-                </dl>
-              ) : (
-                <ul className="list-disc space-y-1.5 py-6 pl-5 font-ui text-sm text-ink/75">
-                  <li>{p.name} (dikilmiş, sulanmış)</li>
-                  <li>Su seviyesi göstergeli, kendi kendini sulayan saksı</li>
-                  <li>Bitkiye özel bakım kartı</li>
-                </ul>
-              )}
+              {sections.map((sec) => {
+                const isOpen = !closed.includes(sec.id)
+                return (
+                  <section key={sec.id} className="border-b border-moss/10">
+                    <h2>
+                      <button onClick={() => setClosed((c) => (isOpen ? [...c, sec.id] : c.filter((x) => x !== sec.id)))} aria-expanded={isOpen} className="flex w-full items-center justify-between gap-4 py-4 text-left text-lg">
+                        <span>{sec.title}</span>
+                        <ChevronDown width={18} height={18} className={`shrink-0 text-ink/60 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    </h2>
+                    {isOpen && <div className="pb-6 font-ui text-sm leading-relaxed text-ink/75">{sec.body}</div>}
+                  </section>
+                )
+              })}
             </div>
           </div>
         </div>

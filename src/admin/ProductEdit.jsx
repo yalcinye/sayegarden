@@ -5,7 +5,7 @@ import { useProducts } from '../products.jsx'
 import { categories } from '../data/products.js'
 import { resizeImage } from './image.js'
 
-const empty = { name: '', slug: '', latin: '', price: '', size: 'Orta', light: '', water: '', blurb: '', badge: '', categories: [], sort: 0, active: true }
+const empty = { name: '', slug: '', latin: '', price: '', size: 'Orta', light: '', water: '', blurb: '', about: '', bio: '', light_info: '', badge: '', categories: [], sort: 0, active: true }
 const sizes = ['Küçük', 'Orta', 'Büyük']
 
 const slugify = (s) =>
@@ -60,8 +60,12 @@ export default function ProductEdit() {
       blurb: form.blurb.trim() || null, badge: form.badge.trim() || null, categories: form.categories,
       sort: Number(form.sort) || 0, active: form.active,
     }
-    const q = isNew ? supabase.from('products').insert(payload).select('id').single() : supabase.from('products').update(payload).eq('id', id).select('id').single()
-    const { data, error } = await q
+    const details = { about: form.about.trim() || null, bio: form.bio.trim() || null, light_info: form.light_info.trim() || null }
+    const send = (body) => (isNew ? supabase.from('products').insert(body).select('id').single() : supabase.from('products').update(body).eq('id', id).select('id').single())
+    let { data, error } = await send({ ...payload, ...details })
+    // Detay sütunları veritabanına henüz eklenmemişse (supabase/setup.sql) diğer alanları yine de kaydet.
+    const missingColumns = error?.code === 'PGRST204'
+    if (missingColumns) ({ data, error } = await send(payload))
     setBusy(false)
     if (error) {
       setMsg({ type: 'error', text: error.code === '23505' ? 'Bu adres (slug) başka bir üründe kullanılıyor.' : error.message })
@@ -69,6 +73,7 @@ export default function ProductEdit() {
     }
     reload()
     if (isNew) navigate(`/admin/urun/${data.id}`, { replace: true, state: { created: true } })
+    else if (missingColumns) setMsg({ type: 'error', text: 'Ürün kaydedildi, ancak “Bitki hakkında”, “Biyografi” ve “Işık talimatları” alanları kaydedilemedi: veritabanında bu sütunlar yok. Supabase SQL Editor’de supabase/setup.sql dosyasını bir kez çalıştırın.' })
     else setMsg({ type: 'ok', text: 'Kaydedildi.' })
   }
 
@@ -207,6 +212,15 @@ export default function ProductEdit() {
         <label className={label}>Işık ihtiyacı<input value={form.light} onChange={set('light')} placeholder="ör. Parlak dolaylı" className={input} /></label>
         <label className={label}>Sulama<input value={form.water} onChange={set('water')} placeholder="ör. Haftada bir" className={input} /></label>
         <label className={`${label} sm:col-span-2`}>Kısa açıklama<textarea rows={3} value={form.blurb} onChange={set('blurb')} className={input} /></label>
+        <h2 className="border-t border-ink/5 pt-5 font-semibold sm:col-span-2">Ürün sayfası detayları</h2>
+        <p className="-mt-3 text-xs text-ink/55 sm:col-span-2">Ürün sayfasındaki açılır bölümlerde görünür. Boş bırakılan alanlar otomatik doldurulur ya da gizlenir.</p>
+        <label className={`${label} sm:col-span-2`}>Bitki hakkında
+          <textarea rows={4} value={form.about} onChange={set('about')} placeholder={'Her satır bir madde olur. Örnek:\n2,4 metreye kadar uzayabilir\nYatak odası için ideal'} className={input} />
+          <span className="mt-1 block text-xs font-normal text-ink/50">Sulama, ışık ve boyut maddeleri yukarıdaki alanlardan otomatik eklenir.</span>
+        </label>
+        <label className={`${label} sm:col-span-2`}>Bitkinin biyografisi<textarea rows={5} value={form.bio} onChange={set('bio')} placeholder="Bitkinin kökeni, hikâyesi, özellikleri…" className={input} /></label>
+        <label className={`${label} sm:col-span-2`}>Işık talimatları<textarea rows={3} value={form.light_info} onChange={set('light_info')} placeholder="Boş bırakılırsa “Işık ihtiyacı” alanına göre otomatik yazılır." className={input} /></label>
+        <h2 className="border-t border-ink/5 pt-5 font-semibold sm:col-span-2">Diğer</h2>
         <label className={label}>Etiket<input value={form.badge} onChange={set('badge')} placeholder="ör. Çok Satan (boş bırakılabilir)" className={input} /></label>
         <label className={label}>Sayfa adresi (slug)
           <input value={form.slug} onChange={(e) => { slugTouched.current = true; set('slug')(e) }} className={input} />

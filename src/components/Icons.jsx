@@ -18,3 +18,6 @@ export const ChevronRight = (p) => (<svg {...base} {...p}><path d="M9 5l7 7-7 7"
 export const Return = (p) => (<svg {...base} {...p}><path d="M9 14L4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-4" /></svg>)
 export const ChevronDown = (p) => (<svg {...base} {...p}><path d="M6 9l6 6 6-6" /></svg>)
 export const Chat = (p) => (<svg {...base} {...p}><path d="M4 5h16v11H9l-5 4V5z" /><path d="M8 10h8M8 13h5" /></svg>)
+export const Ruler = (p) => (<svg {...base} {...p}><path d="M3 9h18v6H3z" /><path d="M7 9v3M11 9v2M15 9v3M19 9v2" /></svg>)
+export const Box = (p) => (<svg {...base} {...p}><path d="M3 8l9-4 9 4v8l-9 4-9-4V8z" /><path d="M3 8l9 4 9-4M12 12v8" /></svg>)
+export const Check = (p) => (<svg {...base} {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>)
