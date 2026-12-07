@@ -1,5 +1,5 @@
 const PHONE = '905399892929'
-const MESSAGE = 'Merhaba, Saye Garden hakkında bilgi almak istiyorum.'
+const MESSAGE = 'Merhaba, Saye Plant hakkında bilgi almak istiyorum.'
 
 export default function WhatsAppButton() {
   const href = `https://wa.me/${PHONE}?text=${encodeURIComponent(MESSAGE)}`

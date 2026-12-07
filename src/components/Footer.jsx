@@ -4,7 +4,7 @@ import Logo from './Logo.jsx'
 const cols = [
   { t: 'Alışveriş', l: [['Tüm bitkiler', '/bitkiler'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Büyük bitkiler', '/bitkiler?kategori=buyuk'], ['Hediyelik', '/bitkiler?kategori=hediye']] },
   { t: 'Destek', l: [['Sıkça sorulanlar', '/sss'], ['Kargo & iade', '/sss'], ['Bitki garantisi', '/sss'], ['Sepetim', '/sepet']] },
-  { t: 'Saye Garden', l: [['Hakkımızda', '/'], ['Bakım rehberi', '/sss'], ['Kurumsal siparişler', '/']] },
+  { t: 'Saye Plant', l: [['Hakkımızda', '/'], ['Bakım rehberi', '/sss'], ['Kurumsal siparişler', '/']] },
 ]
 
 export default function Footer() {
@@ -26,7 +26,7 @@ export default function Footer() {
       </div>
       <div className="container-x flex flex-col justify-between gap-2 border-t border-ink/10 py-5 font-ui text-xs text-ink/55 sm:flex-row">
         <span>Gizlilik Politikası · Çerez Politikası · Kullanım Koşulları</span>
-        <span>© {new Date().getFullYear()} Saye Garden · Demo proje</span>
+        <span>© {new Date().getFullYear()} Saye Plant · Demo proje</span>
       </div>
     </footer>
   )
