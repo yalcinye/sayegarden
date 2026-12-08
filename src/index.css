@@ -2,16 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  h1, h2, h3 { @apply font-serif font-medium; }
+}
+
 @layer components {
-  .container-x { @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded px-6 py-3 text-[15px] font-semibold transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 focus-visible:ring-offset-cream; }
-  .btn-primary { @apply btn bg-moss text-white hover:bg-moss-dark; }
-  .btn-accent { @apply btn bg-moss text-white hover:bg-moss-dark; }
-  .btn-ghost { @apply btn border border-ink/20 bg-white text-ink hover:border-ink/50; }
-  .btn-glass { @apply btn border border-white/60 bg-white/15 text-xl text-white backdrop-blur-sm hover:bg-white/25; }
-  .eyebrow { @apply font-ui text-xs font-medium uppercase tracking-[0.18em] text-moss; }
-  .h-display { @apply font-serif font-normal leading-[1.1] tracking-tight; }
-  .section-title { @apply text-center font-serif text-3xl font-normal tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]; }
+  .container-x { @apply mx-auto max-w-7xl px-5 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded px-7 py-3.5 font-ui text-sm font-medium tracking-wide transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-cream; }
+  .btn-primary { @apply btn bg-moss text-cream hover:bg-moss-dark; }
+  .btn-accent { @apply btn bg-moss text-cream hover:bg-moss-dark; }
+  .btn-ghost { @apply btn border border-ink/25 text-ink hover:border-ink; }
+  .btn-light { @apply btn bg-cream text-moss hover:bg-white; }
+  .link-line { @apply border-b border-current pb-0.5 font-ui text-sm font-medium tracking-wide transition-opacity hover:opacity-70; }
+  .eyebrow { @apply font-ui text-xs font-medium uppercase tracking-[0.2em] text-brass-dark; }
+  .h-display { @apply font-serif font-medium leading-[1.05] tracking-tight; }
+  .section-title { @apply font-serif text-4xl font-medium leading-tight tracking-tight sm:text-5xl; }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }

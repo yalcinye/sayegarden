@@ -1,34 +1,37 @@
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
+import { wa, ext } from '../lib/whatsapp.js'
 
 const cols = [
-  { t: 'Alışveriş', l: [['Tüm bitkiler', '/bitkiler'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Büyük bitkiler', '/bitkiler?kategori=buyuk'], ['Hediyelik', '/bitkiler?kategori=hediye']] },
-  { t: 'Destek', l: [['Sıkça sorulanlar', '/sss'], ['Kargo & iade', '/sss'], ['Bitki garantisi', '/sss'], ['Sepetim', '/sepet']] },
-  { t: 'Saye Plant', l: [['Hakkımızda', '/'], ['Bakım rehberi', '/sss'], ['Kurumsal siparişler', '/']] },
+  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Büyük bitkiler', '/bitkiler?kategori=buyuk'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Hediyelik', '/bitkiler?kategori=hediye']] },
+  { t: 'Saye Plant', l: [['Hakkımızda', '/hakkimizda'], ['Sıkça sorulanlar', '/sss'], ['Sepetim', '/sepet']] },
 ]
 
 export default function Footer() {
-  const home = useLocation().pathname === '/'
+  // Ürün sayfasında telefonda alttaki satın alma çubuğu için boşluk.
+  const product = useLocation().pathname.startsWith('/bitkiler/')
   return (
-    <footer className={`border-t border-ink/10 bg-sand ${home ? 'pb-20 md:pb-0' : ''}`}>
-      <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className={`bg-moss text-cream ${product ? 'pb-20 md:pb-0' : ''}`}>
+      <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:py-20">
         <div>
-          <Logo />
-          <p className="mt-3 max-w-xs font-ui text-sm text-ink/65">Kendi kendini sulayan saksılarda, kapınıza kadar gelen sağlıklı iç mekân bitkileri.</p>
+          <Logo light />
+          <p className="mt-6 max-w-xs font-serif text-2xl leading-snug">Evinize düşen en güzel gölge.</p>
         </div>
         {cols.map((c) => (
           <div key={c.t}>
-            <h3 className="text-lg">{c.t}</h3>
-            <ul className="mt-3 space-y-2 font-ui text-sm text-ink/70">
-              {c.l.map(([label, to]) => (<li key={label}><Link to={to} className="hover:text-moss">{label}</Link></li>))}
+            <h2 className="text-xl text-brass-light">{c.t}</h2>
+            <ul className="mt-4 space-y-3 font-ui text-sm text-cream/80">
+              {c.l.map(([label, to]) => (<li key={label}><Link to={to} className="hover:text-white">{label}</Link></li>))}
             </ul>
           </div>
         ))}
+        <div>
+          <h2 className="text-xl text-brass-light">Bize ulaşın</h2>
+          <p className="mt-4 font-ui text-sm leading-relaxed text-cream/80">Bitki seçimi ya da bakımıyla ilgili her sorunuzda yanınızdayız.</p>
+          <a href={wa()} {...ext} className="link-line mt-4 inline-block">WhatsApp’tan yazın</a>
+        </div>
       </div>
-      <div className="container-x flex flex-col justify-between gap-2 border-t border-ink/10 py-5 font-ui text-xs text-ink/55 sm:flex-row">
-        <span>Gizlilik Politikası · Çerez Politikası · Kullanım Koşulları</span>
-        <span>© {new Date().getFullYear()} Saye Plant · Demo proje</span>
-      </div>
+      <p className="container-x border-t border-cream/15 py-6 font-ui text-xs text-cream/60">© {new Date().getFullYear()} Saye Plant</p>
     </footer>
   )
 }

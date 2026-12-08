@@ -17,7 +17,7 @@ export default function CartLines({ onNavigate }) {
             </Link>
             <div className="flex flex-1 flex-col">
               <div className="flex justify-between gap-2">
-                <Link to={`/bitkiler/${i.product.slug}`} onClick={onNavigate} className="font-serif leading-tight">{i.product.name}</Link>
+                <Link to={`/bitkiler/${i.product.slug}`} onClick={onNavigate} className="font-serif text-xl leading-tight">{i.product.name}</Link>
                 <span className="text-sm font-medium">{tl(i.unitPrice * i.qty)}</span>
               </div>
               <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink/55">

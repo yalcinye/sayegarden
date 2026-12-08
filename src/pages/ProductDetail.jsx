@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { potColors, stands, standPrice, extras, extrasPrice, categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
@@ -8,6 +8,7 @@ import QtyPicker from '../components/QtyPicker.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
 import StandArt from '../components/StandArt.jsx'
+import useTitle from '../lib/useTitle.js'
 import { Collapse } from '../components/Accordion.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -108,32 +109,57 @@ function buildSections(p) {
   ].filter(Boolean)
 }
 
+// "Yucca 2'li (Orta)" ile "Yucca 2'li (Büyük)" aynı bitkinin iki boyudur.
+const family = (p) => p.name.replace(/\s*\((Orta|Büyük)\)$/, '')
+
+// Telefonda, asıl "Sepete ekle" düğmesi ekranda değilken altta duran satın alma çubuğu.
+function BuyBar({ target, name, price, onAdd }) {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting))
+    io.observe(target.current)
+    return () => io.disconnect()
+  }, [target])
+  return (
+    <div className={`fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-ink/10 bg-cream px-5 py-3 transition duration-300 md:hidden ${show ? 'visible' : 'invisible translate-y-full'}`}>
+      <p className="min-w-0 flex-1"><span className="block truncate font-serif text-lg leading-tight">{name}</span><span className="font-ui text-sm text-ink/70">{tl(price)}</span></p>
+      <button className="btn-primary shrink-0 !px-5" onClick={onAdd}>Sepete ekle</button>
+    </div>
+  )
+}
+
 export default function ProductDetail() {
   const { slug } = useParams()
-  const { products, loading } = useProducts()
+  const { products, fresh, failed, reload } = useProducts()
   const p = products.find((x) => x.slug === slug)
   const { add } = useCart()
+  const buy = useRef(null)
+  useTitle(p?.name)
   const [pot, setPot] = useState(potColors[0].id)
   const [stand, setStand] = useState('')
   const [picked, setPicked] = useState([])
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
   const [closed, setClosed] = useState([])
-  if (!p && loading) return <section className="container-x py-24 text-center text-ink/50">Yükleniyor…</section>
+  if (!p && !fresh) return <section className="container-x py-24 text-center text-ink/50">Yükleniyor…</section>
+  if (!p && failed) return <section className="container-x py-24 text-center"><p className="font-serif text-2xl">Bu sayfayı şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></section>
   if (!p) return <NotFound />
   const sections = buildSections(p)
   const potHex = potColors.find((c) => c.id === pot).hex
   const unitPrice = p.price + standPrice(stand, p.size) + extrasPrice(picked)
-  const related = products.filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c))).slice(0, 4)
+  const siblings = sizes.map((s) => products.find((x) => x.size === s && family(x) === family(p))).filter(Boolean)
+  const addToCart = () => add(p.id, pot, qty, stand, picked)
+  const related = products.filter((x) => family(x) !== family(p) && x.categories.some((c) => p.categories.includes(c))).slice(0, 4)
 
   return (
     <>
-      <section className="container-x py-10">
+      <BuyBar target={buy} name={p.name} price={unitPrice * qty} onAdd={addToCart} />
+      <section className="container-x py-8 lg:py-10">
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{p.name}</span></nav>
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-24 md:self-start">
             <img key={active} src={p.gallery[active]} alt={p.name} className="animate-[pagein_0.4s_ease] aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
-            <div className="mt-3 grid grid-cols-3 gap-3">
+            <div className={`mt-3 grid grid-cols-3 gap-3 ${p.gallery.length > 1 ? '' : 'hidden'}`}>
               {p.gallery.map((g, i) => (
                 <button key={g} onClick={() => setActive(i)} className={`overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-cream ${i === active ? 'ring-moss' : 'ring-transparent'}`} aria-label={`Görsel ${i + 1}`}>
                   <img src={g} alt="" className="aspect-square w-full object-cover" />
@@ -149,11 +175,22 @@ export default function ProductDetail() {
 
           <div>
             {p.badge && <span className="rounded bg-mint px-2.5 py-1 font-ui text-xs text-moss-dark">{p.badge}</span>}
-            <h1 className="h-display mt-3 text-4xl sm:text-5xl">{p.name}</h1>
-            <p className="mt-1 italic text-ink/55">{p.latin}</p>
+            <h1 className="h-display mt-3 text-5xl sm:text-6xl">{p.name}</h1>
+            <p className="mt-2 font-serif text-xl italic text-ink/65">{p.latin}</p>
             <div className="mt-3 flex items-center gap-4">{p.reviews > 0 && <Stars rating={p.rating} reviews={p.reviews} />}<span className="text-xs text-ink/50">{p.categories.map((c) => categories.find((x) => x.id === c)?.name).join(' · ')}</span></div>
             <p className="mt-5 text-2xl">{tl(p.price)}</p>
             <p className="mt-4 font-ui leading-relaxed text-ink/75">{p.blurb} Kendi kendini sulayan saksısında, toprağı ve bakım kartıyla hazır gelir.</p>
+
+            {siblings.length > 1 && (
+              <div className="mt-8">
+                <p className="font-ui text-sm font-medium">Boy</p>
+                <div className="mt-3 grid grid-cols-2 gap-3 font-ui text-sm">
+                  {siblings.map((s) => (
+                    <Link key={s.id} to={`/bitkiler/${s.slug}`} aria-current={s.id === p.id ? 'page' : undefined} className={`flex justify-between rounded-md border px-4 py-3 transition-colors ${s.id === p.id ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`}><span>{s.size}</span><span className="text-ink/60">{tl(s.price)}</span></Link>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="mt-8">
               <p className="font-ui text-sm font-medium">Saksı rengi: <span className="font-normal text-ink/60">{potColors.find((c) => c.id === pot).name}</span></p>
@@ -193,9 +230,9 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            <div className="mt-8 flex gap-3">
+            <div ref={buy} className="mt-8 flex gap-3">
               <QtyPicker value={qty} onChange={(q) => setQty(Math.max(1, q))} />
-              <button className="btn-primary flex-1" onClick={() => add(p.id, pot, qty, stand, picked)}>Sepete ekle · {tl(unitPrice * qty)}</button>
+              <button className="btn-primary flex-1" onClick={addToCart}>Sepete ekle · {tl(unitPrice * qty)}</button>
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>
@@ -208,7 +245,7 @@ export default function ProductDetail() {
                 return (
                   <section key={sec.id} className="border-b border-moss/10">
                     <h2>
-                      <button onClick={() => setClosed((c) => (isOpen ? [...c, sec.id] : c.filter((x) => x !== sec.id)))} aria-expanded={isOpen} className="flex w-full items-center justify-between gap-4 py-4 text-left text-lg">
+                      <button onClick={() => setClosed((c) => (isOpen ? [...c, sec.id] : c.filter((x) => x !== sec.id)))} aria-expanded={isOpen} className="flex w-full items-center justify-between gap-4 py-4 text-left text-2xl">
                         <span>{sec.title}</span>
                         <ChevronDown width={18} height={18} className={`shrink-0 text-ink/60 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                       </button>
@@ -224,7 +261,7 @@ export default function ProductDetail() {
 
       {related.length > 0 && (
         <section className="container-x py-16">
-          <h2 className="h-display text-3xl text-moss">Bunları da sevebilirsin</h2>
+          <h2 className="h-display text-3xl text-moss">Bunları da sevebilirsiniz</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
             {related.map((r) => <ProductCard key={r.id} product={r} />)}
           </div>

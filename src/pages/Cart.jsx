@@ -2,28 +2,34 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CartLines from '../components/CartLines.jsx'
 import { useCart, tl } from '../cart.jsx'
+import { wa, ext } from '../lib/whatsapp.js'
+import useTitle from '../lib/useTitle.js'
 
 export default function Cart() {
-  const { items, subtotal, shipping, clear } = useCart()
+  const { items, subtotal, shipping } = useCart()
+  useTitle('Sepet')
   const [note, setNote] = useState('')
   const [placed, setPlaced] = useState(false)
 
   if (placed) {
     return (
       <section className="container-x py-24 text-center">
-        <h1 className="h-display text-5xl text-moss">Teşekkürler!</h1>
-        <p className="mx-auto mt-4 max-w-md text-ink/70">Bu bir demo; gerçek ödeme alınmadı. Ödeme entegrasyonunu (ör. iyzico, Stripe) buraya bağlayabilirsin.</p>
-        <Link to="/bitkiler" className="btn-primary mt-8">Alışverişe devam et</Link>
+        <h1 className="h-display text-5xl">Çok yakında satıştayız</h1>
+        <p className="mx-auto mt-4 max-w-md text-ink/70">Online siparişlerimiz henüz açılmadı. Sipariş oluşturulmadı ve ödeme alınmadı. Seçtikleriniz sepetinizde duruyor.</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <button onClick={() => setPlaced(false)} className="btn-primary">Sepete dön</button>
+          <a href={wa()} {...ext} className="btn-ghost">WhatsApp’tan sorun</a>
+        </div>
       </section>
     )
   }
 
   return (
     <section className="container-x py-12">
-      <h1 className="h-display text-5xl text-moss">Sepet</h1>
+      <h1 className="h-display text-5xl">Sepet</h1>
       {items.length === 0 ? (
         <div className="py-20 text-center">
-          <p className="font-serif text-2xl text-ink/60">Sepetin boş.</p>
+          <p className="font-serif text-2xl text-ink/60">Sepetiniz boş.</p>
           <Link to="/bitkiler" className="btn-primary mt-6">Bitkilere göz at</Link>
         </div>
       ) : (
@@ -40,8 +46,8 @@ export default function Cart() {
               <span className="text-ink/70">Hediye notu (isteğe bağlı)</span>
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={200} className="mt-2 w-full rounded-md border border-moss/20 bg-cream p-3 focus:border-moss focus:outline-none" placeholder="İyi ki varsın..." />
             </label>
-            <button className="btn-accent mt-5 w-full" onClick={() => { clear(); setPlaced(true) }}>Siparişi tamamla</button>
-            <p className="mt-3 text-center text-xs text-ink/50">Demo — ödeme alınmaz.</p>
+            <button className="btn-accent mt-5 w-full" onClick={() => { setPlaced(true); window.scrollTo(0, 0) }}>Siparişi tamamla</button>
+            <p className="mt-3 text-center text-xs text-ink/50">Online siparişlerimiz çok yakında açılıyor.</p>
           </aside>
         </div>
       )}

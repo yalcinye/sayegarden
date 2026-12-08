@@ -18,6 +18,7 @@ export const faqGroups = [
       { q: 'Saksı rengini seçebilir miyim?', a: 'Evet. Kum, kil, gece ve adaçayı renkleri arasından seçim yapabilirsiniz. Siparişiniz kargoya verilmeden önce bize yazarsanız rengi ücretsiz değiştiririz.' },
       { q: 'Bitkim fotoğraftakinin aynısı mı olacak?', a: 'Bitkiler canlı olduğu için her birinin yaprak sayısı, biçimi ve tonu biraz farklıdır. Sizinki fotoğraftakine benzer ama kendine özgü olur.' },
       { q: 'Saksı standı alabilir miyim?', a: 'Evet. Ürün sayfasında ceviz, meşe ya da siyah renkli ahşap standı seçip bitkinizle birlikte sepete ekleyebilirsiniz.' },
+      { q: 'Bitkimin yanına başka ne ekleyebilirim?', a: 'Ürün sayfasındaki “Yanına ekle” bölümünden bitki besini ve Yaprak Bakım Seti seçebilirsiniz.' },
       { q: 'Yalnızca saksı satın alabilir miyim?', a: 'Sitemizde saksılar bitkisiyle birlikte satılıyor.' },
     ],
   },

@@ -18,27 +18,38 @@ export function toProduct(row) {
   }
 }
 
+// Son görülen ürün listesi: tekrar gelen ziyaretçi ürünleri beklemeden görür, liste arkada tazelenir.
+const CACHE = 'saye-products'
+const readCache = () => {
+  try { return JSON.parse(localStorage.getItem(CACHE))?.map(toProduct) || [] } catch { return [] }
+}
+
 export const PRODUCT_SELECT = '*, product_images(id, url, path, sort)'
 
 export function ProductsProvider({ children }) {
-  const [products, setProducts] = useState(supabase ? [] : fallback)
-  const [loading, setLoading] = useState(Boolean(supabase))
+  const [products, setProducts] = useState(() => (supabase ? readCache() : fallback))
+  const [loading, setLoading] = useState(Boolean(supabase) && products.length === 0)
+  const [failed, setFailed] = useState(false)
+
+  const [fresh, setFresh] = useState(!supabase)
 
   const reload = useCallback(async () => {
     if (!supabase) return
     const { data, error } = await supabase.from('products').select(PRODUCT_SELECT).eq('active', true).order('sort').order('id')
     if (error) {
-      console.error('Ürünler yüklenemedi, yerel veriler gösteriliyor:', error.message)
-      setProducts(fallback)
+      console.error('Ürünler yüklenemedi:', error.message)
     } else {
       setProducts(data.map(toProduct))
+      try { localStorage.setItem(CACHE, JSON.stringify(data)) } catch { /* yoksay */ }
     }
+    setFailed(Boolean(error))
+    setFresh(true)
     setLoading(false)
   }, [])
 
   useEffect(() => { reload() }, [reload])
 
-  return <ProductsContext.Provider value={{ products, loading, reload }}>{children}</ProductsContext.Provider>
+  return <ProductsContext.Provider value={{ products, loading, fresh, failed, reload }}>{children}</ProductsContext.Provider>
 }
 
 export const useProducts = () => useContext(ProductsContext)

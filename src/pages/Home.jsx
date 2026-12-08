@@ -1,242 +1,157 @@
-import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard.jsx'
 import Accordion from '../components/Accordion.jsx'
 import Reveal from '../components/Reveal.jsx'
 import PotArt from '../components/PotArt.jsx'
-import { img } from '../data/products.js'
+import StandArt from '../components/StandArt.jsx'
+import { img, stands, potColors } from '../data/products.js'
 import { homeFaqs } from '../data/faqs.js'
 import { useProducts } from '../products.jsx'
-import { Chat, Truck, Shield, Drop, Leaf } from '../components/Icons.jsx'
+import { wa, ext } from '../lib/whatsapp.js'
+import useTitle from '../lib/useTitle.js'
+import { Truck, Shield, Drop, Leaf } from '../components/Icons.jsx'
 
-const wa = (text) => `https://wa.me/905399892929?text=${encodeURIComponent(text)}`
-const ext = { target: '_blank', rel: 'noopener noreferrer' }
-
-const Photo = ({ name }) => <img src={img(name, 1000, 760)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" />
-
-function Split({ media, title, text, children, reverse = false, tone = 'bg-sand' }) {
-  return (
-    <section className={tone}>
-      <Reveal className={`container-x grid items-center gap-8 py-10 md:grid-cols-2 md:gap-12 lg:py-12 ${reverse ? 'md:[&>*:first-child]:order-2' : ''}`}>
-        {media}
-        <div className="text-center">
-          <h2 className="h-display mx-auto max-w-sm text-3xl sm:text-4xl lg:text-[2.75rem]">{title}</h2>
-          <p className="mx-auto mt-4 max-w-xs font-ui text-[15px] leading-relaxed text-ink/80">{text}</p>
-          <div className="mt-6">{children}</div>
-        </div>
-      </Reveal>
-    </section>
-  )
-}
-
-// Her kart bir kategoriye gider; içinde ürün olmayan kategori gösterilmez.
-function Selections({ products }) {
-  const sets = [
-    ['kolay', 'size-orta', 'Bakımı Kolay Seçki', 'Bitkilerle yeni tanışanlara'],
-    ['evcil-dostu', 'home-premium', 'Evcil Dostu Seçki', 'Kedili ve köpekli evlere'],
-    ['az-isik', 'size-hepsi', 'Az Işık Seçkisi', 'Loş odalara ve ofislere'],
-  ].filter(([id]) => products.some((p) => p.categories.includes(id)))
-  if (!sets.length) return null
-  return (
-    <section className="bg-sand">
-      <Reveal className="container-x py-14 lg:py-20">
-        <h2 className="section-title">Her Mekâna Uygun Bitki Seçkileri</h2>
-        <p className="mt-3 text-center font-ui text-[15px] text-ink/75">Evinize ve yaşamınıza uyan bitkileri bir araya getirdik</p>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {sets.map(([id, photo, title, text]) => (
-            <Link key={id} to={`/bitkiler?kategori=${id}`} className="group block overflow-hidden rounded-lg bg-white">
-              <span className="block overflow-hidden"><img src={img(photo, 700, 560)} alt="" loading="lazy" className="aspect-[5/4] w-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
-              <span className="block p-5 text-center">
-                <span className="block text-xl">{title}</span>
-                <span className="mt-1 block font-ui text-sm text-ink/70">{text}</span>
-                <span className="mt-3 inline-block font-semibold text-moss underline-offset-4 group-hover:underline">Seçkiyi gör</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </Reveal>
-    </section>
-  )
-}
-
-const gallery = ['size-hepsi', 'gallery-1', 'gallery-2', 'home-trail', 'gallery-3', 'home-long-life', 'size-buyuk']
-
-function Community() {
-  const ref = useRef(null)
-  const [at, setAt] = useState(0)
-  const last = gallery.length - 1
-  const room = () => ref.current.scrollWidth - ref.current.clientWidth
-  const onScroll = () => setAt(room() > 0 ? Math.round((ref.current.scrollLeft / room()) * last) : 0)
-  const go = (n) => ref.current.scrollTo({ left: (n / last) * room(), behavior: 'smooth' })
-  return (
-    <section className="py-14 lg:py-16">
-      <Reveal>
-        <h2 className="section-title px-4">Topluluğumuza Katılın</h2>
-        <p className="mt-3 px-4 text-center font-ui text-[15px] text-ink/75">
-          Yeşil köşeniz için ilham alın, <a href={wa('Merhaba, bitkimin fotoğrafını paylaşmak istiyorum.')} {...ext} className="text-moss underline underline-offset-4">bitkinizin fotoğrafını bizimle paylaşın</a>
-        </p>
-        <div ref={ref} onScroll={onScroll} className="no-scrollbar mt-8 flex gap-3 overflow-x-auto px-4">
-          {gallery.map((k) => <img key={k} src={img(k, 600, 600)} alt="" loading="lazy" className="aspect-square w-[68vw] shrink-0 rounded-lg object-cover sm:w-[38vw] lg:w-[23vw]" />)}
-        </div>
-        <div className="mt-4 flex justify-center">
-          {gallery.map((k, n) => (
-            <button key={k} onClick={() => go(n)} aria-label={`Fotoğraf ${n + 1}`} aria-current={at === n} className="p-1.5"><span className={`block h-2 w-2 rounded-full transition-colors ${at === n ? 'bg-ink' : 'bg-ink/25'}`} /></button>
-          ))}
-        </div>
-      </Reveal>
-    </section>
-  )
-}
+// Ana sayfada öne çıkan ürünler. Yayından kalkan olursa yerini sıradaki ürün alır.
+const FEATURED = ['deve-tabani-buyuk', 'keman-yaprakli-kaucuk-2-li-buyuk', 'starlice-2-li-buyuk', 'seflera-orta']
 
 const steps = [
-  ['Su haznesini ayda bir kez doldurun', <PotArt fill />],
-  ['Bitkiniz tam ihtiyacı kadar suyu alır', <PotArt />],
-  ['Siz de yemyeşil evinizin tadını çıkarın', <img src={img('home-hero', 700, 770)} alt="" loading="lazy" className="h-full w-full object-cover" />],
+  ['Hazneyi doldurun', 'Ayda bir dolum çoğu zaman yeter.', <PotArt fill />],
+  ['Bitkiniz suyunu çeksin', 'Ne fazla ne eksik, ihtiyacı kadar.', <PotArt />],
+  ['Siz keyfini çıkarın', 'Her gün sulamayı düşünmenize gerek kalmaz.', <img src={img('home-hero', 700, 770)} alt="" loading="lazy" className="h-full w-full object-cover" />],
 ]
 
 const tiles = [
-  ['size-orta', 'Orta', '/bitkiler?boyut=Orta'],
-  ['size-buyuk', 'Büyük', '/bitkiler?boyut=Büyük'],
-  ['home-premium', 'Evcil Hayvan Dostu', '/bitkiler?kategori=evcil-dostu'],
+  ['size-buyuk', 'Büyük boy', '/bitkiler?boyut=Büyük'],
+  ['size-orta', 'Orta boy', '/bitkiler?boyut=Orta'],
+  ['pet', 'Evcil hayvan dostu', '/bitkiler?kategori=evcil-dostu'],
   ['gift', 'Hediyelik', '/bitkiler?kategori=hediye'],
 ]
 
-const promises = [
-  ['home-long-life', 'Daha Uzun Ömürlü Bitkiler', 'Dengeli sulama, fazla ya da az su verme derdini azaltır; bitkinizin sağlıklı kalmasına yardımcı olur.'],
-  ['home-expert', 'Kapınıza Güvenle Teslim', 'Bitkiniz darbeye dayanıklı özel kutusunda yola çıkar.'],
-  ['home-guarantee', 'Bitki Garantisi', 'İlk 30 gün içinde bitkiniz solarsa ücretsiz yenisini gönderiyoruz.'],
-  ['size-orta', 'Zamansız Tasarım', 'Sade saksılarımız dört farklı rengiyle her köşeye yakışır.'],
-]
+function Split({ photo, alt, title, text, children, reverse = false }) {
+  return (
+    <Reveal className="grid items-center gap-8 md:grid-cols-2 lg:gap-20">
+      <img src={img(photo, 1100, 900)} alt={alt} loading="lazy" className={`aspect-[5/4] w-full rounded-lg object-cover ${reverse ? 'md:order-2' : ''}`} />
+      <div className="max-w-md">
+        <h2 className="section-title">{title}</h2>
+        <p className="mt-4 font-ui leading-relaxed text-ink/75">{text}</p>
+        <div className="mt-7">{children}</div>
+      </div>
+    </Reveal>
+  )
+}
 
 export default function Home() {
+  useTitle()
   const { products } = useProducts()
-  const favorites = [...products].sort((a, b) => b.reviews - a.reviews).slice(0, 4)
+  const featured = [...FEATURED.map((s) => products.find((p) => p.slug === s)).filter(Boolean), ...products.filter((p) => !FEATURED.includes(p.slug))].slice(0, 4)
   return (
     <>
-      <section className="relative grid h-[78vh] max-h-[760px] min-h-[480px] place-items-center overflow-hidden">
-        <img src={img('home-hero', 2000, 1200)} alt="Bitkilerle dolu aydınlık bir salon" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-black/30" />
-        <div className="relative animate-[fade_0.9s_ease] px-4 text-center text-white">
-          <h1 className="h-display text-5xl !font-medium !leading-tight drop-shadow-sm sm:text-6xl lg:text-7xl">Bitkilerimiz<br />Kendini Sular</h1>
-          <Link to="/bitkiler" className="btn-glass mt-8">Haydi Başlayalım</Link>
-        </div>
-      </section>
-
-      {/* Güven şeridi */}
-      <section className="border-t border-ink/10">
-        <div className="container-x grid grid-cols-2 gap-6 py-7 font-ui text-sm md:grid-cols-4">
-          {[[Drop, 'Kendi kendini sulayan saksı'], [Truck, 'Kapınıza özenli teslimat'], [Shield, '30 gün bitki garantisi'], [Leaf, 'Seradan özenle seçilmiş']].map(([I, t]) => (
-            <p key={t} className="flex items-center justify-center gap-2.5 text-center text-ink/80"><I className="shrink-0 text-moss" /> {t}</p>
-          ))}
-        </div>
-      </section>
-
-      {/* Nasıl çalışır */}
-      <section id="nasil" className="scroll-mt-16 bg-sand">
-        <div className="container-x py-14 lg:py-20">
-          <h2 className="section-title">İşte Böyle Çalışır</h2>
-          <div className="mx-auto mt-6 w-64 border-t border-dashed border-ink/30" />
-          <div className="mt-8 grid gap-10 md:grid-cols-3 md:gap-5">
-            {steps.map(([text, media], n) => (
-              <Reveal key={text} delay={n * 120} className="text-center">
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-2xl">{n + 1}</span>
-                <p className="mx-auto mt-3 max-w-[14rem] font-ui text-[15px] md:min-h-[3rem]">{text}</p>
-                <div className="mt-5 aspect-[10/11] overflow-hidden rounded-lg">{media}</div>
-              </Reveal>
-            ))}
+      <section className="relative flex h-[calc(100svh-7rem)] max-h-[860px] min-h-[540px] items-end overflow-hidden bg-moss">
+        <img src={img('shade-room', 2200, 1300)} alt="Güneşli bir salonda, gölgesi duvara düşen yucca" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/5 md:from-black/75 md:via-black/30" />
+        <div className="container-x relative w-full animate-[fade_0.9s_ease] pb-24 text-cream lg:pb-20">
+          <h1 className="h-display max-w-3xl text-[3.25rem] sm:text-7xl lg:text-[5.5rem]">Evinize düşen<br />en güzel gölge</h1>
+          <p className="mt-5 max-w-md font-ui leading-relaxed text-cream/90">Özenle seçilmiş salon bitkileri, kendi kendini sulayan saksılarda.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <Link to="/bitkiler" className="btn-light">Koleksiyonu keşfedin</Link>
+            <a href="#nasil" className="link-line">Nasıl çalışır?</a>
           </div>
         </div>
       </section>
 
-      {/* Boyutlar */}
-      <section className="container-x py-14 lg:py-20">
-        <Reveal>
-          <h2 className="section-title">Size Uygun Boyutu Bulun</h2>
-          <p className="mt-3 text-center font-ui text-[15px] text-ink/75">Bitkilerimiz iki saksı boyu ve dört saksı rengiyle her alana uyar</p>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            <div className="grid grid-cols-2 gap-4">
-              {tiles.map(([key, label, to]) => (
-                <Link key={key} to={to} className="group text-center">
-                  <span className="block overflow-hidden rounded-lg"><img src={img(key, 600, 600)} alt="" loading="lazy" className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
-                  <span className="mt-2 block text-lg group-hover:text-moss">{label}</span>
-                </Link>
-              ))}
-            </div>
-            <Link to="/bitkiler" className="group flex flex-col text-center">
-              <span className="relative block min-h-[280px] flex-1 overflow-hidden rounded-lg"><img src={img('size-hepsi', 1000, 1100)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
-              <span className="mt-2 block text-lg group-hover:text-moss">Tüm Bitkiler</span>
-            </Link>
+      <section className="border-b border-ink/10">
+        <div className="container-x grid grid-cols-2 gap-x-4 gap-y-5 py-7 font-ui text-[13px] sm:text-sm md:grid-cols-4">
+          {[[Drop, 'Kendi kendini sulayan saksı'], [Leaf, 'Özenle seçilen bitkiler'], [Truck, 'Özel kutusunda teslimat'], [Shield, '30 gün bitki garantisi']].map(([I, t]) => (
+            <p key={t} className="flex items-center gap-2.5 text-ink/80 md:justify-center"><I className="shrink-0 text-brass-dark" strokeWidth={1.4} /> {t}</p>
+          ))}
+        </div>
+      </section>
+
+      {featured.length > 0 && (
+        <section className="container-x py-16 lg:py-28">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="section-title">Koleksiyondan seçtiklerimiz</h2>
+            <Link to="/bitkiler" className="link-line">Tüm bitkiler</Link>
+          </div>
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+            {featured.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
+      )}
+
+      <section className="bg-moss text-cream">
+        <div className="grid md:grid-cols-2">
+          <img src={img('shade', 1200, 1200)} alt="Duvara gölgesi düşen dracaena yaprakları" loading="lazy" className="h-80 w-full object-cover md:h-[640px]" />
+          <Reveal className="flex flex-col justify-center px-5 py-16 sm:px-10 lg:px-20">
+            <h2 className="h-display max-w-lg text-4xl sm:text-5xl lg:text-6xl">Saye, eski dilde <em className="text-brass-light">gölge</em> demek.</h2>
+            <p className="mt-6 max-w-md font-ui leading-relaxed text-cream/80">Öğleden sonra duvara düşen bir yaprak gölgesi, bir odayı eve dönüştürür. Biz o gölgeyi evinize getiriyoruz.</p>
+            <Link to="/hakkimizda" className="link-line mt-8 self-start">Hakkımızda</Link>
+          </Reveal>
+        </div>
+      </section>
+
+      <section id="nasil" className="container-x scroll-mt-16 py-16 lg:py-28">
+        <h2 className="section-title max-w-xl">Sulamayı saksıya bırakın</h2>
+        <div className="mt-10 grid gap-12 md:grid-cols-3 md:gap-6">
+          {steps.map(([title, text, media], n) => (
+            <Reveal key={title} delay={n * 120}>
+              <div className="aspect-[10/11] overflow-hidden rounded-lg">{media}</div>
+              <h3 className="mt-5 text-2xl sm:text-3xl">{n + 1}. {title}</h3>
+              <p className="mt-1 font-ui text-[15px] text-ink/75">{text}</p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-sand">
+        <Reveal className="container-x grid items-center gap-12 py-16 md:grid-cols-[1fr_1.4fr] lg:gap-20 lg:py-28">
+          <div>
+            <h2 className="section-title">Bitkinize yakışan bir duruş</h2>
+            <p className="mt-4 max-w-sm font-ui leading-relaxed text-ink/75">Her bitkiyi ceviz, meşe ya da siyah ahşap standla tamamlayabilirsiniz. Saksı rengini de siz seçin.</p>
+            <Link to="/bitkiler" className="btn-primary mt-7">Bitkinizi seçin</Link>
+          </div>
+          <div className="grid grid-cols-3 gap-3 sm:gap-6">
+            {stands.map((s, n) => (
+              <div key={s.id} className="text-center">
+                <StandArt stand={s.hex} pot={potColors[[0, 3, 1][n]].hex} className="w-full" />
+                <p className="mt-4 font-serif text-2xl">{s.name}</p>
+              </div>
+            ))}
           </div>
         </Reveal>
       </section>
 
-      <Selections products={products} />
-
-      {/* Çok sevilenler */}
-      {favorites.length > 0 && (
-        <section className="container-x py-14 lg:py-20">
-          <Reveal>
-            <h2 className="section-title">En Çok Sevilenler</h2>
-            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
-              {favorites.map((p) => <ProductCard key={p.id} product={p} />)}
-            </div>
-            <div className="mt-10 text-center"><Link to="/bitkiler" className="btn-primary">Tüm bitkileri gör</Link></div>
-          </Reveal>
-        </section>
-      )}
-
-      <Split media={<Photo name="home-premium" />} title="Özenle Seçilmiş Kaliteli Bitkiler" text="Seramızdan yalnızca en sağlıklı bitkileri seçip özenle paketleyerek kapınıza gönderiyoruz.">
-        <Link to="/bitkiler" className="btn-primary">Haydi Başlayalım</Link>
-      </Split>
-
-      <section className="container-x grid gap-x-5 gap-y-10 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:py-20">
-        {promises.map(([key, title, text], n) => (
-          <Reveal key={key} delay={n * 90} className="text-center">
-            <img src={img(key, 600, 600)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover sm:aspect-square" />
-            <h2 className="mt-5 text-2xl leading-tight">{title}</h2>
-            <p className="mx-auto mt-2 max-w-[17rem] font-ui text-sm leading-relaxed text-ink/75">{text}</p>
-          </Reveal>
-        ))}
-      </section>
-
-      <Split
-        tone="border-t border-ink/10 bg-cream"
-        reverse
-        media={(
-          <div className="relative">
-            <Photo name="home-trail" />
-            <div className="absolute bottom-4 right-4 w-52 space-y-2 font-ui text-[13px] leading-snug sm:w-60" aria-hidden="true">
-              <p className="mr-8 rounded-2xl rounded-bl-sm bg-white p-3 shadow-md">Bitkimin bir yaprağı sarardı.</p>
-              <p className="ml-8 rounded-2xl rounded-br-sm bg-mint p-3 shadow-md">Daha aydınlık bir yere alabilir misiniz?</p>
-            </div>
-          </div>
-        )}
-        title="Bitki Uzmanlarına Her Zaman Ulaşın"
-        text="Bakımı kolaylaştırmak için buradayız. Bitkinizle ilgili her sorunuzda bize yazın."
-      >
-        <a href={wa('Merhaba, bitki bakımı hakkında bir sorum var.')} {...ext} className="btn-ghost"><Chat width={18} height={18} />Bize yazın</a>
-      </Split>
-
-      <Split media={<Photo name="gift" />} title="Uzun Ömürlü Bir Hediye" text="Sevdiklerinizle doğayı paylaşmanın anlamlı bir yolu. Üstelik kişisel notunuzla.">
-        <Link to="/bitkiler?kategori=hediye" className="btn-primary">Hediyelik bitkiler</Link>
-      </Split>
-
-      <Community />
-
-      <section className="bg-sand">
-        <div className="container-x grid gap-8 py-12 md:grid-cols-2 lg:py-16">
-          <h2 className="h-display text-4xl sm:text-5xl">Sıkça Sorulan<br />Sorular</h2>
-          <div>
-            <Accordion items={homeFaqs} />
-            <Link to="/sss" className="mt-5 inline-block font-ui text-sm text-moss underline-offset-4 hover:underline">Tüm soruları gör</Link>
-          </div>
+      <section className="container-x py-16 lg:py-28">
+        <h2 className="section-title">Mekânınıza göre seçin</h2>
+        <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+          {tiles.map(([key, label, to]) => (
+            <Link key={key} to={to} className="group relative block overflow-hidden rounded-lg bg-moss">
+              <img src={img(key, 640, 840)} alt="" loading="lazy" className="aspect-[3/4] w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+              <span className="absolute inset-x-4 bottom-4 font-serif text-2xl leading-tight text-cream sm:inset-x-5 sm:bottom-5 sm:text-3xl">{label}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Telefonda altta sabit duran buton */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-cream p-3 md:hidden">
-        <Link to="/bitkiler" className="btn-primary w-full">Haydi Başlayalım</Link>
-      </div>
+      <section className="container-x space-y-16 pb-16 lg:space-y-28 lg:pb-28">
+        <Split photo="care" alt="Sulanan bir şeflera" title="Bitkinizle baş başa kalmazsınız" text="Yaprağı mı sarardı, yerini mi sevmedi? Fotoğrafını gönderin, birlikte bakalım." reverse>
+          <a href={wa('Merhaba, bitki bakımı hakkında bir sorum var.')} {...ext} className="btn-ghost">WhatsApp’tan sorun</a>
+        </Split>
+        <Split photo="gift" alt="Beyaz çiçeğiyle barış çiçeği" title="Kalıcı bir hediye" text="Kesme çiçek birkaç gün yaşar, iyi bakılan bir bitki yıllarca. Kişisel notunuzu da ekleriz.">
+          <Link to="/bitkiler?kategori=hediye" className="btn-primary">Hediyelik bitkiler</Link>
+        </Split>
+      </section>
+
+      <section className="bg-sand">
+        <div className="container-x grid gap-10 py-16 md:grid-cols-[1fr_1.6fr] lg:py-24">
+          <div>
+            <h2 className="section-title">Merak edilenler</h2>
+            <Link to="/sss" className="link-line mt-6 inline-block">Tüm sorular</Link>
+          </div>
+          <Accordion items={homeFaqs} />
+        </div>
+      </section>
     </>
   )
 }
