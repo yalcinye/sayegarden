@@ -1,13 +1,36 @@
 import { Link } from 'react-router-dom'
 import QtyPicker from './QtyPicker.jsx'
+import GiftCardArt from './GiftCardArt.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { potColors, stands, extras } from '../data/products.js'
+
+const day = (d) => new Date(`${d}T00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+function GiftLine({ item: { key, gift }, remove }) {
+  return (
+    <li className="flex gap-4 py-4">
+      <span className="w-20 shrink-0"><GiftCardArt design={gift.design} small /></span>
+      <div className="min-w-0 flex-1 text-xs text-ink/55">
+        <div className="flex justify-between gap-2 text-ink">
+          <span className="font-serif text-xl leading-tight">Hediye Kartı</span>
+          <span className="text-sm font-medium">{tl(gift.value)}</span>
+        </div>
+        <p className="mt-0.5 break-words">{gift.to} için{gift.from && `, ${gift.from} tarafından`}</p>
+        <p className="mt-0.5 break-words">{gift.email}</p>
+        {gift.date && <p className="mt-0.5">Gönderim: {day(gift.date)}</p>}
+        {gift.message && <p className="mt-0.5 whitespace-pre-line break-words italic">“{gift.message}”</p>}
+        <button onClick={() => remove(key)} className="mt-2 block underline-offset-2 hover:text-clay hover:underline">Kaldır</button>
+      </div>
+    </li>
+  )
+}
 
 export default function CartLines({ onNavigate }) {
   const { items, setQty, remove } = useCart()
   return (
     <ul className="divide-y divide-moss/10">
       {items.map((i) => {
+        if (i.gift) return <GiftLine key={i.key} item={i} remove={remove} />
         const pot = potColors.find((c) => c.id === i.potColor)
         const stand = stands.find((s) => s.id === i.stand)
         return (

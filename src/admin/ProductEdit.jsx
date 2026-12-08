@@ -228,7 +228,7 @@ export default function ProductEdit() {
         <fieldset className="sm:col-span-2">
           <legend className={label}>Kategoriler</legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {categories.map((c) => (
+            {categories.filter((c) => c.id !== 'hediye').map((c) => (
               <label key={c.id} className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm ${form.categories.includes(c.id) ? 'border-moss bg-moss text-white' : 'border-ink/20'}`}>
                 <input type="checkbox" className="sr-only" checked={form.categories.includes(c.id)} onChange={() => toggleCat(c.id)} />{c.name}
               </label>

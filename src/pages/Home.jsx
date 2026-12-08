@@ -139,7 +139,10 @@ export default function Home() {
           <a href={wa('Merhaba, bitki bakımı hakkında bir sorum var.')} {...ext} className="btn-ghost">WhatsApp’tan sorun</a>
         </Split>
         <Split photo="gift" alt="Beyaz çiçeğiyle barış çiçeği" title="Kalıcı bir hediye" text="Kesme çiçek birkaç gün yaşar, iyi bakılan bir bitki yıllarca. Kişisel notunuzu da ekleriz.">
-          <Link to="/bitkiler?kategori=hediye" className="btn-primary">Hediyelik bitkiler</Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/bitkiler?kategori=hediye" className="btn-primary">Hediyelik bitkiler</Link>
+            <Link to="/hediye-karti" className="btn-ghost">Hediye kartı</Link>
+          </div>
         </Split>
       </section>
 

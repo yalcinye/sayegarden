@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import GiftCardArt from '../components/GiftCardArt.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
@@ -52,6 +53,13 @@ export default function Shop() {
         {sizes.map((s) => <button key={s} className={chip(size === s)} onClick={() => setFilter('boyut', size === s ? '' : s)}>{s}</button>)}
         {categories.filter((c) => c.id !== 'buyuk' || cat === 'buyuk').map((c) => <button key={c.id} className={chip(cat === c.id)} onClick={() => setFilter('kategori', cat === c.id ? '' : c.id)}>{c.name}</button>)}
       </div>
+
+      {cat === 'hediye' && (
+        <Link to="/hediye-karti" className="mt-8 flex items-center gap-5 rounded-lg bg-sand p-5 transition-colors hover:bg-mint sm:gap-8 sm:p-6">
+          <span className="w-24 shrink-0 sm:w-36"><GiftCardArt design="orman" small /></span>
+          <span><span className="block font-serif text-2xl leading-tight sm:text-3xl">Karar veremediniz mi?</span><span className="mt-1 block font-ui text-sm text-ink/75">Hediye kartı gönderin, bitkisini kendisi seçsin.</span></span>
+        </Link>
+      )}
 
       <div className="mt-8 flex items-center justify-between gap-4 font-ui text-sm">
         <span className="text-ink/60">{loading ? '' : `${list.length} bitki`}</span>

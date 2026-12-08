@@ -5,7 +5,7 @@ import CartLines from './CartLines.jsx'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 
 export default function CartDrawer() {
-  const { open, setOpen, items, subtotal } = useCart()
+  const { open, setOpen, items, subtotal, plantTotal } = useCart()
   useEffect(() => {
     if (!open) return
     document.body.style.overflow = 'hidden'
@@ -13,8 +13,8 @@ export default function CartDrawer() {
     window.addEventListener('keydown', onKey)
     return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey) }
   }, [open, setOpen])
-  const left = Math.max(0, FREE_SHIPPING - subtotal)
-  const pct = Math.min(100, (subtotal / FREE_SHIPPING) * 100)
+  const left = Math.max(0, FREE_SHIPPING - plantTotal)
+  const pct = Math.min(100, (plantTotal / FREE_SHIPPING) * 100)
   return (
     <div className={`fixed inset-0 z-50 transition-[visibility] duration-300 ${open ? 'visible' : 'invisible'}`} aria-hidden={!open}>
       <div onClick={() => setOpen(false)} className={`absolute inset-0 bg-ink/40 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} />
@@ -30,7 +30,7 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="px-6 pt-4">
+            <div className={`px-6 pt-4 ${plantTotal > 0 ? '' : 'hidden'}`}>
               <p className="text-xs text-ink/70">{left > 0 ? <>Ücretsiz kargo için <b>{tl(left)}</b> kaldı</> : 'Kargonuz ücretsiz'}</p>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-sand"><div className="h-full bg-brass transition-all" style={{ width: `${pct}%` }} /></div>
             </div>

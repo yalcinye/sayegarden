@@ -27,22 +27,29 @@ export function CartProvider({ children }) {
     })
     setOpen(true)
   }
+  // Her hediye kartı kişiye özeldir; sepette ayrı satır olur.
+  const addGift = (gift) => {
+    setItems((prev) => [...prev, { key: `hediye:${Date.now()}`, gift, qty: 1 }])
+    setOpen(true)
+  }
   const setQty = (key, qty) =>
     setItems((prev) => (qty <= 0 ? prev.filter((i) => i.key !== key) : prev.map((i) => (i.key === key ? { ...i, qty } : i))))
   const remove = (key) => setItems((prev) => prev.filter((i) => i.key !== key))
   const clear = () => setItems([])
 
   const detailed = useMemo(
-    () => items.map((i) => ({ ...i, product: products.find((p) => p.id === i.id) })).filter((i) => i.product)
-      .map((i) => ({ ...i, unitPrice: i.product.price + standPrice(i.stand, i.product.size) + extrasPrice(i.extras) })),
+    () => items.map((i) => (i.gift ? i : { ...i, product: products.find((p) => p.id === i.id) })).filter((i) => i.gift || i.product)
+      .map((i) => ({ ...i, unitPrice: i.gift ? i.gift.value : i.product.price + standPrice(i.stand, i.product.size) + extrasPrice(i.extras) })),
     [items, products]
   )
   const count = detailed.reduce((s, i) => s + i.qty, 0)
   const subtotal = detailed.reduce((s, i) => s + i.qty * i.unitPrice, 0)
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE
+  // Hediye kartı e-postayla gider; kargo hesabına yalnızca bitkiler girer.
+  const plantTotal = detailed.reduce((s, i) => s + (i.gift ? 0 : i.qty * i.unitPrice), 0)
+  const shipping = plantTotal === 0 || plantTotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE
 
   return (
-    <CartContext.Provider value={{ items: detailed, add, setQty, remove, clear, count, subtotal, shipping, open, setOpen }}>
+    <CartContext.Provider value={{ items: detailed, add, addGift, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
       {children}
     </CartContext.Provider>
   )

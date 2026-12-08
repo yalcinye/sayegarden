@@ -48,7 +48,8 @@ export const faqGroups = [
     title: 'Hediye',
     items: [
       { q: 'Hediye olarak sipariş verebilir miyim?', a: 'Evet. Sepet sayfasındaki hediye notu alanına mesajınızı yazın; fiyat bilgisi içermeyen özel bir kartla gönderilir.' },
-      { q: 'Hediye kartınız var mı?', a: 'Sitemizde şu an hediye kartı bulunmuyor. Hediyelik bölümünde sevdikleriniz için seçtiğimiz bitkilere göz atabilirsiniz.' },
+      { q: 'Hediye kartınız var mı?', a: 'Evet, dijital hediye kartımız var. Tutarı ve tasarımı seçip mesajınızı yazarsınız; kart, koduyla birlikte alıcının e-postasına gönderilir. Online siparişlerimiz açıldığında satın alabilirsiniz.' },
+      { q: 'Hediye kartı ile hediye notu arasındaki fark nedir?', a: 'Hediye kartının parasal değeri vardır; alıcı bitkisini kendisi seçer. Hediye notu ise seçtiğiniz bitkinin yanına eklediğimiz ücretsiz mesajdır.' },
     ],
   },
 ]

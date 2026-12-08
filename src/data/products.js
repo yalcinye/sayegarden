@@ -119,6 +119,15 @@ export const extras = [
 ]
 export const extrasPrice = (ids = []) => extras.reduce((s, e) => s + (ids.includes(e.id) ? e.price : 0), 0)
 
+// Hediye kartı tasarımları ve tutarları (₺). Tutarlar geçicidir.
+export const giftDesigns = [
+  { id: 'orman', name: 'Orman', bg: '#1F3529', fg: '#FBF8F2' },
+  { id: 'keten', name: 'Keten', bg: '#E9E0CE', fg: '#1F3529' },
+  { id: 'adacayi', name: 'Adaçayı', bg: '#C3CFBC', fg: '#1F3529' },
+  { id: 'kil', name: 'Kil', bg: '#8F4A2E', fg: '#FBF8F2' },
+]
+export const giftValues = [500, 1000, 1500, 2000, 3000, 5000]
+
 // Satıştaki saksı boyları.
 export const sizes = ['Orta', 'Büyük']
 

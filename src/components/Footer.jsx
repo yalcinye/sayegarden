@@ -3,7 +3,7 @@ import Logo from './Logo.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 
 const cols = [
-  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Hediyelik', '/bitkiler?kategori=hediye']] },
+  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Hediyelik', '/bitkiler?kategori=hediye'], ['Hediye kartı', '/hediye-karti']] },
   { t: 'Saye Plant', l: [['Hakkımızda', '/hakkimizda'], ['Sıkça sorulanlar', '/sss'], ['Sepetim', '/sepet']] },
 ]
 

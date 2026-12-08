@@ -11,6 +11,7 @@ const links = [
   { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Hayvan Dostu' },
   { to: '/bitkiler?boyut=Büyük', label: 'Büyük Bitkiler' },
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
+  { to: '/hediye-karti', label: 'Hediye Kartı' },
   { to: '/hakkimizda', label: 'Hakkımızda' },
   { to: '/sss', label: 'Sıkça Sorulanlar' },
 ]

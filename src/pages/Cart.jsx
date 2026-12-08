@@ -6,9 +6,11 @@ import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
 
 export default function Cart() {
-  const { items, subtotal, shipping } = useCart()
+  const { items, subtotal, plantTotal, shipping } = useCart()
   useTitle('Sepet')
   const [note, setNote] = useState('')
+  const [code, setCode] = useState('')
+  const [codeInfo, setCodeInfo] = useState(false)
   const [placed, setPlaced] = useState(false)
 
   if (placed) {
@@ -39,10 +41,18 @@ export default function Cart() {
             <h2 className="font-serif text-xl">Sipariş özeti</h2>
             <dl className="mt-5 space-y-2 text-sm">
               <div className="flex justify-between"><dt>Ara toplam</dt><dd>{tl(subtotal)}</dd></div>
-              <div className="flex justify-between"><dt>Kargo</dt><dd>{shipping === 0 ? 'Ücretsiz' : tl(shipping)}</dd></div>
+              <div className="flex justify-between"><dt>Kargo</dt><dd>{plantTotal === 0 ? 'E-postayla gönderilir' : shipping === 0 ? 'Ücretsiz' : tl(shipping)}</dd></div>
               <div className="flex justify-between border-t border-moss/15 pt-3 text-base font-medium"><dt>Toplam</dt><dd>{tl(subtotal + shipping)}</dd></div>
             </dl>
-            <label className="mt-6 block text-sm">
+            <form className="mt-6 text-sm" onSubmit={(e) => { e.preventDefault(); setCodeInfo(true) }}>
+              <label htmlFor="hediye-kodu" className="text-ink/70">Hediye kodu</label>
+              <div className="mt-2 flex gap-2">
+                <input id="hediye-kodu" required value={code} onChange={(e) => { setCode(e.target.value); setCodeInfo(false) }} maxLength={30} autoComplete="off" className="w-full min-w-0 rounded-md border border-moss/20 bg-cream p-3 focus:border-moss focus:outline-none" />
+                <button className="btn-ghost shrink-0 !px-4">Uygula</button>
+              </div>
+              <p role="status" className="mt-2 text-xs text-ink/70">{codeInfo && 'Hediye kodları, online siparişlerimiz açıldığında kullanılabilecek. Kod uygulanmadı.'}</p>
+            </form>
+            <label className={`mt-4 text-sm ${plantTotal > 0 ? 'block' : 'hidden'}`}>
               <span className="text-ink/70">Hediye notu (isteğe bağlı)</span>
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={200} className="mt-2 w-full rounded-md border border-moss/20 bg-cream p-3 focus:border-moss focus:outline-none" placeholder="İyi ki varsın..." />
             </label>

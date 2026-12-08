@@ -149,7 +149,8 @@ export default function ProductDetail() {
   const unitPrice = p.price + standPrice(stand, p.size) + extrasPrice(picked)
   const siblings = sizes.map((s) => products.find((x) => x.size === s && family(x) === family(p))).filter(Boolean)
   const addToCart = () => add(p.id, pot, qty, stand, picked)
-  const related = products.filter((x) => family(x) !== family(p) && x.categories.some((c) => p.categories.includes(c))).slice(0, 4)
+  const common = (x) => x.categories.filter((c) => p.categories.includes(c)).length
+  const related = products.filter((x) => family(x) !== family(p)).sort((a, b) => common(b) - common(a)).slice(0, 4)
 
   return (
     <>
