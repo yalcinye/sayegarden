@@ -9,7 +9,7 @@ const links = [
   { to: '/bitkiler?kategori=kolay', label: 'Bakımı Kolay' },
   { to: '/bitkiler?kategori=az-isik', label: 'Az Işık Sever' },
   { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Hayvan Dostu' },
-  { to: '/bitkiler?kategori=buyuk', label: 'Büyük Bitkiler' },
+  { to: '/bitkiler?boyut=Büyük', label: 'Büyük Bitkiler' },
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
   { to: '/hakkimizda', label: 'Hakkımızda' },
   { to: '/sss', label: 'Sıkça Sorulanlar' },

@@ -8,7 +8,7 @@ import { Search } from '../components/Icons.jsx'
 
 const sorts = { onerilen: 'Önerilen', artan: 'Fiyat: düşükten yükseğe', azalan: 'Fiyat: yüksekten düşüğe' }
 // Türkçe harfsiz yazılan aramalar da eşleşsin: "pasa kilici" → Paşa Kılıcı
-const lower = (s) => (s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[0300-036f]/g, '').replace(/ı/g, 'i')
+const lower = (s) => (s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
 
 export default function Shop() {
   const [params, setParams] = useSearchParams()
@@ -50,7 +50,7 @@ export default function Shop() {
       <div className="no-scrollbar -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
         <button className={chip(!cat && !size && !query)} onClick={() => setParams({})}>Tümü</button>
         {sizes.map((s) => <button key={s} className={chip(size === s)} onClick={() => setFilter('boyut', size === s ? '' : s)}>{s}</button>)}
-        {categories.map((c) => <button key={c.id} className={chip(cat === c.id)} onClick={() => setFilter('kategori', cat === c.id ? '' : c.id)}>{c.name}</button>)}
+        {categories.filter((c) => c.id !== 'buyuk' || cat === 'buyuk').map((c) => <button key={c.id} className={chip(cat === c.id)} onClick={() => setFilter('kategori', cat === c.id ? '' : c.id)}>{c.name}</button>)}
       </div>
 
       <div className="mt-8 flex items-center justify-between gap-4 font-ui text-sm">
