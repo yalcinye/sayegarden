@@ -125,6 +125,7 @@ export const standPrice = (stand, size) => (stands.some((s) => s.id === stand) ?
 // Böcek ilacı eklemeyin: bitki koruma ürünlerinin internetten satışı ve tanıtımı yasaktır.
 export const extras = [
   { id: 'besin', name: 'Bitki besini', note: 'Her bitki için 1 adet', price: 100 },
+  { id: 'bakim-seti', name: 'Yaprak Bakım Seti', note: 'Yaprak bezi, püskürtme şişesi, fırça ve kontrol kartı', price: 100 },
 ]
 export const extrasPrice = (ids = []) => extras.reduce((s, e) => s + (ids.includes(e.id) ? e.price : 0), 0)
 
