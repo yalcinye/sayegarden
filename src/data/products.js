@@ -62,6 +62,21 @@ const photos = {
 export const img = (key, w = 800, h = 1000) =>
   `https://images.unsplash.com/photo-${photos[key] ?? photos.hero}?w=${w}&h=${h}&fit=crop&auto=format&q=80`
 
+// Kendi fotoğrafı henüz yüklenmemiş ürünler için geçici Unsplash fotoğrafları (anahtar: ürünün slug'ı).
+// Admin panelinden fotoğraf yüklenince otomatik olarak devre dışı kalır.
+const tempPhotos = {
+  'deve-tabani-orta': '1653404809389-f370ea4310dd',
+  'deve-tabani-buyuk': '1637967885705-a60e3fea266d',
+  'pasa-kilici-orta': '1599009944997-3544a939813c',
+  'zamia-orta': '1632207691143-643e2a9a9361',
+  'seflera-orta': '1747641567564-e318a88cf1b0',
+  'seflera-buyuk': '1736844867059-fc66466c67f9',
+  'areka-palmiyesi-orta': '1598531403144-43fdb36c9ae8',
+  'areka-palmiyesi-buyuk': '1630565945904-7e4220cadd0e',
+}
+export const tempPhoto = (slug) =>
+  tempPhotos[slug] && `https://images.unsplash.com/photo-${tempPhotos[slug]}?w=800&h=1000&fit=crop&auto=format&q=80`
+
 export const potColors = [
   { id: 'kum', name: 'Kum', hex: '#E3D5BC' },
   { id: 'kil', name: 'Kil', hex: '#C2683F' },

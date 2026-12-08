@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from './lib/supabase.js'
-import { products as fallback } from './data/products.js'
+import { products as fallback, tempPhoto } from './data/products.js'
 
 const ProductsContext = createContext(null)
 
@@ -8,11 +8,12 @@ export const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg
 
 export function toProduct(row) {
   const gallery = [...(row.product_images || [])].sort((a, b) => a.sort - b.sort || a.id - b.id).map((i) => i.url)
+  const cover = gallery[0] || tempPhoto(row.slug) || PLACEHOLDER
   return {
     id: row.id, slug: row.slug, name: row.name, latin: row.latin, price: row.price, size: row.size,
     light: row.light, water: row.water, blurb: row.blurb, about: row.about, bio: row.bio, lightInfo: row.light_info, badge: row.badge, categories: row.categories || [],
     rating: Number(row.rating), reviews: row.reviews, active: row.active,
-    image: gallery[0] || PLACEHOLDER, gallery: gallery.length ? gallery : [PLACEHOLDER],
+    image: cover, gallery: gallery.length ? gallery : [cover],
   }
 }
 
