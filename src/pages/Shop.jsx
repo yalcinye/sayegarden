@@ -1,17 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard.jsx'
-import { categories } from '../data/products.js'
+import { categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 
-const sizes = ['Küçük', 'Orta', 'Büyük']
 const sorts = { onerilen: 'Önerilen', artan: 'Fiyat: düşükten yükseğe', azalan: 'Fiyat: yüksekten düşüğe', puan: 'En yüksek puan' }
 
 export default function Shop() {
   const [params, setParams] = useSearchParams()
   const { products, loading } = useProducts()
   const cat = params.get('kategori') || ''
-  const size = params.get('boyut') || ''
+  const size = sizes.includes(params.get('boyut')) ? params.get('boyut') : ''
   const [sort, setSort] = useState('onerilen')
 
   const list = useMemo(() => {

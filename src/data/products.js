@@ -10,7 +10,6 @@ const photos = {
   'gallery-1': '1466781783364-36c955e42a7f',
   'gallery-2': '1512428813834-c702c7702b78',
   'gallery-3': '1493957988430-a5f2e15f39a3',
-  'size-kucuk': '1485955900006-10f4d324d411',
   'size-orta': '1509423350716-97f9360b4e09',
   'size-buyuk': '1545241047-6083a3684587',
   'size-hepsi': '1604762524889-3e2fcc145683',
@@ -69,6 +68,9 @@ export const potColors = [
   { id: 'gece', name: 'Gece', hex: '#2B2D2A' },
   { id: 'adacayi', name: 'Adaçayı', hex: '#9DAE94' },
 ]
+
+// Satıştaki saksı boyları.
+export const sizes = ['Orta', 'Büyük']
 
 export const categories = [
   { id: 'kolay', name: 'Bakımı Kolay' },

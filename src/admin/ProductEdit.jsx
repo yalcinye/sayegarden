@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase, BUCKET } from '../lib/supabase.js'
 import { useProducts } from '../products.jsx'
-import { categories } from '../data/products.js'
+import { categories, sizes } from '../data/products.js'
 import { resizeImage } from './image.js'
 
 const empty = { name: '', slug: '', latin: '', price: '', size: 'Orta', light: '', water: '', blurb: '', about: '', bio: '', light_info: '', badge: '', categories: [], sort: 0, active: true }
-const sizes = ['Küçük', 'Orta', 'Büyük']
 
 const slugify = (s) =>
   s.toLocaleLowerCase('tr-TR')
@@ -207,7 +206,7 @@ export default function ProductEdit() {
         <label className={label}>Latince adı<input value={form.latin} onChange={set('latin')} className={input} /></label>
         <label className={label}>Fiyat (₺) *<input required type="number" min="0" step="1" value={form.price} onChange={set('price')} className={input} /></label>
         <label className={label}>Boyut
-          <select value={form.size} onChange={set('size')} className={input}>{sizes.map((s) => <option key={s}>{s}</option>)}</select>
+          <select value={form.size} onChange={set('size')} className={input}>{!sizes.includes(form.size) && <option value={form.size}>{form.size} (artık satılmıyor)</option>}{sizes.map((s) => <option key={s}>{s}</option>)}</select>
         </label>
         <label className={label}>Işık ihtiyacı<input value={form.light} onChange={set('light')} placeholder="ör. Parlak dolaylı" className={input} /></label>
         <label className={label}>Sulama<input value={form.water} onChange={set('water')} placeholder="ör. Haftada bir" className={input} /></label>

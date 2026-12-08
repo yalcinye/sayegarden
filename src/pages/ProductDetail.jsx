@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { potColors, categories } from '../data/products.js'
+import { potColors, categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
 import Stars from '../components/Stars.jsx'
@@ -41,7 +41,7 @@ function buildSections(p) {
   const about = [
     p.water && [Drop, <><b className="font-medium text-ink">Sulama:</b> {p.water}</>],
     p.light && [Sun, <><b className="font-medium text-ink">Işık:</b> {p.light}</>],
-    p.size && [Ruler, <><b className="font-medium text-ink">Boyut:</b> {p.size}</>],
+    sizes.includes(p.size) && [Ruler, <><b className="font-medium text-ink">Boyut:</b> {p.size}</>],
     ...lines(p.about).map((l) => [Check, l]),
   ].filter(Boolean)
   const levels = lightLevels(p.light)

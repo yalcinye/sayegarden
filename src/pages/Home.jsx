@@ -94,10 +94,10 @@ const steps = [
   ['Siz de yemyeşil evinizin tadını çıkarın', <img src={img('home-hero', 700, 770)} alt="" loading="lazy" className="h-full w-full object-cover" />],
 ]
 
-const sizes = [
-  ['size-kucuk', 'Küçük', '/bitkiler?boyut=Küçük'],
+const tiles = [
   ['size-orta', 'Orta', '/bitkiler?boyut=Orta'],
   ['size-buyuk', 'Büyük', '/bitkiler?boyut=Büyük'],
+  ['home-premium', 'Evcil Hayvan Dostu', '/bitkiler?kategori=evcil-dostu'],
   ['gift', 'Hediyelik', '/bitkiler?kategori=hediye'],
 ]
 
@@ -152,10 +152,10 @@ export default function Home() {
       <section className="container-x py-14 lg:py-20">
         <Reveal>
           <h2 className="section-title">Size Uygun Boyutu Bulun</h2>
-          <p className="mt-3 text-center font-ui text-[15px] text-ink/75">Bitkilerimiz her alana uyan farklı boyut ve saksı renkleriyle gelir</p>
+          <p className="mt-3 text-center font-ui text-[15px] text-ink/75">Bitkilerimiz iki saksı boyu ve dört saksı rengiyle her alana uyar</p>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             <div className="grid grid-cols-2 gap-4">
-              {sizes.map(([key, label, to]) => (
+              {tiles.map(([key, label, to]) => (
                 <Link key={key} to={to} className="group text-center">
                   <span className="block overflow-hidden rounded-lg"><img src={img(key, 600, 600)} alt="" loading="lazy" className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
                   <span className="mt-2 block text-lg group-hover:text-moss">{label}</span>

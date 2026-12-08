@@ -1,7 +1,7 @@
 // Sıkça sorulan sorular. Ana sayfada homeFaqs, /sss sayfasında faqGroups gösterilir.
 const main = {
   unique: { q: 'Saye Plant’i özel yapan nedir?', a: 'Bitkilerimiz kendi kendini sulayan saksılarda gelir. Bitki, haznedeki suyu ihtiyacı kadar çeker; siz de ne zaman, ne kadar sulayacağınızı düşünmezsiniz.' },
-  sizes: { q: 'Hangi boyutlarda bitki sipariş edebilirim?', a: 'Küçük, orta ve büyük boy bitkilerimiz var. Bitkiler sayfasının üstündeki boyut düğmeleriyle listeyi daraltabilirsiniz.' },
+  sizes: { q: 'Hangi boyutlarda bitki sipariş edebilirim?', a: 'Bitkilerimiz orta ve büyük olmak üzere iki saksı boyunda gelir. Bitkiler sayfasının üstündeki boyut düğmeleriyle listeyi daraltabilirsiniz.' },
   where: { q: 'Nerelere teslimat yapıyorsunuz?', a: 'Siparişleri kargoyla gönderiyoruz; çoğu şehre 1–3 iş gününde ulaşır. Bulunduğunuz yerden emin değilseniz sipariş vermeden önce WhatsApp’tan bize yazın.' },
   safe: { q: 'Bitkimin sağlam ulaşacağından nasıl emin olabilirim?', a: 'Bitkiniz darbeye dayanıklı özel kutusunda yola çıkar. Yine de hasarlı gelirse fotoğrafını gönderin, ücretsiz yenisini yollayalım.' },
 }
