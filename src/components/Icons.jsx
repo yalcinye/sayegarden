@@ -21,3 +21,7 @@ export const Chat = (p) => (<svg {...base} {...p}><path d="M4 5h16v11H9l-5 4V5z"
 export const Ruler = (p) => (<svg {...base} {...p}><path d="M3 9h18v6H3z" /><path d="M7 9v3M11 9v2M15 9v3M19 9v2" /></svg>)
 export const Box = (p) => (<svg {...base} {...p}><path d="M3 8l9-4 9 4v8l-9 4-9-4V8z" /><path d="M3 8l9 4 9-4M12 12v8" /></svg>)
 export const Check = (p) => (<svg {...base} {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>)
+
+export const Thermo = (p) => (<svg {...base} {...p}><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z" /><path d="M12 9v8" /></svg>)
+export const Paw = (p) => (<svg {...base} {...p}><path d="M12 12c-3 0-5.5 3-5.5 5.2 0 1.6 1.2 2.3 2.5 2.3 1.2 0 2-.5 3-.5s1.8.5 3 .5c1.3 0 2.5-.7 2.5-2.3C17.5 15 15 12 12 12z" /><ellipse cx="5" cy="11.5" rx="1.5" ry="2" /><ellipse cx="9.3" cy="6.8" rx="1.6" ry="2.2" /><ellipse cx="14.7" cy="6.8" rx="1.6" ry="2.2" /><ellipse cx="19" cy="11.5" rx="1.5" ry="2" /></svg>)
+export const Help = (p) => (<svg {...base} {...p}><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5v.01" /></svg>)

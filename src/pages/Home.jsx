@@ -135,8 +135,11 @@ export default function Home() {
       </section>
 
       <section className="container-x space-y-16 pb-16 lg:space-y-28 lg:pb-28">
-        <Split photo="care" alt="Sulanan bir şeflera" title="Bitkinizle baş başa kalmazsınız" text="Yaprağı mı sarardı, yerini mi sevmedi? Fotoğrafını gönderin, birlikte bakalım." reverse>
-          <a href={wa('Merhaba, bitki bakımı hakkında bir sorum var.')} {...ext} className="btn-ghost">WhatsApp’tan sorun</a>
+        <Split photo="care" alt="Sulanan bir şeflera" title="Bitkinizle baş başa kalmazsınız" text="Yaprağı mı sarardı, yerini mi sevmedi? Her bitkinin bakım rehberi kütüphanemizde. Takılırsanız fotoğrafını gönderin, birlikte bakalım." reverse>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/bakim" className="btn-primary">Bakım Kütüphanesi</Link>
+            <a href={wa('Merhaba, bitki bakımı hakkında bir sorum var.')} {...ext} className="btn-ghost">WhatsApp’tan sorun</a>
+          </div>
         </Split>
         <Split photo="gift" alt="Beyaz çiçeğiyle barış çiçeği" title="Kalıcı bir hediye" text="Kesme çiçek birkaç gün yaşar, iyi bakılan bir bitki yıllarca. Kişisel notunuzu da ekleriz.">
           <div className="flex flex-wrap gap-3">

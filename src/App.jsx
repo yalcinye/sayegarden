@@ -9,6 +9,8 @@ import Shop from './pages/Shop.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
 import Cart from './pages/Cart.jsx'
 import GiftCard from './pages/GiftCard.jsx'
+import CareLibrary from './pages/CareLibrary.jsx'
+import CareGuide from './pages/CareGuide.jsx'
 import About from './pages/About.jsx'
 import Faq from './pages/Faq.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -46,6 +48,8 @@ export default function App() {
           <Route path="/bitkiler/:slug" element={<ProductDetail />} />
           <Route path="/sepet" element={<Cart />} />
           <Route path="/hediye-karti" element={<GiftCard />} />
+          <Route path="/bakim" element={<CareLibrary />} />
+          <Route path="/bakim/:slug" element={<CareGuide />} />
           <Route path="/hakkimizda" element={<About />} />
           <Route path="/sss" element={<Faq />} />
           <Route path="*" element={<NotFound />} />

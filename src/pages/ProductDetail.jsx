@@ -6,34 +6,16 @@ import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
 import Stars from '../components/Stars.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import { Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
+import { Leaf, Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
 import StandArt from '../components/StandArt.jsx'
+import LightLevels from '../components/LightLevels.jsx'
+import PhotoCredit from '../components/PhotoCredit.jsx'
+import { family, plantName, careUrl, lightText } from '../lib/plants.js'
 import useTitle from '../lib/useTitle.js'
 import { Collapse } from '../components/Accordion.jsx'
 import NotFound from './NotFound.jsx'
 
-const lower = (v) => (v || '').toLocaleLowerCase('tr-TR')
 const lines = (v) => (v || '').split('\n').map((x) => x.trim()).filter(Boolean)
-
-// "Işık ihtiyacı" alanından (ör. "Az ışık – parlak") uygun ışık seviyelerini çıkarır.
-function lightLevels(light) {
-  const t = lower(light)
-  const found = [/(^|[^a-zçğıöşü])az([^a-zçğıöşü]|$)|loş|gölge/.test(t), /orta/.test(t), /parlak|direkt|güneş|aydınlık/.test(t)]
-  if (found[0] && found[2]) found[1] = true
-  return found
-}
-
-function lightText(p) {
-  if (p.lightInfo) return p.lightInfo
-  if (!p.light) return ''
-  const t = lower(p.light)
-  const [low, , bright] = lightLevels(p.light)
-  const tips = []
-  if (low) tips.push('Loş köşelerde ve kuzey cepheli odalarda da sağlıklı kalır.')
-  if (bright) tips.push(/direkt/.test(t) ? 'Pencere önünü sever; günde birkaç saat doğrudan güneş almasında sakınca yoktur.' : 'Aydınlık, pencereye yakın bir noktada en iyi hâline ulaşır; öğle güneşinin yapraklara doğrudan vurmasından kaçının.')
-  if (!low && !bright) tips.push('Pencereden bir iki metre uzakta, aydınlık bir odada mutlu olur.')
-  return `${p.name} için ideal ışık: ${t}. ${tips.join(' ')}`
-}
 
 const Bullet = ({ icon: I, children }) => (
   <li className="flex items-start gap-3"><I width={18} height={18} className="mt-0.5 shrink-0 text-moss" /><span>{children}</span></li>
@@ -46,7 +28,6 @@ function buildSections(p) {
     sizes.includes(p.size) && [Ruler, <><b className="font-medium text-ink">Boyut:</b> {p.size}</>],
     ...lines(p.about).map((l) => [Check, l]),
   ].filter(Boolean)
-  const levels = lightLevels(p.light)
   const light = lightText(p)
 
   return [
@@ -72,15 +53,7 @@ function buildSections(p) {
       body: (
         <>
           <p className="whitespace-pre-line">{light}</p>
-          {levels.some(Boolean) && (
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs" aria-label="Uygun ışık seviyeleri">
-              {['Az ışık', 'Orta ışık', 'Parlak ışık'].map((t, i) => (
-                <div key={t} className={`rounded-md border px-2 py-3 ${levels[i] ? 'border-moss bg-mint text-moss-dark' : 'border-ink/10 text-ink/40'}`}>
-                  <Sun width={14 + i * 4} height={14 + i * 4} className="mx-auto mb-1.5" />{t}{levels[i] && <span className="sr-only"> (uygun)</span>}
-                </div>
-              ))}
-            </div>
-          )}
+          <LightLevels light={p.light} />
         </>
       ),
     },
@@ -108,9 +81,6 @@ function buildSections(p) {
     },
   ].filter(Boolean)
 }
-
-// "Yucca 2'li (Orta)" ile "Yucca 2'li (Büyük)" aynı bitkinin iki boyudur.
-const family = (p) => p.name.replace(/\s*\((Orta|Büyük)\)$/, '')
 
 // Telefonda, asıl "Sepete ekle" düğmesi ekranda değilken altta duran satın alma çubuğu.
 function BuyBar({ target, name, price, onAdd }) {
@@ -167,11 +137,7 @@ export default function ProductDetail() {
                 </button>
               ))}
             </div>
-            {p.photoCredit && (
-              <p className="mt-3 font-ui text-xs text-ink/50">
-                Fotoğraf: <a href={p.photoCredit.source} target="_blank" rel="noreferrer" className="underline">{p.photoCredit.author}</a>, <a href={p.photoCredit.licenseUrl} target="_blank" rel="noreferrer" className="underline">{p.photoCredit.license}</a> (kırpıldı)
-              </p>
-            )}
+            <PhotoCredit credit={p.photoCredit} />
           </div>
 
           <div>
@@ -256,6 +222,10 @@ export default function ProductDetail() {
                 )
               })}
             </div>
+            <Link to={careUrl(p)} className="mt-8 flex items-center gap-4 rounded-lg bg-sand p-5 transition-colors hover:bg-mint">
+              <Leaf className="shrink-0 text-brass-dark" strokeWidth={1.4} />
+              <span><span className="block font-serif text-2xl leading-tight">{plantName(p)} bakım rehberi</span><span className="mt-1 block font-ui text-sm text-ink/75">Sulama, ışık, sık görülen sorunlar ve çözümleri</span></span>
+            </Link>
           </div>
         </div>
       </section>

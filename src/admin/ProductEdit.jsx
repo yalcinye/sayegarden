@@ -3,15 +3,10 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase, BUCKET } from '../lib/supabase.js'
 import { useProducts } from '../products.jsx'
 import { categories, sizes } from '../data/products.js'
+import { slugify } from '../lib/plants.js'
 import { resizeImage } from './image.js'
 
 const empty = { name: '', slug: '', latin: '', price: '', size: 'Orta', light: '', water: '', blurb: '', about: '', bio: '', light_info: '', badge: '', categories: [], sort: 0, active: true }
-
-const slugify = (s) =>
-  s.toLocaleLowerCase('tr-TR')
-    .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
 export default function ProductEdit() {
   const { id } = useParams()

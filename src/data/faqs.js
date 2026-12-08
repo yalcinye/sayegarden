@@ -27,7 +27,7 @@ export const faqGroups = [
     items: [
       { q: 'Bitkim geldi, şimdi ne yapmalıyım?', a: 'Kutusundan nazikçe çıkarın, su haznesini doldurun ve ürün sayfasında önerilen ışığı alan bir yere koyun. Yeni yerine alışırken birkaç yaprağının sararması olağandır.' },
       { q: 'Su haznesini ne sıklıkla doldurmalıyım?', a: 'Ayda bir dolum çoğu zaman yeterlidir. Bitkinin türüne, boyutuna ve odanın sıcaklığına göre süre 2–4 hafta arasında değişir; göstergeye bakmanız yeterli.' },
-      { q: 'Bitkim hakkında nereden bilgi alabilirim?', a: 'Her ürünün sayfasında ışık ve sulama bilgileri bulunur. Bitkinizle birlikte bir de bakım kartı gelir.' },
+      { q: 'Bitkim hakkında nereden bilgi alabilirim?', a: 'Menüdeki Bakım Kütüphanesi’nde her bitkinin sulama, ışık, büyüme ve sorun giderme rehberi var. Bitkinizle birlikte bir de bakım kartı gelir.' },
       { q: 'Bitkim sağlıksız görünüyor, ne yapmalıyım?', a: 'Önce su seviyesini ve aldığı ışığı kontrol edin; en yaygın nedenler bunlardır. Düzelmezse WhatsApp’tan bir fotoğraf gönderin, birlikte bakalım.' },
       { q: 'Saksısını ne zaman değiştirmeliyim?', a: 'İç mekân bitkileri genellikle 1–2 yılda bir daha geniş yer ister. Kökler saksıyı doldurduysa ya da büyüme durduysa vakti gelmiş olabilir.' },
       { q: 'Bitkimi dışarıda tutabilir miyim?', a: 'Bitkilerimiz iç mekân içindir. Sert güneş, rüzgâr ve soğuk yapraklara zarar verebilir; yağmur da hazneyi taşırabilir.' },

@@ -4,12 +4,11 @@ import GiftCardArt from '../components/GiftCardArt.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
+import { plain } from '../lib/plants.js'
 import useTitle from '../lib/useTitle.js'
 import { Search } from '../components/Icons.jsx'
 
 const sorts = { onerilen: 'Önerilen', artan: 'Fiyat: düşükten yükseğe', azalan: 'Fiyat: yüksekten düşüğe' }
-// Türkçe harfsiz yazılan aramalar da eşleşsin: "pasa kilici" → Paşa Kılıcı
-const lower = (s) => (s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
 
 export default function Shop() {
   const [params, setParams] = useSearchParams()
@@ -23,7 +22,7 @@ export default function Shop() {
   const [sort, setSort] = useState('onerilen')
 
   const list = useMemo(() => {
-    let r = products.filter((p) => (!cat || p.categories.includes(cat)) && (!size || p.size === size) && lower(`${p.name} ${p.latin}`).includes(lower(query.trim())))
+    let r = products.filter((p) => (!cat || p.categories.includes(cat)) && (!size || p.size === size) && plain(`${p.name} ${p.latin || ''}`).includes(plain(query.trim())))
     if (sort === 'artan') r = [...r].sort((a, b) => a.price - b.price)
     if (sort === 'azalan') r = [...r].sort((a, b) => b.price - a.price)
     return r
