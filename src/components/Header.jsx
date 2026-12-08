@@ -14,7 +14,7 @@ const links = [
   { to: '/sss', label: 'Sıkça Sorulanlar' },
 ]
 
-const messages = ['Bitkilerimiz kendini sular', `${tl(FREE_SHIPPING)} üzeri ücretsiz kargo`, '30 gün sağlıklı bitki garantisi']
+const messages = [`${tl(FREE_SHIPPING)} üzeri ücretsiz kargo`, '30 gün sağlıklı bitki garantisi', 'Ücretsiz kişisel hediye notu']
 
 export default function Header() {
   const { count, setOpen } = useCart()
@@ -35,10 +35,12 @@ export default function Header() {
   }, [menu])
 
   return (
-    <header className="sticky top-0 z-30">
-      <div className="bg-moss py-2.5 text-center font-ui text-xs font-medium text-white sm:text-[13px]">
-        <span key={msg} className="inline-block animate-[fade_0.6s_ease]">{messages[msg]}</span>
+    <>
+      <div className="bg-moss py-2 text-center font-ui text-xs leading-5 text-white sm:text-[13px]">
+        <p>Yeni bir şey büyütün</p>
+        <span key={msg} className="inline-block font-semibold animate-[fade_0.6s_ease]">{messages[msg]}</span>
       </div>
+    <header className="sticky top-0 z-30">
       <div className="border-b border-ink/10 bg-cream/95 backdrop-blur">
         <div className="container-x grid h-16 grid-cols-[1fr_auto_1fr] items-center">
           <div className="flex items-center gap-6">
@@ -58,9 +60,9 @@ export default function Header() {
         </div>
       </div>
 
-      <div className={`fixed inset-0 z-40 ${menu ? '' : 'pointer-events-none'}`} aria-hidden={!menu}>
+      <div className={`fixed inset-0 z-40 transition-[visibility] duration-300 ${menu ? 'visible' : 'invisible'}`} aria-hidden={!menu}>
         <div onClick={() => setMenu(false)} className={`absolute inset-0 bg-ink/30 transition-opacity ${menu ? 'opacity-100' : 'opacity-0'}`} />
-        <aside className={`absolute left-0 top-0 flex h-full w-full max-w-sm flex-col bg-cream shadow-2xl transition-transform duration-300 ${menu ? 'translate-x-0' : '-translate-x-full'}`} role="dialog" aria-label="Menü">
+        <aside className={`absolute left-0 top-0 flex h-full w-full max-w-sm flex-col bg-cream transition-transform duration-300 ${menu ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`} role="dialog" aria-label="Menü">
           <div className="flex h-16 items-center justify-between border-b border-ink/10 px-6">
             <Logo />
             <button onClick={() => setMenu(false)} aria-label="Menüyü kapat"><Close width={22} height={22} /></button>
@@ -74,5 +76,6 @@ export default function Header() {
         </aside>
       </div>
     </header>
+    </>
   )
 }

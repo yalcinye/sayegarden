@@ -37,7 +37,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
       <Header />
-      <main className="flex-1">
+      <main key={pathname} className="flex-1 animate-[pagein_0.45s_ease] motion-reduce:animate-none">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/bitkiler" element={<Shop />} />

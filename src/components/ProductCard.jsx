@@ -4,6 +4,7 @@ import { potColors } from '../data/products.js'
 
 export default function ProductCard({ product }) {
   const { add } = useCart()
+  const tag = product.categories.includes('evcil-dostu') ? 'Evcil Dostu' : product.categories.includes('az-isik') ? 'Az Işık' : ''
   return (
     <article className="group">
       <Link to={`/bitkiler/${product.slug}`} className="relative block overflow-hidden rounded-lg bg-sand">
@@ -11,6 +12,7 @@ export default function ProductCard({ product }) {
         {product.badge && (
           <span className="absolute left-3 top-3 rounded bg-white px-2.5 py-1 font-ui text-xs text-ink shadow-sm">{product.badge}</span>
         )}
+        {tag && <span className="absolute right-3 top-3 hidden rounded bg-white px-2.5 py-1 font-ui text-xs text-ink shadow-sm sm:block">{tag}</span>}
         <button
           onClick={(e) => { e.preventDefault(); add(product.id, potColors[0].id) }}
           className="absolute inset-x-3 bottom-3 translate-y-2 rounded-md bg-white/95 py-2.5 font-ui text-sm font-medium text-ink opacity-0 shadow-sm transition-all hover:bg-white group-hover:translate-y-0 group-hover:opacity-100 focus:translate-y-0 focus:opacity-100"

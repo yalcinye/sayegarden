@@ -14,9 +14,9 @@ export default function CartDrawer() {
   const left = Math.max(0, FREE_SHIPPING - subtotal)
   const pct = Math.min(100, (subtotal / FREE_SHIPPING) * 100)
   return (
-    <div className={`fixed inset-0 z-50 ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
+    <div className={`fixed inset-0 z-50 transition-[visibility] duration-300 ${open ? 'visible' : 'invisible'}`} aria-hidden={!open}>
       <div onClick={() => setOpen(false)} className={`absolute inset-0 bg-ink/40 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} />
-      <aside className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-cream shadow-2xl transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`} role="dialog" aria-label="Sepet">
+      <aside className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-cream transition-transform duration-300 ${open ? 'translate-x-0 shadow-2xl' : 'translate-x-full'}`} role="dialog" aria-label="Sepet">
         <div className="flex items-center justify-between border-b border-moss/10 px-6 py-5">
           <h2 className="font-serif text-2xl">Sepetin</h2>
           <button onClick={() => setOpen(false)} aria-label="Sepeti kapat"><Close /></button>

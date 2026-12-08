@@ -28,7 +28,7 @@ export default function Shop() {
     value ? next.set(key, value) : next.delete(key)
     setParams(next)
   }
-  const chip = (active) => `shrink-0 rounded-full px-4 py-1.5 font-ui text-sm transition-colors ${active ? 'bg-mint text-moss-dark' : 'bg-white text-ink/75 ring-1 ring-ink/10 hover:ring-ink/30'}`
+  const chip = (active) => `shrink-0 rounded-full px-4 py-1.5 font-ui text-sm transition-colors ${active ? 'bg-mint text-moss-dark' : 'bg-sand text-ink/80 hover:bg-mint/60'}`
 
   return (
     <section className="container-x py-10 lg:py-14">

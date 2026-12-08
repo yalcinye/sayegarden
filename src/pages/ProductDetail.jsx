@@ -7,6 +7,7 @@ import Stars from '../components/Stars.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
+import { Collapse } from '../components/Accordion.jsx'
 import NotFound from './NotFound.jsx'
 
 const lower = (v) => (v || '').toLocaleLowerCase('tr-TR')
@@ -126,7 +127,7 @@ export default function ProductDetail() {
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{p.name}</span></nav>
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-24 md:self-start">
-            <img key={active} src={p.gallery[active]} alt={p.name} className="aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
+            <img key={active} src={p.gallery[active]} alt={p.name} className="animate-[pagein_0.4s_ease] aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
             <div className="mt-3 grid grid-cols-3 gap-3">
               {p.gallery.map((g, i) => (
                 <button key={g} onClick={() => setActive(i)} className={`overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-cream ${i === active ? 'ring-moss' : 'ring-transparent'}`} aria-label={`Görsel ${i + 1}`}>
@@ -173,7 +174,7 @@ export default function ProductDetail() {
                         <ChevronDown width={18} height={18} className={`shrink-0 text-ink/60 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                       </button>
                     </h2>
-                    {isOpen && <div className="pb-6 font-ui text-sm leading-relaxed text-ink/75">{sec.body}</div>}
+                    <Collapse open={isOpen}><div className="pb-6 font-ui text-sm leading-relaxed text-ink/75">{sec.body}</div></Collapse>
                   </section>
                 )
               })}

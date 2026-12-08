@@ -1,23 +1,18 @@
-import { useState } from 'react'
-import { faqs } from '../data/products.js'
-import { ChevronDown } from '../components/Icons.jsx'
+import Accordion from '../components/Accordion.jsx'
+import { img } from '../data/products.js'
+import { faqGroups } from '../data/faqs.js'
 
 export default function Faq() {
-  const [open, setOpen] = useState(0)
   return (
-    <section className="container-x grid gap-8 py-12 md:grid-cols-[1fr_1.4fr] lg:py-20">
-      <div>
-        <h1 className="h-display text-4xl sm:text-5xl">Sıkça Sorulan<br />Sorular</h1>
-        <p className="mt-4 max-w-xs font-ui text-[15px] text-ink/70">Cevabını bulamadığınız bir soru varsa sağ alttaki WhatsApp butonundan bize yazabilirsiniz.</p>
-      </div>
-      <div className="space-y-3">
-        {faqs.map((f, i) => (
-          <div key={f.q} className="rounded-md border border-ink/10 bg-white">
-            <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-lg" aria-expanded={open === i}>
-              <span>{f.q}</span>
-              <ChevronDown width={18} height={18} className={`shrink-0 transition-transform ${open === i ? 'rotate-180' : ''}`} />
-            </button>
-            {open === i && <p className="px-5 pb-5 font-ui text-[15px] leading-relaxed text-ink/70">{f.a}</p>}
+    <section className="container-x pb-16 lg:pb-24">
+      <img src={img('size-hepsi', 1600, 640)} alt="Beyaz saksılarda iç mekân bitkileri" className="h-56 w-full rounded-b-lg object-cover sm:h-80 lg:h-[420px]" />
+      <div className="mx-auto max-w-4xl">
+        <h1 className="h-display mt-10 text-4xl sm:text-5xl">Sıkça Sorulan Sorular</h1>
+        <p className="mt-4 font-ui text-[15px] text-ink/70">Cevabını bulamadığınız bir soru varsa sağ alttaki WhatsApp butonundan bize yazabilirsiniz.</p>
+        {faqGroups.map((g) => (
+          <div key={g.title} className="mt-10">
+            <h2 className="mb-4 text-2xl">{g.title}</h2>
+            <Accordion items={g.items} />
           </div>
         ))}
       </div>

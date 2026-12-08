@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
 
 const cols = [
@@ -8,8 +8,9 @@ const cols = [
 ]
 
 export default function Footer() {
+  const home = useLocation().pathname === '/'
   return (
-    <footer className="border-t border-ink/10 bg-cream">
+    <footer className={`border-t border-ink/10 bg-sand ${home ? 'pb-20 md:pb-0' : ''}`}>
       <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo />

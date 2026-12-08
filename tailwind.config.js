@@ -13,6 +13,7 @@ export default {
         ink: '#41342D',
       },
       keyframes: {
+        pagein: { from: { opacity: 0 }, to: { opacity: 1 } },
         fade: { from: { opacity: 0, transform: 'translateY(4px)' }, to: { opacity: 1, transform: 'none' } },
       },
       fontFamily: {

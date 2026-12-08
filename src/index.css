@@ -4,7 +4,7 @@
 
 @layer components {
   .container-x { @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 focus-visible:ring-offset-cream; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded px-6 py-3 text-[15px] font-semibold transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 focus-visible:ring-offset-cream; }
   .btn-primary { @apply btn bg-moss text-white hover:bg-moss-dark; }
   .btn-accent { @apply btn bg-moss text-white hover:bg-moss-dark; }
   .btn-ghost { @apply btn border border-ink/20 bg-white text-ink hover:border-ink/50; }
