@@ -73,9 +73,34 @@ const tempPhotos = {
   'seflera-buyuk': '1736844867059-fc66466c67f9',
   'areka-palmiyesi-orta': '1598531403144-43fdb36c9ae8',
   'areka-palmiyesi-buyuk': '1630565945904-7e4220cadd0e',
+  'baris-cicegi-orta': '1687858001773-d58b6cec5bdf',
+  'yucca-tekli-orta': '1648650178764-ee8b31b9cfb7',
+  'yucca-2-li-orta': '1731486380883-aa06f51012e3',
+  'yucca-2-li-buyuk': '1731486380883-aa06f51012e3',
+  'yucca-3-lu-buyuk': '1585738876562-7d008f53022a',
+  'dracaena-marginata-tekli-orta': '1717865352900-1df8184b811e',
+  'dracaena-marginata-2-li-orta': '1641981300244-ce9de1649442',
+  'dracaena-marginata-2-li-buyuk': '1641981300244-ce9de1649442',
+  'dracaena-marginata-3-lu-buyuk': '1641981300244-ce9de1649442',
+  'potos-sarmasigi-orta': '1598880940080-ff9a29891b85',
+  'starlice-2-li-orta': '1629984618634-de2a311c078f',
+  'starlice-2-li-buyuk': '1558100966-17c28d5bee4e',
+  'fil-kulagi-buyuk': '1617778611332-49f79abf4c36',
+}
+// Wikimedia Commons fotoğrafları (CC BY-SA 4.0): fotoğrafçının adı ürün sayfasında gösterilmek zorundadır.
+const compacta = (path, n) => {
+  const name = `Dracaena_fragrans_%27Compacta%27_-_%D0%91%D0%BE%D1%82%D0%B0%D0%BD%D0%B8%D1%87%D0%BA%D0%B0_%D0%B3%D1%80%D0%B0%D0%B4%D0%B8%D0%BD%D0%B0_%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5_%28${n}%29.jpg`
+  return {
+    url: `https://thumb.wikimedia.org/wikipedia/commons/thumb/${path}/${name}/960px-${name}`,
+    credit: { author: 'Dandarmkd', source: `https://commons.wikimedia.org/wiki/File:${name}`, license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.tr' },
+  }
+}
+const creditedPhotos = {
+  'dracaena-compacta-2-li-orta': compacta('c/cb', 1),
+  'dracaena-compacta-3-lu-buyuk': compacta('e/e0', 2),
 }
 export const tempPhoto = (slug) =>
-  tempPhotos[slug] && `https://images.unsplash.com/photo-${tempPhotos[slug]}?w=800&h=1000&fit=crop&auto=format&q=80`
+  creditedPhotos[slug] ?? (tempPhotos[slug] && { url: `https://images.unsplash.com/photo-${tempPhotos[slug]}?w=800&h=1000&fit=crop&auto=format&q=80` })
 
 export const potColors = [
   { id: 'kum', name: 'Kum', hex: '#E3D5BC' },

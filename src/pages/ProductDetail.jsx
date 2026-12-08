@@ -135,6 +135,11 @@ export default function ProductDetail() {
                 </button>
               ))}
             </div>
+            {p.photoCredit && (
+              <p className="mt-3 font-ui text-xs text-ink/50">
+                Fotoğraf: <a href={p.photoCredit.source} target="_blank" rel="noreferrer" className="underline">{p.photoCredit.author}</a>, <a href={p.photoCredit.licenseUrl} target="_blank" rel="noreferrer" className="underline">{p.photoCredit.license}</a> (kırpıldı)
+              </p>
+            )}
           </div>
 
           <div>

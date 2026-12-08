@@ -8,12 +8,13 @@ export const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg
 
 export function toProduct(row) {
   const gallery = [...(row.product_images || [])].sort((a, b) => a.sort - b.sort || a.id - b.id).map((i) => i.url)
-  const cover = gallery[0] || tempPhoto(row.slug) || PLACEHOLDER
+  const temp = gallery.length ? null : tempPhoto(row.slug)
+  const cover = gallery[0] || temp?.url || PLACEHOLDER
   return {
     id: row.id, slug: row.slug, name: row.name, latin: row.latin, price: row.price, size: row.size,
     light: row.light, water: row.water, blurb: row.blurb, about: row.about, bio: row.bio, lightInfo: row.light_info, badge: row.badge, categories: row.categories || [],
     rating: Number(row.rating), reviews: row.reviews, active: row.active,
-    image: cover, gallery: gallery.length ? gallery : [cover],
+    image: cover, gallery: gallery.length ? gallery : [cover], photoCredit: temp?.credit,
   }
 }
 
