@@ -112,6 +112,15 @@ export const potColors = [
   { id: 'adacayi', name: 'Adaçayı', hex: '#9DAE94' },
 ]
 
+// Tüm ürünlerde seçilebilen ahşap standlar. Fiyatlar geçicidir (₺).
+export const stands = [
+  { id: 'ceviz', name: 'Ceviz', hex: '#6B4429' },
+  { id: 'mese', name: 'Meşe', hex: '#C69C6D' },
+  { id: 'siyah', name: 'Siyah', hex: '#232323' },
+]
+const STAND_PRICES = { Orta: 100, Büyük: 100 }
+export const standPrice = (stand, size) => (stands.some((s) => s.id === stand) ? STAND_PRICES[size] ?? STAND_PRICES.Orta : 0)
+
 // Satıştaki saksı boyları.
 export const sizes = ['Orta', 'Büyük']
 

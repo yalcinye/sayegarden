@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { potColors, categories, sizes } from '../data/products.js'
+import { potColors, stands, standPrice, categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
 import Stars from '../components/Stars.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
+import StandArt from '../components/StandArt.jsx'
 import { Collapse } from '../components/Accordion.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -113,12 +114,15 @@ export default function ProductDetail() {
   const p = products.find((x) => x.slug === slug)
   const { add } = useCart()
   const [pot, setPot] = useState(potColors[0].id)
+  const [stand, setStand] = useState('')
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
   const [closed, setClosed] = useState([])
   if (!p && loading) return <section className="container-x py-24 text-center text-ink/50">Yükleniyor…</section>
   if (!p) return <NotFound />
   const sections = buildSections(p)
+  const potHex = potColors.find((c) => c.id === pot).hex
+  const unitPrice = p.price + standPrice(stand, p.size)
   const related = products.filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c))).slice(0, 4)
 
   return (
@@ -159,9 +163,22 @@ export default function ProductDetail() {
               </div>
             </div>
 
+            <div className="mt-8">
+              <p className="font-ui text-sm font-medium">Stand: <span className="font-normal text-ink/60">{stands.find((s) => s.id === stand)?.name ?? 'Standsız'}</span></p>
+              <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-3">
+                {[{ id: '', name: 'Standsız' }, ...stands].map((s) => (
+                  <button key={s.id} onClick={() => setStand(s.id)} aria-pressed={stand === s.id} className={`rounded-md border px-1 pb-2 pt-3 text-center font-ui text-xs transition-colors sm:text-sm ${stand === s.id ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`}>
+                    <StandArt stand={s.hex} pot={potHex} />
+                    <span className="mt-2 block">{s.name}</span>
+                    <span className="block text-xs text-ink/60">{s.id ? `+${tl(standPrice(s.id, p.size))}` : 'Yalnız saksı'}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="mt-8 flex gap-3">
               <QtyPicker value={qty} onChange={(q) => setQty(Math.max(1, q))} />
-              <button className="btn-primary flex-1" onClick={() => add(p.id, pot, qty)}>Sepete ekle · {tl(p.price * qty)}</button>
+              <button className="btn-primary flex-1" onClick={() => add(p.id, pot, qty, stand)}>Sepete ekle · {tl(unitPrice * qty)}</button>
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>

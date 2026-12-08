@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useProducts } from './products.jsx'
+import { standPrice } from './data/products.js'
 
 const CartContext = createContext(null)
 const KEY = 'saye-garden-cart'
@@ -17,12 +18,12 @@ export function CartProvider({ children }) {
     try { localStorage.setItem(KEY, JSON.stringify(items)) } catch { /* yoksay */ }
   }, [items])
 
-  const add = (id, potColor, qty = 1) => {
+  const add = (id, potColor, qty = 1, stand = '') => {
     setItems((prev) => {
-      const key = `${id}:${potColor}`
+      const key = `${id}:${potColor}${stand && `:${stand}`}`
       const found = prev.find((i) => i.key === key)
       if (found) return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i))
-      return [...prev, { key, id, potColor, qty }]
+      return [...prev, { key, id, potColor, stand, qty }]
     })
     setOpen(true)
   }
@@ -32,11 +33,12 @@ export function CartProvider({ children }) {
   const clear = () => setItems([])
 
   const detailed = useMemo(
-    () => items.map((i) => ({ ...i, product: products.find((p) => p.id === i.id) })).filter((i) => i.product),
+    () => items.map((i) => ({ ...i, product: products.find((p) => p.id === i.id) })).filter((i) => i.product)
+      .map((i) => ({ ...i, unitPrice: i.product.price + standPrice(i.stand, i.product.size) })),
     [items, products]
   )
   const count = detailed.reduce((s, i) => s + i.qty, 0)
-  const subtotal = detailed.reduce((s, i) => s + i.qty * i.product.price, 0)
+  const subtotal = detailed.reduce((s, i) => s + i.qty * i.unitPrice, 0)
   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE
 
   return (
