@@ -15,7 +15,7 @@ export default function About() {
       <section className="container-x grid items-center gap-10 py-12 md:grid-cols-2 lg:gap-20 lg:py-20">
         <div>
           <h1 className="h-display text-5xl sm:text-6xl lg:text-7xl">Saye, eski dilde gölge demek.</h1>
-          <p className="mt-6 max-w-md font-ui leading-relaxed text-ink/75">Öğleden sonra duvara düşen bir yaprak gölgesi, bir odayı eve dönüştürür. Logomuz da bunu anlatır: yaprağın bir yarısı ışıkta, öteki yarısı gölgede.</p>
+          <p className="mt-6 max-w-md font-ui leading-relaxed text-ink/75">Öğleden sonra duvara düşen bir yaprak gölgesi, bir odayı eve dönüştürür. Logomuzdaki dört yapraklı yonca da şansın simgesi: evinize biraz gölge, biraz da şans getirsin diye.</p>
         </div>
         <img src={img('shade', 1100, 1300)} alt="Duvara gölgesi düşen dracaena yaprakları" className="aspect-[4/5] w-full rounded-lg object-cover" />
       </section>

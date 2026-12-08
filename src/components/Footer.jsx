@@ -14,8 +14,8 @@ export default function Footer() {
     <footer className={`bg-moss text-cream ${product ? 'pb-20 md:pb-0' : ''}`}>
       <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:py-20">
         <div>
-          <Logo light />
-          <p className="mt-6 max-w-xs font-serif text-2xl leading-snug">Evinize düşen en güzel gölge.</p>
+          <Logo light large />
+          <p className="mt-5 font-serif text-2xl italic text-brass-light">Doğanın Gölgesinde</p>
         </div>
         {cols.map((c) => (
           <div key={c.t}>

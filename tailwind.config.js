@@ -22,7 +22,6 @@ export default {
         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
         ui: ['"DM Sans"', 'system-ui', 'sans-serif'],
-        logo: ['Marcellus', 'Georgia', 'serif'],
       },
     },
   },
