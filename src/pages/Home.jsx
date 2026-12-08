@@ -4,10 +4,10 @@ import ProductCard from '../components/ProductCard.jsx'
 import Accordion from '../components/Accordion.jsx'
 import Reveal from '../components/Reveal.jsx'
 import PotArt from '../components/PotArt.jsx'
-import { testimonials, img } from '../data/products.js'
+import { img } from '../data/products.js'
 import { homeFaqs } from '../data/faqs.js'
 import { useProducts } from '../products.jsx'
-import { ChevronLeft, ChevronRight, Chat, Truck, Shield, Drop, Leaf } from '../components/Icons.jsx'
+import { Chat, Truck, Shield, Drop, Leaf } from '../components/Icons.jsx'
 
 const wa = (text) => `https://wa.me/905399892929?text=${encodeURIComponent(text)}`
 const ext = { target: '_blank', rel: 'noopener noreferrer' }
@@ -25,26 +25,6 @@ function Split({ media, title, text, children, reverse = false, tone = 'bg-sand'
           <div className="mt-6">{children}</div>
         </div>
       </Reveal>
-    </section>
-  )
-}
-
-function Reviews() {
-  const [i, setI] = useState(0)
-  const t = testimonials[i]
-  const go = (d) => setI((i + d + testimonials.length) % testimonials.length)
-  const arrow = 'grid h-9 w-9 place-items-center rounded-full border border-ink/10 shadow-sm transition-colors hover:border-ink/40'
-  return (
-    <section className="container-x grid items-center gap-8 py-12 md:grid-cols-2 lg:py-14">
-      <h2 className="h-display text-4xl sm:text-5xl">2.400'den fazla<br />mutlu bitki ebeveyni</h2>
-      <figure className="rounded-lg border border-ink/10 bg-white p-6 shadow-sm sm:p-8">
-        <blockquote key={i} className="min-h-[96px] animate-[fade_0.5s_ease] text-center font-ui leading-relaxed">“{t.text}”</blockquote>
-        <div className="mt-5 flex items-center justify-between">
-          <button onClick={() => go(-1)} className={arrow} aria-label="Önceki yorum"><ChevronLeft width={16} height={16} /></button>
-          <figcaption className="font-ui text-sm text-ink/70">{t.name} · {t.city}</figcaption>
-          <button onClick={() => go(1)} className={arrow} aria-label="Sonraki yorum"><ChevronRight width={16} height={16} /></button>
-        </div>
-      </figure>
     </section>
   )
 }
@@ -141,8 +121,6 @@ export default function Home() {
           <Link to="/bitkiler" className="btn-glass mt-8">Haydi Başlayalım</Link>
         </div>
       </section>
-
-      <Reviews />
 
       {/* Güven şeridi */}
       <section className="border-t border-ink/10">

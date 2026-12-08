@@ -92,9 +92,3 @@ export const products = [
   { id: 11, slug: 'orkide-beyaz', name: 'Beyaz Orkide', latin: 'Phalaenopsis', price: 840, size: 'Küçük', light: 'Parlak dolaylı', water: 'Haftada bir buz küpü', categories: ['hediye', 'evcil-dostu'], rating: 4.5, reviews: 233, badge: 'Hediye', blurb: 'Haftalarca açık kalan zarif çiçekler.' },
   { id: 12, slug: 'peperomia-karpuz', name: 'Karpuz Peperomia', latin: 'Peperomia argyreia', price: 420, size: 'Küçük', light: 'Orta dolaylı', water: 'Haftada bir', categories: ['evcil-dostu', 'kolay', 'hediye'], rating: 4.6, reviews: 119, blurb: 'Karpuz kabuğu desenli minik, sevimli yapraklar.' },
 ].map((p) => ({ ...p, image: img(p.slug), gallery: [img(p.slug), img(`${p.slug}-2`), img(`${p.slug}-3`)] }))
-
-export const testimonials = [
-  { name: 'Elif K.', city: 'İzmir', text: 'İlk defa bir bitkiyi üç aydır yaşatıyorum. Saksının su göstergesi sayesinde ne zaman dolduracağımı biliyorum.' },
-  { name: 'Mert A.', city: 'Ankara', text: 'Paketleme çok özenliydi, bitki tek bir yaprak kaybetmeden geldi. Ofise ikinciyi de aldık.' },
-  { name: 'Zeynep T.', city: 'İstanbul', text: 'Bakım hatırlatmaları gerçekten işe yarıyor. Hediye olarak gönderdim, annem bayıldı.' },
-]
