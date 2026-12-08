@@ -86,6 +86,9 @@ const tempPhotos = {
   'starlice-2-li-orta': '1629984618634-de2a311c078f',
   'starlice-2-li-buyuk': '1558100966-17c28d5bee4e',
   'fil-kulagi-buyuk': '1617778611332-49f79abf4c36',
+  'keman-yaprakli-kaucuk-tekli-orta': '1721908419050-756c1f2dbeea',
+  'keman-yaprakli-kaucuk-2-li-buyuk': '1721908406342-b216fb7a0d0f',
+  'pachira-para-agaci-orta': '1778472259927-74bab16a5a71',
 }
 // Wikimedia Commons fotoğrafları (CC BY-SA 4.0): fotoğrafçının adı ürün sayfasında gösterilmek zorundadır.
 const compacta = (path, n) => {
