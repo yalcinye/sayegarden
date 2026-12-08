@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { potColors, stands, standPrice, categories, sizes } from '../data/products.js'
+import { potColors, stands, standPrice, extras, extrasPrice, categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
 import Stars from '../components/Stars.jsx'
@@ -115,6 +115,7 @@ export default function ProductDetail() {
   const { add } = useCart()
   const [pot, setPot] = useState(potColors[0].id)
   const [stand, setStand] = useState('')
+  const [picked, setPicked] = useState([])
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
   const [closed, setClosed] = useState([])
@@ -122,7 +123,7 @@ export default function ProductDetail() {
   if (!p) return <NotFound />
   const sections = buildSections(p)
   const potHex = potColors.find((c) => c.id === pot).hex
-  const unitPrice = p.price + standPrice(stand, p.size)
+  const unitPrice = p.price + standPrice(stand, p.size) + extrasPrice(picked)
   const related = products.filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c))).slice(0, 4)
 
   return (
@@ -176,9 +177,25 @@ export default function ProductDetail() {
               </div>
             </div>
 
+            <div className="mt-8">
+              <p className="font-ui text-sm font-medium">Yanına ekle</p>
+              <div className="mt-3 space-y-2">
+                {extras.map((e) => {
+                  const on = picked.includes(e.id)
+                  return (
+                    <label key={e.id} className={`flex cursor-pointer items-center gap-3 rounded-md border p-4 font-ui text-sm transition-colors ${on ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`}>
+                      <input type="checkbox" checked={on} onChange={() => setPicked(extras.map((x) => x.id).filter((id) => (id === e.id ? !on : picked.includes(id))))} className="h-5 w-5 shrink-0 accent-moss" />
+                      <span className="flex-1">{e.name}<span className="block text-xs text-ink/60">{e.note}</span></span>
+                      <span>+{tl(e.price)}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            </div>
+
             <div className="mt-8 flex gap-3">
               <QtyPicker value={qty} onChange={(q) => setQty(Math.max(1, q))} />
-              <button className="btn-primary flex-1" onClick={() => add(p.id, pot, qty, stand)}>Sepete ekle · {tl(unitPrice * qty)}</button>
+              <button className="btn-primary flex-1" onClick={() => add(p.id, pot, qty, stand, picked)}>Sepete ekle · {tl(unitPrice * qty)}</button>
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>

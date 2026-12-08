@@ -121,6 +121,13 @@ export const stands = [
 const STAND_PRICES = { Orta: 100, Büyük: 100 }
 export const standPrice = (stand, size) => (stands.some((s) => s.id === stand) ? STAND_PRICES[size] ?? STAND_PRICES.Orta : 0)
 
+// Bitkiyle birlikte sunulan ek ürünler. Fiyatlar geçicidir (₺).
+// Böcek ilacı eklemeyin: bitki koruma ürünlerinin internetten satışı ve tanıtımı yasaktır.
+export const extras = [
+  { id: 'besin', name: 'Bitki besini', note: 'Her bitki için 1 adet', price: 100 },
+]
+export const extrasPrice = (ids = []) => extras.reduce((s, e) => s + (ids.includes(e.id) ? e.price : 0), 0)
+
 // Satıştaki saksı boyları.
 export const sizes = ['Orta', 'Büyük']
 

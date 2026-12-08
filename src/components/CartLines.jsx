@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import QtyPicker from './QtyPicker.jsx'
 import { useCart, tl } from '../cart.jsx'
-import { potColors, stands } from '../data/products.js'
+import { potColors, stands, extras } from '../data/products.js'
 
 export default function CartLines({ onNavigate }) {
   const { items, setQty, remove } = useCart()
@@ -28,6 +28,9 @@ export default function CartLines({ onNavigate }) {
                   <span className="h-3 w-3 rounded-full border border-ink/10" style={{ background: stand.hex }} /> {stand.name} stand
                 </span>
               )}
+              {extras.filter((e) => i.extras?.includes(e.id)).map((e) => (
+                <span key={e.id} className="mt-0.5 text-xs text-ink/55">+ {e.name}</span>
+              ))}
               <div className="mt-auto flex items-center justify-between pt-2">
                 <QtyPicker small value={i.qty} onChange={(q) => setQty(i.key, q)} />
                 <button onClick={() => remove(i.key)} className="text-xs text-ink/50 underline-offset-2 hover:text-clay hover:underline">Kaldır</button>
