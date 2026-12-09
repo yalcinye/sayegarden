@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 
 // Saye Plant gönderim kutusu: beyaz, dik, uzun; yazılar koyu yeşil.
 // Ön yüz buzdolabı kapağı gibi menteşesinden açılır; kapağı üstteki yeşil koparma şeridi kapalı tutar.
@@ -156,37 +156,43 @@ function Shell() {
 }
 
 // Üstteki yeşil koparma şeridi: kapağı kapalı tutar; "ÇEK" ucundan çekilince kapak açılır.
-function Strip({ g, anim = false }) {
+function Strip({ g, r1, r2 }) {
   return (
     <g>
       <g clipPath={`url(#${g}fc)`}>
-        <g className={anim ? 'bx-strip' : undefined}>
+        <g ref={r1}>
           <rect x="340" y="274" width="200" height="16" fill={MOSS} />
           <path d="M340 274H372V290H340Z" fill="#2E5A41" />
           <text x="356" y="285" textAnchor="middle" fill="#FFFFFF" fontFamily={sans} fontWeight="700" fontSize="7.5" letterSpacing="1">ÇEK</text>
           <text x="458" y="285" textAnchor="middle" fill="#FFFFFF" fontFamily={sans} fontWeight="600" fontSize="7" letterSpacing="2">BURADAN AÇIN  →</text>
         </g>
       </g>
-      <path className={anim ? 'bx-strip2' : undefined} d="M540 274L610 239V255L540 290Z" fill="#2B4A38" />
+      <path ref={r2} d="M540 274L610 239V255L540 290Z" fill="#2B4A38" />
     </g>
   )
 }
 
-const CSS = `
-.bx-door{transform-box:view-box;transform-origin:540px 260px;animation:bx-door 5s ease-in-out infinite}
-@keyframes bx-door{0%,20%{transform:matrix(0.262,-0.174,0,1,0,0)}23%{transform:matrix(0.803,-0.152,0,1,0,0)}25.5%{transform:matrix(1.041,-0.087,0,1,0,0)}28%,56%{transform:matrix(1.000,0.000,0,1,0,0)}58.5%{transform:matrix(1.041,-0.087,0,1,0,0)}61%{transform:matrix(0.803,-0.152,0,1,0,0)}64%,100%{transform:matrix(0.262,-0.174,0,1,0,0)}}
-.bx-plant{animation:bx-plant 5s ease-in-out infinite}
-@keyframes bx-plant{0%,4%{transform:translate(-190px,62px) scale(1.12)}20%,64%{transform:translate(0,0) scale(1)}82%,100%{transform:translate(-190px,62px) scale(1.12)}}
-.bx-strip{animation:bx-strip 5s ease-in-out infinite}
-@keyframes bx-strip{0%,28%{transform:translateX(-210px)}37%,44%{transform:translateX(0)}56%,100%{transform:translateX(220px)}}
-.bx-strip2{animation:bx-strip2 5s linear infinite}
-@keyframes bx-strip2{0%,35%{opacity:0}37%,47%{opacity:1}49%,100%{opacity:0}}
-.bx-s1{animation:bx-s1 5s linear infinite}@keyframes bx-s1{0%,27%{opacity:1}29%,100%{opacity:.38}}
-.bx-s2{animation:bx-s2 5s linear infinite}@keyframes bx-s2{0%,27%{opacity:.38}29%,43%{opacity:1}45%,100%{opacity:.38}}
-.bx-s3{animation:bx-s3 5s linear infinite}@keyframes bx-s3{0%,43%{opacity:.38}45%,63%{opacity:1}65%,100%{opacity:.38}}
-.bx-s4{animation:bx-s4 5s linear infinite}@keyframes bx-s4{0%,63%{opacity:.38}65%,99%{opacity:1}100%{opacity:.38}}
-@media (prefers-reduced-motion:reduce){.bx-door,.bx-plant,.bx-strip,.bx-strip2,.bx-s1,.bx-s2,.bx-s3,.bx-s4{animation:none}}
-`
+// 5 saniyelik döngünün anahtar kareleri: [zaman (0–1), değer]. Aralar yumuşak geçişle doldurulur.
+// Hareket CSS ile değil her karede SVG'nin transform özelliğine yazılarak yapılır: iPhone Safari dahil her tarayıcıda çalışır.
+const LOOP = 5000
+const DOOR_KF = [[0, 95], [0.2, 95], [0.28, 0], [0.56, 0], [0.64, 95], [1, 95]] // kapak açısı (derece)
+const PLANT_KF = [[0, 1], [0.04, 1], [0.2, 0], [0.64, 0], [0.82, 1], [1, 1]] // 0: kutuda, 1: dışarıda
+const STRIP_KF = [[0, -210], [0.28, -210], [0.37, 0], [0.44, 0], [0.56, 220], [1, 220]] // şeridin kayması
+const SIDE_KF = [[0, 0], [0.35, 0], [0.37, 1], [0.47, 1], [0.49, 0], [1, 0]] // yan yüzdeki şeridin görünürlüğü
+const STEP_AT = [0.28, 0.44, 0.64] // adım yazılarının geçiş anları
+const ease = (u) => u * u * (3 - 2 * u)
+function at(kf, t) {
+  for (let i = 1; i < kf.length; i++) {
+    const [t1, v1] = kf[i], [t0, v0] = kf[i - 1]
+    if (t <= t1) return t1 === t0 ? v1 : v0 + (v1 - v0) * ease((t - t0) / (t1 - t0))
+  }
+  return kf[kf.length - 1][1]
+}
+// Kapak sağ kenarındaki menteşesinden (540, 260) izleyiciye doğru döner.
+function doorMatrix(deg) {
+  const r = (deg * Math.PI) / 180, k = Math.cos(r) + 0.35 * Math.sin(r), b = -0.175 * Math.sin(r)
+  return `matrix(${k.toFixed(4)} ${b.toFixed(4)} 0 1 ${(540 - 540 * k).toFixed(2)} ${(-540 * b).toFixed(2)})`
+}
 
 export function BoxArt({ className = '' }) {
   const g = useId().replace(/:/g, '')
@@ -202,32 +208,59 @@ export function BoxArt({ className = '' }) {
 }
 
 const STEPS = [
-  ['bx-s1', 'Kutusuna yerleşir', 'Bitkiniz saksısıyla, tabandaki karton yuvaya oturur.'],
-  ['bx-s2', 'Kapanır, yola çıkar', 'Kapak kapanır, yeşil şeritle sıkıca kilitlenir.'],
-  ['bx-s3', 'Şeridi çekin', '“Çek” ucundan tutup çekin; kapak buzdolabı gibi açılır.'],
-  ['bx-s4', 'Bitkinizi alın', 'Saksısıyla birlikte dışarı alın, yerine koyun.'],
+  ['Kutusuna yerleşir', 'Bitkiniz saksısıyla, tabandaki karton yuvaya oturur.'],
+  ['Kapanır, yola çıkar', 'Kapak kapanır, yeşil şeritle sıkıca kilitlenir.'],
+  ['Şeridi çekin', '“Çek” ucundan tutup çekin; kapak buzdolabı gibi açılır.'],
+  ['Bitkinizi alın', 'Saksısıyla birlikte dışarı alın, yerine koyun.'],
 ]
 
 export function PackScene() {
   const g = useId().replace(/:/g, '')
+  const door = useRef(null), plant = useRef(null), strip = useRef(null), side = useRef(null), steps = useRef(null)
+  useEffect(() => {
+    const draw = (t) => {
+      door.current.setAttribute('transform', doorMatrix(at(DOOR_KF, t)))
+      const o = at(PLANT_KF, t)
+      plant.current.setAttribute('transform', `translate(${(-190 * o).toFixed(2)} ${(62 * o).toFixed(2)}) scale(${(1 + 0.12 * o).toFixed(4)})`)
+      strip.current.setAttribute('transform', `translate(${at(STRIP_KF, t).toFixed(2)} 0)`)
+      side.current.setAttribute('opacity', at(SIDE_KF, t).toFixed(3))
+      const active = STEP_AT.filter((x) => t >= x).length
+      ;[...steps.current.children].forEach((li, i) => { li.style.opacity = i === active ? '1' : '.38' })
+    }
+    // Hareket azaltma tercihi açıksa kutu kapalı ve şeritli durur.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(0.42); return }
+    let raf = 0, start = 0, visible = false
+    const tick = (now) => {
+      if (!start) start = now
+      draw(((now - start) % LOOP) / LOOP)
+      raf = requestAnimationFrame(tick)
+    }
+    draw(0)
+    // Ekranda değilken döngü durur, pil harcamaz.
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !visible) { visible = true; start = 0; raf = requestAnimationFrame(tick) }
+      if (!e.isIntersecting && visible) { visible = false; cancelAnimationFrame(raf) }
+    })
+    io.observe(door.current.ownerSVGElement)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [])
   return (
     <div>
       <svg viewBox="0 0 800 700" className="block h-auto w-full rounded" role="img" aria-label="Deve tabanı saksısıyla kutuya giriyor, kapak kapanıp yeşil şeritle kilitleniyor; şerit çekilince kapak açılıyor ve bitki dışarı çıkıyor">
-        <style>{CSS}</style>
         <Defs g={g} />
         <rect width="800" height="700" fill="#E6ECDF" />
         <rect y="640" width="800" height="60" fill="#D8E0CF" />
         <ellipse cx="470" cy="642" rx="160" ry="12" fill="#2B3A2A" opacity=".2" filter={`url(#${g}blur)`} />
         <Interior g={g} />
         <Cradle />
-        <g transform="translate(470 612)"><g className="bx-plant"><PotPlant mask={`${g}leaf`} /></g></g>
+        <g transform="translate(470 612)"><g ref={plant}><PotPlant mask={`${g}leaf`} /></g></g>
         <Shell />
-        <g className="bx-door"><Door g={g} /></g>
-        <Strip g={g} anim />
+        <g ref={door}><Door g={g} /></g>
+        <Strip g={g} r1={strip} r2={side} />
       </svg>
-      <ol className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        {STEPS.map(([c, t, d], k) => (
-          <li key={t} className={c}>
+      <ol ref={steps} className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+        {STEPS.map(([t, d], k) => (
+          <li key={t} className="transition-opacity duration-300" style={{ opacity: k ? 0.38 : 1 }}>
             <p className="font-serif text-lg font-semibold text-moss">{k + 1}. {t}</p>
             <p className="mt-0.5 text-sm text-moss-light">{d}</p>
           </li>
