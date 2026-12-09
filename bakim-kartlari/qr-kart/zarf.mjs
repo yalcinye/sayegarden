@@ -1,5 +1,5 @@
 // Saye Plant QR kart zarfı: C6 (114 × 162 mm), kapağı kısa kenarda, dik cep zarf.
-//   node bakim-kartlari/qr-kart/zarf.mjs        → zarf-acilim.html (matbaa) ve zarf-onizleme.html
+//   node bakim-kartlari/qr-kart/zarf.mjs        → zarf-acilim.html (matbaa), zarf-onizleme.html ve zarf-animasyon.html (açılış animasyonu)
 //   node bakim-kartlari/qr-kart/zarf.mjs --pdf  → ayrıca zarf-baski.pdf
 // Açılım tek yüze basılır (dış yüz). Kapaklar arkaya katlanınca üst ve alt kapaktaki çizimler 180° döner;
 // bu yüzden o çizimler açılımda ters çizilmiştir. Yan kapaklar katlanınca yönü değişmez.
@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { tmpdir } from 'node:os'
 import { DEFS, findEdge } from '../build.mjs'
-import { FRONT, CARD_CSS } from './kart.mjs'
+import { FRONT, BACK, CARD_CSS } from './kart.mjs'
 
 const DIR = dirname(fileURLToPath(import.meta.url))
 const FONTS = '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />'
@@ -219,9 +219,164 @@ footer { text-align: center; padding: 30px 0 60px; font: 600 11px/1 var(--sans);
 <footer>Saye Plant · Özenle seçildi, özenle paketlendi</footer>
 </body></html>`
 
+// ---------------------------------------------------------------- Açılış animasyonu
+// Zarf önden gelir, çevrilir, mühürlü kapak açılır, kart çıkar, çevrilir ve QR okutulur. Döngüyle tekrar eder.
+// Animasyonlar JavaScript (Web Animations) ile oynar; telefonda da aynı şekilde çalışır.
+const PAPER = '#ECE5D3'
+const animasyon = `<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Saye Plant · Zarf açılışı</title>${FONTS}
+<!-- zarf.mjs ile üretilir; elle düzenlemeyin. -->
+<style>${CARD_CSS}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: radial-gradient(110% 80% at 50% 35%, #3C7F55, #2E6B47 50%, #173F28); color: #FAF7EF; font-family: var(--sans);
+  display: flex; flex-direction: column; align-items: center; overflow: hidden; -webkit-font-smoothing: antialiased; }
+.top { padding-top: 22px; text-align: center; }
+.eyebrow { font: 600 11px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: #D9BE84; display: inline-flex; align-items: center; gap: 10px; }
+.eyebrow::before, .eyebrow::after { content: ""; width: 22px; height: 1.5px; background: currentColor; }
+.view { flex: 1; width: 100%; position: relative; min-height: 0; }
+.stage { position: absolute; left: 50%; top: 50%; width: 160mm; height: 245mm; transform-origin: 0 0; }
+.envelope { position: absolute; left: 23mm; top: 100mm; width: ${W}mm; height: ${H}mm; }
+.envelope > * { position: absolute; left: 0; top: 0; }
+.inside { width: ${W}mm; height: ${H}mm; z-index: 0; }
+.cwrap { left: 7mm !important; top: 6mm !important; width: 100mm; height: 150mm; overflow: hidden; border-radius: 1.6mm; z-index: 2;
+  box-shadow: 0 1mm 3mm rgba(0,0,0,.25); }
+.cwrap .card { position: absolute; left: -3mm; top: -3mm; }
+.pocket { width: ${W}mm; height: ${H}mm; z-index: 3; filter: drop-shadow(0 .5mm .8mm rgba(0,0,0,.28)); }
+.flap { width: ${W}mm; height: ${T}mm; z-index: 4; transform-origin: 50% 0; filter: drop-shadow(0 .6mm 1mm rgba(0,0,0,.3)); }
+.flap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.face { width: ${W}mm; height: ${H}mm; z-index: 5; filter: drop-shadow(0 3mm 5mm rgba(0,0,0,.35)); }
+.face svg { width: 100%; height: 100%; display: block; }
+.beam { position: absolute; left: -2mm; right: -2mm; height: 2.4mm; top: 0; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(87,214,140,.55) 45%, rgba(190,255,215,.95) 50%, rgba(87,214,140,.55) 55%, transparent);
+  box-shadow: 0 0 4mm rgba(87,214,140,.6); }
+.pill { position: absolute; left: 50%; top: 217mm; transform: translateX(-50%); opacity: 0; white-space: nowrap;
+  background: #FAF7EF; color: #173F28; font: 600 5.2mm/1 var(--sans); padding: 4mm 7mm; border-radius: 10mm; display: flex; align-items: center; gap: 3mm;
+  box-shadow: 0 2mm 6mm rgba(0,0,0,.25); }
+.pill b { width: 7mm; height: 7mm; border-radius: 50%; background: #2E6B47; color: #FAF7EF; display: grid; place-items: center; font-size: 4.4mm; }
+.cap { height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; text-align: center; }
+.cap small { font: 700 11px/1 var(--sans); letter-spacing: .24em; color: #D9BE84; }
+.cap p { font: 600 clamp(20px, 4.6vw, 28px)/1.15 var(--serif); }
+.dots { display: flex; gap: 7px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(250,247,239,.25); transition: background .3s, transform .3s; }
+.dots i.on { background: #D9BE84; transform: scale(1.25); }
+.ctrl { display: flex; gap: 10px; padding: 6px 0 22px; }
+.ctrl button { font: 600 13px/1 var(--sans); letter-spacing: .04em; color: #FAF7EF; background: rgba(250,247,239,.1); border: 1px solid rgba(250,247,239,.3);
+  padding: 11px 18px; border-radius: 30px; cursor: pointer; }
+.ctrl button:hover { background: rgba(250,247,239,.2); }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">${ART_DEFS}</svg>${DEFS}
+<div class="top"><div class="eyebrow">Saye Plant · Kutu açılışı</div></div>
+<div class="view"><div class="stage" id="stage">
+  <div class="envelope" id="env">
+    <svg class="inside" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="pap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFC6AF"/><stop offset=".4" stop-color="${PAPER}"/></linearGradient></defs><rect width="${W}" height="${H}" rx="1" fill="url(#pap)"/></svg>
+    <div class="cwrap" id="card"><div id="cb">${BACK}</div><div id="cf" style="display:none">${FRONT}</div></div>
+    <svg class="pocket" viewBox="0 0 ${W} ${H}">${flap('left', `translate(${W} 0)`)}${flap('right', `translate(${-W} 0)`)}${flap('bottom', `translate(${W} ${2 * H}) scale(-1 -1)`)}</svg>
+    <div class="flap" id="flap">
+      <svg id="fo" viewBox="0 0 ${W} ${T}">${flap('top', `translate(${W} 0) scale(-1 -1)`)}</svg>
+      <svg id="fi" viewBox="0 0 ${W} ${T}" style="display:none"><g transform="translate(${W} 0) scale(-1 -1) translate(${-S} ${-T})"><path d="${CLIP.top}" fill="${PAPER}"/></g></svg>
+    </div>
+    <div class="face" id="face">${envFront}</div>
+  </div>
+  <div class="pill" id="pill"><b>✓</b>Bakım Kütüphanesi açıldı · bitkinizi seçin</div>
+</div></div>
+<div class="cap"><small id="num">01</small><p id="txt">&nbsp;</p><div class="dots" id="dots"></div></div>
+<div class="ctrl"><button id="replay">↺ Baştan oynat</button><button id="pause">❚❚ Duraklat</button></div>
+<script>
+const $ = (id) => document.getElementById(id)
+const stage = $('stage'), env = $('env'), card = $('card'), flap = $('flap'), face = $('face'), pill = $('pill')
+const layers = [env.querySelector('.inside'), env.querySelector('.pocket'), flap]
+const STEPS = ['Kutuyu açtınız; bitkinizin yanında sizi bir zarf bekliyor', 'Zarfı çevirin', 'Altın mühürlü kapağı açın',
+  'Bakım kartınızı çıkarın', 'Kartı çevirin: QR kod ön yüzde', 'Kameranızla okutun; aradığınız her şey burada']
+$('dots').innerHTML = STEPS.map(() => '<i></i>').join('')
+
+function fit() {
+  const v = document.querySelector('.view').getBoundingClientRect()
+  const mm = 96 / 25.4, s = Math.min(v.height / (250 * mm), v.width / (170 * mm))
+  stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)'
+}
+addEventListener('resize', fit); fit()
+
+const EASE = 'cubic-bezier(.45,0,.2,1)'
+const A = (el, kf, d, e = EASE, extra = {}) => el.animate(kf, { duration: d, easing: e, fill: 'forwards', ...extra }).finished
+const ticker = document.createElement('i')
+const wait = (ms) => ticker.animate([{ opacity: 1 }, { opacity: 1 }], { duration: ms }).finished
+async function cap(i) {
+  await A($('txt'), [{ opacity: 1 }, { opacity: 0 }], 200)
+  $('num').textContent = '0' + (i + 1); $('txt').textContent = STEPS[i]
+  ;[...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i))
+  A($('txt'), [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 380)
+}
+
+function reset() {
+  document.getAnimations().forEach((a) => a.cancel())
+  face.style.display = ''; $('fo').style.display = ''; $('fi').style.display = 'none'
+  $('cb').style.display = ''; $('cf').style.display = 'none'
+  flap.style.zIndex = 4; card.style.zIndex = 2
+  paused = false; $('pause').textContent = '❚❚ Duraklat'
+}
+
+const UP = 'translateY(-38mm)'
+const PERS = 'perspective(150mm) '
+let paused = false, held = []
+async function play() {
+  reset()
+  try {
+    cap(0).catch(() => {})
+    await A(env, [{ transform: UP + ' translateY(30mm) scale(.9)', opacity: 0 }, { transform: UP, opacity: 1 }], 1100)
+    await wait(1700)
+    cap(1).catch(() => {})
+    await A(env, [{ transform: UP + ' rotate(0) scaleX(1)' }, { transform: UP + ' rotate(-4deg) scaleX(0)' }], 420, 'ease-in')
+    face.style.display = 'none'
+    await A(env, [{ transform: UP + ' rotate(4deg) scaleX(0)' }, { transform: UP + ' rotate(0) scaleX(1)' }], 460, 'ease-out')
+    await wait(1100)
+    cap(2).catch(() => {})
+    await A(env, [{ transform: UP }, { transform: 'none' }], 800)
+    await A(flap, [{ transform: PERS + 'rotateX(0deg)' }, { transform: PERS + 'rotateX(-90deg)' }], 650, 'ease-in')
+    $('fo').style.display = 'none'; $('fi').style.display = ''; flap.style.zIndex = 1
+    await A(flap, [{ transform: PERS + 'rotateX(-90deg)' }, { transform: PERS + 'rotateX(-180deg)' }], 650, 'cubic-bezier(.2,.7,.3,1)')
+    await wait(600)
+    cap(3).catch(() => {})
+    await A(card, [{ transform: 'translateY(0)' }, { transform: 'translateY(-108mm)' }], 1700)
+    card.style.zIndex = 6
+    layers.forEach((l) => A(l, [{ translate: '0 0', opacity: 1 }, { translate: '0 70mm', opacity: 0 }], 1000))
+    await A(card, [{ transform: 'translateY(-108mm)' }, { transform: 'translateY(-63mm) scale(1.22)' }], 1200)
+    await wait(500)
+    cap(4).catch(() => {})
+    const at = 'translateY(-63mm) '
+    await A(card, [{ transform: at + 'scale(1.22)' }, { transform: at + 'scale(0, 1.22)' }], 380, 'ease-in')
+    $('cb').style.display = 'none'; $('cf').style.display = ''
+    await A(card, [{ transform: at + 'scale(0, 1.22)' }, { transform: at + 'scale(1.22)' }], 420, 'ease-out')
+    await wait(1300)
+    cap(5).catch(() => {})
+    const panel = card.querySelector('#cf .panel')
+    panel.style.position = 'relative'
+    let beam = panel.querySelector('.beam')
+    if (!beam) { beam = document.createElement('div'); beam.className = 'beam'; panel.appendChild(beam) }
+    await A(beam, [{ top: '0%', opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .9 }, { top: '100%', opacity: 0 }], 1300, 'ease-in-out', { iterations: 2 })
+    A(panel, [{ boxShadow: '0 0 0 0 rgba(217,190,132,.9)' }, { boxShadow: '0 0 0 4mm rgba(217,190,132,0)' }], 900, 'ease-out')
+    await A(pill, [{ opacity: 0, transform: 'translateX(-50%) translateY(6mm)' }, { opacity: 1, transform: 'translateX(-50%)' }], 600)
+    await wait(3500)
+    await Promise.all([A(card, [{ opacity: 1 }, { opacity: 0 }], 700), A(pill, [{ opacity: 1 }, { opacity: 0 }], 700)])
+    play()
+  } catch (e) { /* baştan oynatıldı */ }
+}
+$('replay').onclick = () => play()
+$('pause').onclick = () => {
+  paused = !paused
+  if (paused) { held = document.getAnimations().filter((a) => a.playState === 'running'); held.forEach((a) => a.pause()) }
+  else held.forEach((a) => a.play())
+  $('pause').textContent = paused ? '▶ Devam et' : '❚❚ Duraklat'
+}
+play()
+</script>
+</body></html>`
+writeFileSync(join(DIR, 'zarf-animasyon.html'), animasyon)
+
 writeFileSync(join(DIR, 'zarf-acilim.html'), acilim)
 writeFileSync(join(DIR, 'zarf-onizleme.html'), onizleme)
-console.log('zarf-acilim.html ve zarf-onizleme.html yazıldı')
+console.log('zarf-acilim.html, zarf-onizleme.html ve zarf-animasyon.html yazıldı')
 
 if (process.argv.includes('--pdf')) {
   const file = join(DIR, 'zarf-baski.pdf')
