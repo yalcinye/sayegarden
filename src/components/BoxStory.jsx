@@ -227,22 +227,17 @@ export function PackScene() {
       const active = STEP_AT.filter((x) => t >= x).length
       ;[...steps.current.children].forEach((li, i) => { li.style.opacity = i === active ? '1' : '.38' })
     }
-    // Hareket azaltma tercihi açıksa kutu kapalı ve şeritli durur.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(0.42); return }
-    let raf = 0, start = 0, visible = false
+    // Döngü sayfa açılır açılmaz başlar. Sekme arka plandayken tarayıcı requestAnimationFrame'i kendisi durdurur.
+    // (Telefonlardaki "hareketi azalt" ayarına ve ekrana girme bildirimine bağlı değildir; ikisi de bazı telefonlarda animasyonu hiç başlatmıyordu.)
+    let raf = 0, start = 0
     const tick = (now) => {
       if (!start) start = now
       draw(((now - start) % LOOP) / LOOP)
       raf = requestAnimationFrame(tick)
     }
     draw(0)
-    // Ekranda değilken döngü durur, pil harcamaz.
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !visible) { visible = true; start = 0; raf = requestAnimationFrame(tick) }
-      if (!e.isIntersecting && visible) { visible = false; cancelAnimationFrame(raf) }
-    })
-    io.observe(door.current.ownerSVGElement)
-    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
   }, [])
   return (
     <div>
