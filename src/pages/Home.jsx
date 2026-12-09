@@ -3,6 +3,7 @@ import ProductCard from '../components/ProductCard.jsx'
 import Accordion from '../components/Accordion.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { FillScene, DrinkScene } from '../components/PotStory.jsx'
+import { PackScene } from '../components/BoxStory.jsx'
 import StandArt from '../components/StandArt.jsx'
 import { img, stands, potColors } from '../data/products.js'
 import { homeFaqs } from '../data/faqs.js'
@@ -101,6 +102,16 @@ export default function Home() {
             </Reveal>
           ))}
         </div>
+      </section>
+
+      <section id="kutu" className="container-x scroll-mt-16 pb-16 lg:pb-28">
+        <Reveal className="grid items-center gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+          <div>
+            <h2 className="section-title">Kutudan çıkarmak çok kolay</h2>
+            <p className="mt-4 max-w-sm font-ui leading-relaxed text-ink/75">Bitkiniz saksısıyla birlikte, dik duran özel kutusunda gelir. Yeşil şeridi çekin, kapağı açın, bitkinizi alın.</p>
+          </div>
+          <PackScene />
+        </Reveal>
       </section>
 
       <section className="bg-sand">
