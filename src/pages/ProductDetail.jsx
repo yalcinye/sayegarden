@@ -26,7 +26,8 @@ function buildSections(p) {
     p.water && [Drop, <><b className="font-medium text-ink">Sulama:</b> {p.water}</>],
     p.light && [Sun, <><b className="font-medium text-ink">Işık:</b> {p.light}</>],
     sizes.includes(p.size) && [Ruler, <><b className="font-medium text-ink">Boyut:</b> {p.size}</>],
-    ...lines(p.about).map((l) => [Check, l]),
+    // Hayvan dostu olmayan bitkilerde hayvanlarla ilgili satırlar gösterilmez.
+    ...lines(p.about).filter((l) => p.categories.includes('evcil-dostu') || !/kedi|köpek|evcil|hayvan|zehir/i.test(l)).map((l) => [Check, l]),
   ].filter(Boolean)
   const guide = guideFor(p)
   const light = guide?.light || lightText(p)

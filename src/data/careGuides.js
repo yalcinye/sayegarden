@@ -2,6 +2,8 @@
 // spots: odadaki uygun konumlar (a güneşli pencere önü, b aydınlık oda, c loş köşe, d yalnız lamba).
 // weeks: su haznesine kaç haftada bir bakılacağı.
 // Yeni bir bitki eklenince sayfası kendiliğinden açılır; buraya da rehberi yazılırsa ayrıntılı hâle gelir.
+// toxic: '' ise bitki hayvan dostudur ve sayfada belirtilir. Doluysa sitede gösterilmez (kayıt için durur);
+// o bitkilerin metinlerinde de hayvanlardan söz etmeyin.
 // Böcek ilacı önermeyin: bitki koruma ürünlerinin internetten tanıtımı yasaktır.
 const OXALATE = 'Yapraklarında iğne biçimli kalsiyum oksalat kristalleri bulunur. Çiğnenirse ağızda yanma, salya akışı ve kusma yapabilir.'
 const SAPONIN = 'Saponin adlı doğal maddeler içerir. Kedi ve köpeklerde kusma, iştahsızlık ve halsizlik yapabilir.'

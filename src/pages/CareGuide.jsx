@@ -45,15 +45,16 @@ export default function CareGuide() {
 
   const { name, latin, first, guide } = plant
   const g = { ...general, ...guide }
-  const safe = guide ? !guide.toxic : first.categories.includes('evcil-dostu')
+  // Hayvanlarla ilgili bilgi yalnızca hayvan dostu bitkilerde gösterilir; diğerlerinde hiç söz edilmez.
+  const safe = guide ? guide.toxic === '' : first.categories.includes('evcil-dostu')
   const others = [1, 2, 3, 4].map((n) => plants[(plants.indexOf(plant) + n) % plants.length]).filter((p, i, all) => p !== plant && all.indexOf(p) === i)
   const ask = wa(`Merhaba, ${name} bakımı hakkında bir sorum var.`)
   const facts = [
     [Sun, 'Işık', first.light],
     [Drop, 'Su haznesi', (g.weeks ?? 4) >= 4 ? 'Ayda bir kontrol' : `${g.weeks} haftada bir kontrol`],
     [Thermo, 'Sıcaklık', g.temp],
-    [Paw, 'Evcil hayvan', safe ? 'Dost' : guide ? 'Zehirli' : 'Uzak tutun'],
-  ].filter(([, , v]) => v)
+    safe && [Paw, 'Evcil hayvan', 'Hayvan dostu'],
+  ].filter((f) => f && f[2])
 
   const sections = [
     { id: 'hakkinda', icon: Leaf, nav: 'Hakkında', title: `${name} hakkında`, show: first.bio || g.about || first.blurb, body: (
@@ -74,9 +75,8 @@ export default function CareGuide() {
     { id: 'bakim', icon: Check, nav: 'Bakım', title: 'Düzenli bakımı', body: <ul className="space-y-3">{g.care.map((c) => <li key={c} className="flex items-start gap-3"><Check width={18} height={18} className="mt-1 shrink-0 text-brass-dark" />{c}</li>)}</ul> },
     { id: 'buyume', icon: Ruler, nav: 'Büyüme', title: 'Ne kadar büyür?', show: g.growth, body: <p>{g.growth}</p> },
     { id: 'nem', icon: Thermo, nav: 'Sıcaklık ve nem', title: 'Sıcaklık ve nem', body: <><p>En rahat ettiği aralık {g.temp}. {g.climate}</p><TempScale temp={g.temp} /></> },
-    { id: 'guvenlik', icon: Paw, nav: 'Evcil hayvan', title: 'Çocuklar ve evcil hayvanlar için güvenli mi?', body: safe
-      ? <p>ASPCA listesine göre kedi ve köpekler için zehirli değildir. Yine de yenmek için yetiştirilmez; çocukların ve evcil hayvanların yaprakları çiğnemesine izin vermeyin.</p>
-      : <p>{guide ? `Hayır, yenirse zararlıdır. ${g.toxic}` : 'Emin olmak için çocukların ve evcil hayvanların yaprakları çiğnemesine izin vermeyin.'} Ulaşamayacakları bir yere koyun. Yenirse beklemeden veterinere, insanlarda 114 Ulusal Zehir Danışma Merkezi’ne başvurun.</p> },
+    { id: 'guvenlik', icon: Paw, nav: 'Evcil hayvan', title: 'Hayvan dostu', show: safe, body:
+      <p>{name}, ASPCA listesine göre kedi ve köpekler için zehirli değildir; evcil dostlarınızla aynı evde gönül rahatlığıyla büyütebilirsiniz. Yine de yenmek için yetiştirilmez, yapraklarını kemirmelerine izin vermeyin.</p> },
     { id: 'sorunlar', icon: Help, nav: 'Sorunlar', title: 'Bir şeyler ters giderse', body: (
       <>
         <dl className="divide-y divide-ink/10">
