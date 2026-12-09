@@ -74,6 +74,7 @@ body { background: radial-gradient(110% 80% at 50% 35%, #3C7F55, #2E6B47 50%, #1
 .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(250,247,239,.25); transition: background .3s, transform .3s; }
 .dots i.on { background: #D9BE84; transform: scale(1.25); }
 .ctrl { display: flex; gap: 10px; padding: 6px 0 22px; }
+.video .ctrl { display: none; } .video .cap { height: 120px; margin-bottom: 26px; } .video .dots i { transition: none; }
 .ctrl button { font: 600 13px/1 var(--sans); letter-spacing: .04em; color: #FAF7EF; background: rgba(250,247,239,.1); border: 1px solid rgba(250,247,239,.3);
   padding: 11px 18px; border-radius: 30px; cursor: pointer; }
 .ctrl button:hover { background: rgba(250,247,239,.2); }
@@ -228,9 +229,28 @@ function fit() {
 addEventListener('resize', fit); fit()
 
 const EASE = 'cubic-bezier(.45,0,.2,1)'
-const A = (el, kf, d, e = EASE, extra = {}) => el.animate(kf, { duration: d, easing: e, fill: 'forwards', ...extra }).finished
+// ?video: MP4 kaydı için zaman elle ilerletilir (window.__tick(ms)); her kare tam zamanında çekilir. Düğmeler gizlenir, döngü yok.
+const VIDEO = /[?&]video/.test(location.search)
+let vnow = 0
+const reg = []
+const later = (a, total) => new Promise((res) => reg.push({ a, s: vnow, total, res }))
+window.__tick = (ms) => {
+  vnow += ms
+  for (const r of [...reg]) {
+    const t = vnow - r.s
+    if (r.a) r.a.currentTime = Math.min(t, r.total)
+    if (t >= r.total) { reg.splice(reg.indexOf(r), 1); r.res() }
+  }
+}
+if (VIDEO) document.body.classList.add('video')
+const A = (el, kf, d, e = EASE, extra = {}) => {
+  const a = el.animate(kf, { duration: d, easing: e, fill: 'forwards', ...extra })
+  if (!VIDEO) return a.finished
+  a.pause(); a.currentTime = 0
+  return later(a, d * (extra.iterations || 1))
+}
 const ticker = document.createElement('i')
-const wait = (ms) => ticker.animate([{ opacity: 1 }, { opacity: 1 }], { duration: ms }).finished
+const wait = (ms) => VIDEO ? later(null, ms) : ticker.animate([{ opacity: 1 }, { opacity: 1 }], { duration: ms }).finished
 async function cap(i) {
   await A($('txt'), [{ opacity: 1 }, { opacity: 0 }], 200)
   $('num').textContent = '0' + (i + 1); $('txt').textContent = STEPS[i]
@@ -287,6 +307,7 @@ async function play() {
     A(panel, [{ boxShadow: '0 0 0 0 rgba(217,190,132,.9)' }, { boxShadow: '0 0 0 4mm rgba(217,190,132,0)' }], 900, 'ease-out')
     await A(pill, [{ opacity: 0, transform: 'translateX(-50%) translateY(6mm)' }, { opacity: 1, transform: 'translateX(-50%)' }], 600)
     await wait(3500)
+    if (VIDEO) { window.__done = true; return }
     await Promise.all([A(card, [{ opacity: 1 }, { opacity: 0 }], 700), A(pill, [{ opacity: 1 }, { opacity: 0 }], 700)])
     play()
   } catch (e) { /* baştan oynatıldı */ }
@@ -298,6 +319,6 @@ $('pause').onclick = () => {
   else held.forEach((a) => a.play())
   $('pause').textContent = paused ? '▶ Devam et' : '❚❚ Duraklat'
 }
-play()
+if (VIDEO) window.__play = play; else play()
 </script>
 </body></html>
