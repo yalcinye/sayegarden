@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { PourScene, CutawayScene } from '../components/PotScenes.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import Accordion from '../components/Accordion.jsx'
 import Reveal from '../components/Reveal.jsx'
+import PotArt from '../components/PotArt.jsx'
 import StandArt from '../components/StandArt.jsx'
 import { img, stands, potColors } from '../data/products.js'
 import { homeFaqs } from '../data/faqs.js'
@@ -15,8 +15,8 @@ import { Truck, Shield, Drop, Leaf } from '../components/Icons.jsx'
 const FEATURED = ['deve-tabani-buyuk', 'keman-yaprakli-kaucuk-2-li-buyuk', 'starlice-2-li-buyuk', 'seflera-orta']
 
 const steps = [
-  ['Hazneyi doldurun', 'Ayda bir dolum çoğu zaman yeter.', <PourScene />],
-  ['Bitkiniz suyunu çeksin', 'Ne fazla ne eksik, ihtiyacı kadar.', <CutawayScene />],
+  ['Hazneyi doldurun', 'Ayda bir dolum çoğu zaman yeter.', <PotArt fill />],
+  ['Bitkiniz suyunu çeksin', 'Ne fazla ne eksik, ihtiyacı kadar.', <PotArt />],
   ['Siz keyfini çıkarın', 'Her gün sulamayı düşünmenize gerek kalmaz.', <img src={img('home-hero', 700, 770)} alt="" loading="lazy" className="h-full w-full object-cover" />],
 ]
 
