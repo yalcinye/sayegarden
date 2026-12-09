@@ -145,7 +145,7 @@ export function WaterSteps({ weeks = 4, dry = false }) {
   const every = weeks >= 4 ? (weeks === 4 ? 'Ayda bir' : `${weeks / 4} ayda bir`) : weeks === 1 ? 'Haftada bir' : `${weeks} haftada bir`
   const steps = [
     [<Pot level={78}><path d="M112 14L94 30L99 35L117 19Z" fill="#DCEAF0" /><path d="M93 38q-2 4 0 6q2-2 0-6ZM88 44q-2 4 0 6q2-2 0-6Z" fill="#7FB3C6" /></Pot>, 'Hazneyi ağzına kadar doldurun'],
-    [<Calendar weeks={weeks} />, `${every} su göstergesine bakın`],
+    [<Calendar weeks={weeks} />, `${every} su haznesini kontrol edin`],
     [<Pot level={112} dry><g transform="translate(98 34)"><circle r="12" fill="#FBF8F2" /><path d="M-7 -3a8 8 0 0 1 14 -1M7 3a8 8 0 0 1 -14 1" fill="none" /><path d="M6 -8l1 4-4 0M-6 8l-1-4 4 0" fill="none" /><path d="M0 -4q-3 4 0 7q3-3 0-7Z" fill="#7FB3C6" /></g></Pot>, dry ? 'Hazne boşaldıktan 1–2 hafta sonra doldurun' : 'Hazne boşalıp toprak kuruyunca yeniden doldurun'],
     [<Pot level={104} dry><path d="M44 30L50 29L53 80L47 81Z" fill="#C69C6D" /></Pot>, 'Emin değilseniz toprağa tahta bir çubuk batırın: kuru çıkarsa sulama vakti'],
   ]

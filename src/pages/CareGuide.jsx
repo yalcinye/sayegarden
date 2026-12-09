@@ -66,7 +66,7 @@ export default function CareGuide() {
     ) },
     { id: 'su', icon: Drop, nav: 'Su', title: 'Ne sıklıkla sulamalı?', body: (
       <>
-        <p>Saye Plant saksısında sulamayı hazne yapar; size düşen, ara sıra su göstergesine bakmak. {g.dry ? 'Bu bitki kuru kalmayı sever, hazneyi doldurmak için acele etmeyin.' : 'Yazın ve sıcak odalarda hazne daha çabuk boşalabilir.'}</p>
+        <p>Saye Plant saksısında sulamayı hazne yapar; size düşen, ara sıra su haznesini kontrol etmek. {g.dry ? 'Bu bitki kuru kalmayı sever, hazneyi doldurmak için acele etmeyin.' : 'Yazın ve sıcak odalarda hazne daha çabuk boşalabilir.'}</p>
         <div className="rounded-lg bg-sand/70 px-4 py-8 sm:px-8"><WaterSteps weeks={g.weeks ?? 4} dry={g.dry} /></div>
         <p><b className="font-medium text-ink">Normal bir saksıda:</b> {g.water}</p>
       </>
