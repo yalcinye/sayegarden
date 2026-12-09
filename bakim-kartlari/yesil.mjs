@@ -93,6 +93,18 @@ function roomSvg(spots, best) {
   </svg>`
 }
 
+// Beslenme planı. Saksı toprağında 12 ay etkili uzun salınımlı gübre vardır; Saye sıvı bitki besini takviyedir.
+// Uzun salınımlı gübre sıcakta ve hep nemli toprakta daha hızlı çözünür; bu yüzden ilk yıl takviye dozu düşük tutulur.
+const FEEDING = `<div class="feed">
+        <h4>Beslenme planım</h4>
+        <div class="tl">
+          <div><i class="s0"></i><b>0–3. ay</b><span>Gübre yok. Toprağımdaki uzun salınımlı gübre yeter.</span></div>
+          <div><i class="s1"></i><b>3–12. ay</b><span>2 ayda bir takviye, etiketteki dozun <em>dörtte biri</em>.</span></div>
+          <div><i class="s2"></i><b>12. aydan sonra</b><span>2 ayda bir, etiketteki dozun <em>yarısı</em>.</span></div>
+        </div>
+        <p>Yalnızca mart–eylül arası verin, kışın vermeyin. Sıvı besini önce bir şişede suyla karıştırın, sonra hazneye dökün; konsantre hâliyle asla dökmeyin. Yaprak uçları kahverengileşirse ya da toprakta beyaz bir kabuk görürseniz besine ara verin ve bize yazın.</p>
+      </div>`
+
 const dots = (n) => `<span class="dots">${[1, 2, 3, 4].map((i) => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</span>`
 
 function scores(g, p) {
@@ -126,11 +138,8 @@ function booklet(key) {
   const artSvg = FRONT_OF_POT.has(key) ? POT + plant : plant + POT
   const names = [...new Set([...g.names, p.name])]
   const [lightLead, ...lightRest] = sentences(g.light)
-  const tasks = [
-    [`${g.weeks} haftada`, 'Hazneye bakın; toprak kuruysa doldurun. Kışın bu süre uzayabilir.'],
-    ['Mart–Eylül', 'Ayda bir, sıvı bitki besinini ambalajındaki dozun yarısıyla suya karıştırın. Kışın besin vermeyin.'],
-    ...g.care.map((c) => [careLabel(c), c]),
-  ]
+  // Hazne 5. sayfada, besin aşağıdaki beslenme planında anlatılır; burada yalnızca bitkiye özel bakım kalır.
+  const tasks = g.care.map((c) => [careLabel(c), c])
   const middle = p.figure === 'monstera' ? monsteraFigure() : `<div class="names" style="margin-top:3mm"><span>Anavatanı: ${esc(p.origin)}</span><span>${esc(p.family)}</span><span>Büyüme: ${esc(lowerTr(p.speed))}</span></div>`
 
   return `<!DOCTYPE html>
@@ -247,6 +256,7 @@ ${DEFS}
         <div class="key"><span><i style="background:#3C7F55"></i>Büyüme dönemi</span><span><i style="background:#FAF7EF"></i>Dinlenme</span></div>
       </div>
       <p class="growth">${esc(g.growth)}</p>
+      ${FEEDING}
       <ul class="tasks">
         ${tasks.map(([k, v]) => `<li><span>${esc(k)}</span><div>${esc(v)}</div></li>`).join('\n        ')}
       </ul>

@@ -198,6 +198,19 @@ p, li { font-size: 7.3pt; line-height: 1.5; }
   .page { break-after: page; box-shadow: none !important; }
 }
 
+/* ---------- 6. Beslenme planı ---------- */
+.feed { margin-top: 2.8mm; background: var(--g700); color: var(--cream); border-radius: 2mm; padding: 2.6mm 3mm 2.8mm; }
+.feed h4 { font: 600 5.8pt/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 2mm; }
+.feed .tl { display: grid; grid-template-columns: 1fr 1.25fr 1.25fr; gap: 1.6mm; }
+.feed .tl i { display: block; height: 1.4mm; border-radius: 1mm; margin-bottom: 1.4mm; }
+.feed .s0 { background: rgba(250,247,239,.25); }
+.feed .s1 { background: var(--g300); }
+.feed .s2 { background: var(--gold); }
+.feed .tl b { display: block; font: 600 8.4pt/1.1 var(--serif); }
+.feed .tl span { display: block; font-size: 5.8pt; line-height: 1.38; color: rgba(250,247,239,.82); margin-top: .5mm; }
+.feed .tl em { font-style: normal; font-weight: 600; color: var(--gold); }
+.feed p { font-size: 5.8pt; line-height: 1.42; color: rgba(250,247,239,.82); margin-top: 2mm; padding-top: 1.8mm; border-top: .25mm solid rgba(250,247,239,.16); }
+
 </style>
 </head>
 <body>
@@ -418,9 +431,16 @@ p, li { font-size: 7.3pt; line-height: 1.5; }
         <div class="key"><span><i style="background:#3C7F55"></i>Büyüme dönemi</span><span><i style="background:#FAF7EF"></i>Dinlenme</span></div>
       </div>
       <p class="growth">Evde destekle 2–3 metreye ulaşabilir ve yana doğru da yayılır. İlkbahar ve yazın düzenli yeni yaprak verir, kışın yavaşlar.</p>
+      <div class="feed">
+        <h4>Beslenme planım</h4>
+        <div class="tl">
+          <div><i class="s0"></i><b>0–3. ay</b><span>Gübre yok. Toprağımdaki uzun salınımlı gübre yeter.</span></div>
+          <div><i class="s1"></i><b>3–12. ay</b><span>2 ayda bir takviye, etiketteki dozun <em>dörtte biri</em>.</span></div>
+          <div><i class="s2"></i><b>12. aydan sonra</b><span>2 ayda bir, etiketteki dozun <em>yarısı</em>.</span></div>
+        </div>
+        <p>Yalnızca mart–eylül arası verin, kışın vermeyin. Sıvı besini önce bir şişede suyla karıştırın, sonra hazneye dökün; konsantre hâliyle asla dökmeyin. Yaprak uçları kahverengileşirse ya da toprakta beyaz bir kabuk görürseniz besine ara verin ve bize yazın.</p>
+      </div>
       <ul class="tasks">
-        <li><span>4 haftada</span><div>Hazneye bakın; toprak kuruysa doldurun. Kışın bu süre uzayabilir.</div></li>
-        <li><span>Mart–Eylül</span><div>Ayda bir, sıvı bitki besinini ambalajındaki dozun yarısıyla suya karıştırın. Kışın besin vermeyin.</div></li>
         <li><span>Ayda bir</span><div>İri yapraklar toz tutar; ayda bir nemli bezle silin.</div></li>
         <li><span>İpucu</span><div>Dik büyümesi için yosunlu bir destek çubuğuna bağlayın.</div></li>
         <li><span>İpucu</span><div>Hava köklerini kesmeyin, toprağa ya da desteğe yönlendirin.</div></li>

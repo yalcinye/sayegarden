@@ -186,3 +186,16 @@ p, li { font-size: 7.3pt; line-height: 1.5; }
   .label { display: none; }
   .page { break-after: page; box-shadow: none !important; }
 }
+
+/* ---------- 6. Beslenme planı ---------- */
+.feed { margin-top: 2.8mm; background: var(--g700); color: var(--cream); border-radius: 2mm; padding: 2.6mm 3mm 2.8mm; }
+.feed h4 { font: 600 5.8pt/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 2mm; }
+.feed .tl { display: grid; grid-template-columns: 1fr 1.25fr 1.25fr; gap: 1.6mm; }
+.feed .tl i { display: block; height: 1.4mm; border-radius: 1mm; margin-bottom: 1.4mm; }
+.feed .s0 { background: rgba(250,247,239,.25); }
+.feed .s1 { background: var(--g300); }
+.feed .s2 { background: var(--gold); }
+.feed .tl b { display: block; font: 600 8.4pt/1.1 var(--serif); }
+.feed .tl span { display: block; font-size: 5.8pt; line-height: 1.38; color: rgba(250,247,239,.82); margin-top: .5mm; }
+.feed .tl em { font-style: normal; font-weight: 600; color: var(--gold); }
+.feed p { font-size: 5.8pt; line-height: 1.42; color: rgba(250,247,239,.82); margin-top: 2mm; padding-top: 1.8mm; border-top: .25mm solid rgba(250,247,239,.16); }
