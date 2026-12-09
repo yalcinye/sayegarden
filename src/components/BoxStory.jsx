@@ -106,7 +106,7 @@ function Cradle() {
       <path d="M392 592L420 578H560L532 592Z" fill="#FFFFFF" />
       <path d="M392 592H532V628H392Z" fill="#F4F6F1" stroke="#D2D7CC" strokeWidth="1" />
       <path d="M532 592L560 578V614L532 628Z" fill="#DDE3D8" />
-      <text x="462" y="615" textAnchor="middle" fill={MOSS} fontFamily={sans} fontWeight="600" fontSize="9" letterSpacing="2">ÇIKARIN</text>
+      <text x="462" y="615" textAnchor="middle" fill={MOSS} fontFamily={sans} fontWeight="600" fontSize="9" letterSpacing="2">SAYE PLANT</text>
     </g>
   )
 }
