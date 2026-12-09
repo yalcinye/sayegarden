@@ -382,6 +382,10 @@ b{font:600 20px/1.1 "Cormorant Garamond",Georgia,serif;color:#FBF8F2;text-align:
 }
 
 // ---------------------------------------------------------------- Çalıştır
+// Başka bir betik (ör. yesil.mjs) ortak parçaları içe aktarırken üretim çalışmasın.
+export { DEFS, LOGO, POT, FRONT_OF_POT, ICON, POT_SECTION, monsteraFigure, esc, lowerTr, sentences, SPOTS, SPOT, careLabel, waterSteps }
+export const findEdge = () => ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 const args = process.argv.slice(2)
 const wantPdf = args.includes('--pdf')
 const only = args.filter((a) => !a.startsWith('--'))
@@ -414,4 +418,5 @@ if (wantPdf) {
     }
     console.log(`${last > 0 ? '✓' : '✗'} ${slug}.pdf`)
   }
+}
 }
