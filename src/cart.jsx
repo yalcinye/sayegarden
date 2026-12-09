@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useProducts } from './products.jsx'
-import { standPrice, extrasPrice } from './data/products.js'
+import { standPrice, stonePrice, extrasPrice } from './data/products.js'
 
 const CartContext = createContext(null)
 const KEY = 'saye-garden-cart'
@@ -18,12 +18,12 @@ export function CartProvider({ children }) {
     try { localStorage.setItem(KEY, JSON.stringify(items)) } catch { /* yoksay */ }
   }, [items])
 
-  const add = (id, potColor, qty = 1, stand = '', extras = []) => {
+  const add = (id, potColor, qty = 1, stand = '', extras = [], stone = '') => {
     setItems((prev) => {
-      const key = `${id}:${potColor}${stand && `:${stand}`}${extras.map((e) => `+${e}`).join('')}`
+      const key = `${id}:${potColor}${stand && `:${stand}`}${stone && `~${stone}`}${extras.map((e) => `+${e}`).join('')}`
       const found = prev.find((i) => i.key === key)
       if (found) return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i))
-      return [...prev, { key, id, potColor, stand, extras, qty }]
+      return [...prev, { key, id, potColor, stand, stone, extras, qty }]
     })
     setOpen(true)
   }
@@ -39,7 +39,7 @@ export function CartProvider({ children }) {
 
   const detailed = useMemo(
     () => items.map((i) => (i.gift ? i : { ...i, product: products.find((p) => p.id === i.id) })).filter((i) => i.gift || i.product)
-      .map((i) => ({ ...i, unitPrice: i.gift ? i.gift.value : i.product.price + standPrice(i.stand, i.product.size) + extrasPrice(i.extras) })),
+      .map((i) => ({ ...i, unitPrice: i.gift ? i.gift.value : i.product.price + standPrice(i.stand, i.product.size) + stonePrice(i.stone) + extrasPrice(i.extras) })),
     [items, products]
   )
   const count = detailed.reduce((s, i) => s + i.qty, 0)

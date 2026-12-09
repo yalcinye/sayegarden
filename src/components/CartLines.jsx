@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import QtyPicker from './QtyPicker.jsx'
 import GiftCardArt from './GiftCardArt.jsx'
 import { useCart, tl } from '../cart.jsx'
-import { potColors, stands, extras } from '../data/products.js'
+import { potColors, stands, stones, extras } from '../data/products.js'
 
 const day = (d) => new Date(`${d}T00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -33,6 +33,7 @@ export default function CartLines({ onNavigate }) {
         if (i.gift) return <GiftLine key={i.key} item={i} remove={remove} />
         const pot = potColors.find((c) => c.id === i.potColor)
         const stand = stands.find((s) => s.id === i.stand)
+        const stone = stones.find((s) => s.id === i.stone)
         return (
           <li key={i.key} className="flex gap-4 py-4">
             <Link to={`/bitkiler/${i.product.slug}`} onClick={onNavigate} className="shrink-0">
@@ -49,6 +50,11 @@ export default function CartLines({ onNavigate }) {
               {stand && (
                 <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink/55">
                   <span className="h-3 w-3 rounded-full border border-ink/10" style={{ background: stand.hex }} /> {stand.name} stand
+                </span>
+              )}
+              {stone && (
+                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink/55">
+                  <span className="h-3 w-3 rounded-full border border-ink/10" style={{ background: stone.hex }} /> {stone.name}
                 </span>
               )}
               {extras.filter((e) => i.extras?.includes(e.id)).map((e) => (

@@ -111,6 +111,15 @@ export const stands = [
 const STAND_PRICES = { Orta: 100, Büyük: 100 }
 export const standPrice = (stand, size) => (stands.some((s) => s.id === stand) ? STAND_PRICES[size] ?? STAND_PRICES.Orta : 0)
 
+// Saksıda toprağın üstüne serilen dekoratif taşlar. Fiyat geçicidir (₺).
+export const stones = [
+  { id: 'pomza', name: 'Pomza taşı', note: 'Kırmızımsı kahve, gözenekli', hex: '#7B4A3A' },
+  { id: 'dolomit-beyaz', name: 'Beyaz dolomit', note: 'Parlak beyaz, pürüzsüz', hex: '#EEEBE4' },
+  { id: 'dolomit-antrasit', name: 'Antrasit dolomit', note: 'Koyu gri, modern', hex: '#45474B' },
+]
+const STONE_PRICE = 100
+export const stonePrice = (stone) => (stones.some((s) => s.id === stone) ? STONE_PRICE : 0)
+
 // Bitkiyle birlikte sunulan ek ürünler. Fiyatlar geçicidir (₺).
 // Böcek ilacı eklemeyin: bitki koruma ürünlerinin internetten satışı ve tanıtımı yasaktır.
 export const extras = [

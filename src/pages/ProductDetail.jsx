@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { potColors, stands, standPrice, extras, extrasPrice, categories, sizes } from '../data/products.js'
+import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
 import Stars from '../components/Stars.jsx'
@@ -8,6 +8,7 @@ import QtyPicker from '../components/QtyPicker.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Leaf, Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
 import StandArt from '../components/StandArt.jsx'
+import StoneArt from '../components/StoneArt.jsx'
 import { LightRoom, WaterSteps, spotsFor } from '../components/CareArt.jsx'
 import PhotoCredit from '../components/PhotoCredit.jsx'
 import { family, plantName, careUrl, lightText, guideFor } from '../lib/plants.js'
@@ -106,6 +107,7 @@ export default function ProductDetail() {
   useTitle(p?.name)
   const [pot, setPot] = useState(potColors[0].id)
   const [stand, setStand] = useState('')
+  const [stone, setStone] = useState('')
   const [picked, setPicked] = useState([])
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
@@ -115,9 +117,9 @@ export default function ProductDetail() {
   if (!p) return <NotFound />
   const sections = buildSections(p)
   const potHex = potColors.find((c) => c.id === pot).hex
-  const unitPrice = p.price + standPrice(stand, p.size) + extrasPrice(picked)
+  const unitPrice = p.price + standPrice(stand, p.size) + stonePrice(stone) + extrasPrice(picked)
   const siblings = sizes.map((s) => products.find((x) => x.size === s && family(x) === family(p))).filter(Boolean)
-  const addToCart = () => add(p.id, pot, qty, stand, picked)
+  const addToCart = () => add(p.id, pot, qty, stand, picked, stone)
   const common = (x) => x.categories.filter((c) => p.categories.includes(c)).length
   const related = products.filter((x) => family(x) !== family(p)).sort((a, b) => common(b) - common(a)).slice(0, 4)
 
@@ -175,6 +177,19 @@ export default function ProductDetail() {
                     <StandArt stand={s.hex} pot={potHex} />
                     <span className="mt-2 block">{s.name}</span>
                     <span className="block text-xs text-ink/60">{s.id ? `+${tl(standPrice(s.id, p.size))}` : 'Yalnız saksı'}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <p className="font-ui text-sm font-medium">Saksı üstü taş: <span className="font-normal text-ink/60">{stones.find((s) => s.id === stone)?.name ?? 'Taşsız'}</span></p>
+              <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-3">
+                {[{ id: '', name: 'Taşsız' }, ...stones].map((s) => (
+                  <button key={s.id} onClick={() => setStone(s.id)} aria-pressed={stone === s.id} title={s.note} className={`rounded-md border px-1 pb-2 pt-3 text-center font-ui text-xs transition-colors sm:text-sm ${stone === s.id ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`}>
+                    <StoneArt stone={s.hex} pot={potHex} />
+                    <span className="mt-2 block leading-tight">{s.name}</span>
+                    <span className="block text-xs text-ink/60">{s.id ? `+${tl(stonePrice(s.id))}` : 'Yalnız toprak'}</span>
                   </button>
                 ))}
               </div>
