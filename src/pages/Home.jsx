@@ -15,7 +15,7 @@ import { Truck, Shield, Drop, Leaf } from '../components/Icons.jsx'
 const FEATURED = ['deve-tabani-buyuk', 'keman-yaprakli-kaucuk-2-li-buyuk', 'starlice-2-li-buyuk', 'seflera-orta']
 
 const steps = [
-  ['Hazneyi doldurun', 'Ayda bir dolum çoğu zaman yeter.', <img src={img('water-pour', 700, 770)} alt="Sulama kabından saksıya su dökülüyor" loading="lazy" className="h-full w-full object-cover" />],
+  ['Hazneyi doldurun', 'Ayda bir dolum çoğu zaman yeter.', <img src="/img/hazne-doldurma.jpg" alt="Saksının yanındaki doldurma ağzından su haznesine su dökülüyor" loading="lazy" className="h-full w-full object-cover" />],
   ['Bitkiniz suyunu çeksin', 'Ne fazla ne eksik, ihtiyacı kadar.', <PotCutaway />],
   ['Siz keyfini çıkarın', 'Her gün sulamayı düşünmenize gerek kalmaz.', <img src={img('home-hero', 700, 770)} alt="" loading="lazy" className="h-full w-full object-cover" />],
 ]
