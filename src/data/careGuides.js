@@ -1,4 +1,6 @@
 // Bakım Kütüphanesi'nin bitkiye özel metinleri. Anahtar: ürünün Latince adı (küçük harfle).
+// spots: odadaki uygun konumlar (a güneşli pencere önü, b aydınlık oda, c loş köşe, d yalnız lamba).
+// weeks: su haznesine kaç haftada bir bakılacağı.
 // Yeni bir bitki eklenince sayfası kendiliğinden açılır; buraya da rehberi yazılırsa ayrıntılı hâle gelir.
 // Böcek ilacı önermeyin: bitki koruma ürünlerinin internetten tanıtımı yasaktır.
 const OXALATE = 'Yapraklarında iğne biçimli kalsiyum oksalat kristalleri bulunur. Çiğnenirse ağızda yanma, salya akışı ve kusma yapabilir.'
@@ -6,6 +8,7 @@ const SAPONIN = 'Saponin adlı doğal maddeler içerir. Kedi ve köpeklerde kusm
 
 export const careGuides = {
   'monstera deliciosa': {
+    spots: 'b', weeks: 4,
     names: ['Monstera', 'İsviçre peyniri bitkisi'],
     about: 'Genç yaprakları düz ve kalp biçimlidir; bitki olgunlaştıkça yarıklar ve delikler belirir. Gövdesinden sarkan kahverengi uzantılar hava kökleridir, doğada ağaca bunlarla tutunur.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Bu, yazın çoğu evde haftada bire, kışın iki haftada bire denk gelir.',
@@ -25,6 +28,7 @@ export const careGuides = {
     ],
   },
   'dracaena trifasciata': {
+    spots: 'abc', weeks: 4,
     names: ['Sansevieria', 'Kaynana dili', 'Yılan bitkisi'],
     about: 'Uzun yıllar Sansevieria adıyla bilindi; bugün Dracaena cinsinde sayılıyor. Gözeneklerini çoğunlukla gece açar, böylece gündüz sıcağında su kaybetmez.',
     water: 'Toprağın tamamı kuruyunca sulayın. Yazın iki üç haftada bir, kışın ayda bir çoğu zaman yeter.',
@@ -45,6 +49,7 @@ export const careGuides = {
     ],
   },
   'zamioculcas zamiifolia': {
+    spots: 'bcd', weeks: 4,
     names: ['ZZ bitkisi', 'Zamiokulkas'],
     about: 'Dal gibi görünen her parça aslında tek bir yapraktır; parlak yeşil parçalar da onun yaprakçıklarıdır. Parlaklığı doğaldır, cila gerektirmez.',
     water: 'Toprağın tamamı kuruyunca sulayın. Yazın iki üç haftada bir, kışın ayda bir yeterlidir. Emin değilseniz birkaç gün daha bekleyin.',
@@ -65,6 +70,7 @@ export const careGuides = {
     ],
   },
   'schefflera arboricola': {
+    spots: 'b', weeks: 4,
     names: ['Şemsiye bitkisi', 'Cüce şemsiye ağacı'],
     about: 'Her sapın ucunda çember gibi dizilen yedi ila dokuz yaprakçık vardır. Düz yeşil ve sarı alacalı çeşitleri bulunur.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın haftada bir, kışın iki haftada bir çoğu zaman yeter.',
@@ -84,6 +90,7 @@ export const careGuides = {
     ],
   },
   'dypsis lutescens': {
+    spots: 'ab', weeks: 2,
     names: ['Altın kamış palmiyesi', 'Kelebek palmiyesi'],
     about: 'Dipten çıkan çok sayıda ince gövdesiyle dolgun durur. Gövdelerinin sarımsı olması çeşidin özelliğidir, hastalık belirtisi değildir.',
     water: 'Toprağın yüzeyi kuruyunca sulayın. Hafif nemli toprağı sever ama suda beklemekten hoşlanmaz. Yazın haftada bir iki, kışın on günde bir uygundur.',
@@ -103,6 +110,7 @@ export const careGuides = {
     ],
   },
   'spathiphyllum wallisii': {
+    spots: 'bc', weeks: 2,
     names: ['Spatifilyum', 'Yelken çiçeği'],
     about: 'Beyaz yaprağın ortasındaki krem rengi başakta onlarca minik çiçek dizilidir. Çiçeklenme haftalarca sürer, beyaz kısım zamanla yeşile döner.',
     water: 'Toprağın üst 2–3 santimi kuruyunca sulayın. Yazın haftada bir, kışın on on beş günde bir uygundur. Susayınca bütün yapraklarını indirir, suyu alınca birkaç saatte doğrulur.',
@@ -122,6 +130,7 @@ export const careGuides = {
     ],
   },
   'yucca elephantipes': {
+    spots: 'ab', weeks: 4,
     names: ['Avize ağacı', 'Dikensiz yuka'],
     about: 'Kalın gövdesinin tepesinden kılıç gibi yapraklar çıkar. Birçok yucca türünün aksine yaprak uçları yumuşaktır, bu yüzden evde rahatça yetiştirilir.',
     water: 'Toprağın en az üst yarısı kuruyunca sulayın. Yazın on on beş günde bir, kışın ayda bir yeterlidir.',
@@ -142,6 +151,7 @@ export const careGuides = {
     ],
   },
   'dracaena marginata': {
+    spots: 'b', weeks: 4,
     names: ['Ejder ağacı', 'Madagaskar ejder ağacı'],
     about: 'Alt yapraklarını döktükçe ince gövdesi ortaya çıkar ve küçük bir palmiyeyi andırır. Gövdedeki izler, dökülen yaprakların yeridir.',
     water: 'Toprağın üst yarısı kuruyunca sulayın. Yazın on günde bir, kışın iki üç haftada bir yeterlidir. Kireçli musluk suyuna duyarlıdır, dinlenmiş ya da filtrelenmiş su daha iyidir.',
@@ -162,6 +172,7 @@ export const careGuides = {
     ],
   },
   "dracaena fragrans 'compacta'": {
+    spots: 'bcd', weeks: 4,
     names: ['Dracaena Janet Craig Compacta', 'Kompakt ejder ağacı'],
     about: 'Koyu yeşil, parlak yaprakları gövdeye sık sık dizilir ve ananas tepesini andırır. Yavaş büyümesi sayesinde yıllarca aynı derli toplu görünümde kalır.',
     water: 'Toprağın üst yarısı kuruyunca sulayın. Yazın iki haftada bir, kışın üç dört haftada bir yeterlidir. Dinlenmiş ya da filtrelenmiş su yaprak uçlarını korur.',
@@ -182,6 +193,7 @@ export const careGuides = {
     ],
   },
   'epipremnum aureum': {
+    spots: 'bc', weeks: 4,
     names: ['Pothos', 'Altın sarmaşık', 'Şeytan sarmaşığı'],
     about: 'Yapraklarının üzerindeki sarı ve krem desenler her yaprakta farklıdır. Boğumlarındaki küçük kahverengi çıkıntılar, tutunmasını sağlayan hava kökleridir.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın haftada bir, kışın iki haftada bir çoğu zaman yeter. Yaprakları hafifçe yumuşuyorsa susamıştır.',
@@ -201,6 +213,7 @@ export const careGuides = {
     ],
   },
   'strelitzia nicolai': {
+    spots: 'ab', weeks: 2,
     names: ['Beyaz cennet kuşu', 'Dev cennet kuşu'],
     about: 'Uzun saplı, muz yaprağına benzeyen dev yapraklar açar. Yaprakların yarılması, doğada rüzgârın yırtmadan geçmesini sağlayan bir uyumdur.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın çok su içer, haftada bir iki kez gerekebilir; kışın iki haftada bir yeterlidir.',
@@ -220,6 +233,7 @@ export const careGuides = {
     ],
   },
   alocasia: {
+    spots: 'b', weeks: 2,
     names: ['Alokasya'],
     about: 'Toprak altındaki yumrusundan uzun saplar üzerinde iri yapraklar çıkarır. Aynı anda az sayıda yaprak taşıması doğaldır; yenisi gelirken en eskisi sararabilir.',
     water: 'Toprağın üst 2–3 santimi kuruyunca sulayın. Yazın hafif nemli toprak ister. Kışın yavaşladığında toprağın yarısına kadar kurumasını bekleyin.',
@@ -239,6 +253,7 @@ export const careGuides = {
     ],
   },
   'ficus lyrata': {
+    spots: 'ab', weeks: 4,
     names: ['Keman yapraklı incir', 'Pandurata'],
     about: 'Damarları belirgin, deri gibi sert yaprakları vardır. Alıştığı düzeni sever; doğru yeri bulduğunda uzun yıllar güzel kalır.',
     water: 'Toprağın üst 5 santimi kuruyunca sulayın. Yazın haftada bir, kışın on on beş günde bir uygundur. Aynı aralıklarla sulanmayı sever.',
@@ -258,6 +273,7 @@ export const careGuides = {
     ],
   },
   'pachira aquatica': {
+    spots: 'b', weeks: 4,
     names: ['Para ağacı', 'Şans ağacı'],
     about: 'Uzun sapların ucunda el gibi açılan yaprakları vardır. Çoğu zaman birkaç genç gövde örülerek satılır; örgü doğal değildir, yetiştirici yapar.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın haftada bir, kışın iki haftada bir uygundur. Sulak yerlerden gelse de saksıda suda beklemekten hoşlanmaz.',

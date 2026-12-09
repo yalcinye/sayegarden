@@ -11,12 +11,15 @@ export const family = (p) => p.name.replace(/\s*\((Orta|Büyük)\)$/, '')
 export const plantName = (p) => family(p).replace(/\s+(Tekli|\d+['’]?l[iıuü])$/i, '')
 export const careUrl = (p) => `/bakim/${slugify(plantName(p))}`
 
+const latinKey = (p) => (p.latin || '').trim().toLowerCase().replace(/’|‘/g, "'")
+export const guideFor = (p) => careGuides[latinKey(p)]
+
 // Bakım Kütüphanesi: yayındaki ürünlerden her bitki için tek sayfa çıkarır.
 export function toPlants(products) {
   const bySlug = new Map()
   for (const p of products) {
     const slug = slugify(plantName(p))
-    if (!bySlug.has(slug)) bySlug.set(slug, { slug, name: plantName(p), latin: p.latin, guide: careGuides[(p.latin || '').trim().toLowerCase().replace(/’|‘/g, "'")], first: p, products: [] })
+    if (!bySlug.has(slug)) bySlug.set(slug, { slug, name: plantName(p), latin: p.latin, guide: guideFor(p), first: p, products: [] })
     bySlug.get(slug).products.push(p)
   }
   return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name, 'tr'))

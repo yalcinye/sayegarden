@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import Accordion from '../components/Accordion.jsx'
-import LightLevels from '../components/LightLevels.jsx'
+import { LightRoom, WaterSteps, TempScale, spotsFor } from '../components/CareArt.jsx'
 import PhotoCredit from '../components/PhotoCredit.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Leaf, Drop, Sun, Check, Ruler, Thermo, Paw, Help, Chat } from '../components/Icons.jsx'
@@ -50,7 +50,7 @@ export default function CareGuide() {
   const ask = wa(`Merhaba, ${name} bakımı hakkında bir sorum var.`)
   const facts = [
     [Sun, 'Işık', first.light],
-    [Drop, 'Su haznesi', 'Ayda bir kontrol'],
+    [Drop, 'Su haznesi', (g.weeks ?? 4) >= 4 ? 'Ayda bir kontrol' : `${g.weeks} haftada bir kontrol`],
     [Thermo, 'Sıcaklık', g.temp],
     [Paw, 'Evcil hayvan', safe ? 'Dost' : guide ? 'Zehirli' : 'Uzak tutun'],
   ].filter(([, , v]) => v)
@@ -65,14 +65,15 @@ export default function CareGuide() {
     ) },
     { id: 'su', icon: Drop, nav: 'Su', title: 'Ne sıklıkla sulamalı?', body: (
       <>
-        <p><b className="font-medium text-ink">Saye Plant saksısında:</b> Su göstergesine ayda bir bakın, hazne boşaldıysa doldurun. {g.dry ? 'Bu bitki kuru kalmayı sever; hazne boşaldıktan sonra yeniden doldurmak için bir iki hafta bekleyin.' : 'Yazın ve sıcak odalarda hazne daha çabuk boşalabilir.'}</p>
+        <p>Saye Plant saksısında sulamayı hazne yapar; size düşen, ara sıra su göstergesine bakmak. {g.dry ? 'Bu bitki kuru kalmayı sever, hazneyi doldurmak için acele etmeyin.' : 'Yazın ve sıcak odalarda hazne daha çabuk boşalabilir.'}</p>
+        <div className="rounded-lg bg-sand/70 px-4 py-8 sm:px-8"><WaterSteps weeks={g.weeks ?? 4} dry={g.dry} /></div>
         <p><b className="font-medium text-ink">Normal bir saksıda:</b> {g.water}</p>
       </>
     ) },
-    { id: 'isik', icon: Sun, nav: 'Işık', title: 'Nasıl bir ışık ister?', show: g.light || first.light || first.lightInfo, body: <><p className="whitespace-pre-line">{g.light || lightText(first)}</p><LightLevels light={first.light} /></> },
+    { id: 'isik', icon: Sun, nav: 'Işık', title: 'Nasıl bir ışık ister?', show: g.light || first.light || first.lightInfo, body: <><p className="whitespace-pre-line">{g.light || lightText(first)}</p><LightRoom spots={spotsFor(first, guide)} name={name} /></> },
     { id: 'bakim', icon: Check, nav: 'Bakım', title: 'Düzenli bakımı', body: <ul className="space-y-3">{g.care.map((c) => <li key={c} className="flex items-start gap-3"><Check width={18} height={18} className="mt-1 shrink-0 text-brass-dark" />{c}</li>)}</ul> },
     { id: 'buyume', icon: Ruler, nav: 'Büyüme', title: 'Ne kadar büyür?', show: g.growth, body: <p>{g.growth}</p> },
-    { id: 'nem', icon: Thermo, nav: 'Sıcaklık ve nem', title: 'Sıcaklık ve nem', body: <p>En rahat ettiği aralık {g.temp}. {g.climate}</p> },
+    { id: 'nem', icon: Thermo, nav: 'Sıcaklık ve nem', title: 'Sıcaklık ve nem', body: <><p>En rahat ettiği aralık {g.temp}. {g.climate}</p><TempScale temp={g.temp} /></> },
     { id: 'guvenlik', icon: Paw, nav: 'Evcil hayvan', title: 'Çocuklar ve evcil hayvanlar için güvenli mi?', body: safe
       ? <p>ASPCA listesine göre kedi ve köpekler için zehirli değildir. Yine de yenmek için yetiştirilmez; çocukların ve evcil hayvanların yaprakları çiğnemesine izin vermeyin.</p>
       : <p>{guide ? `Hayır, yenirse zararlıdır. ${g.toxic}` : 'Emin olmak için çocukların ve evcil hayvanların yaprakları çiğnemesine izin vermeyin.'} Ulaşamayacakları bir yere koyun. Yenirse beklemeden veterinere, insanlarda 114 Ulusal Zehir Danışma Merkezi’ne başvurun.</p> },

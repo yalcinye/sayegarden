@@ -8,9 +8,9 @@ import QtyPicker from '../components/QtyPicker.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Leaf, Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
 import StandArt from '../components/StandArt.jsx'
-import LightLevels from '../components/LightLevels.jsx'
+import { LightRoom, WaterSteps, spotsFor } from '../components/CareArt.jsx'
 import PhotoCredit from '../components/PhotoCredit.jsx'
-import { family, plantName, careUrl, lightText } from '../lib/plants.js'
+import { family, plantName, careUrl, lightText, guideFor } from '../lib/plants.js'
 import useTitle from '../lib/useTitle.js'
 import { Collapse } from '../components/Accordion.jsx'
 import NotFound from './NotFound.jsx'
@@ -28,7 +28,8 @@ function buildSections(p) {
     sizes.includes(p.size) && [Ruler, <><b className="font-medium text-ink">Boyut:</b> {p.size}</>],
     ...lines(p.about).map((l) => [Check, l]),
   ].filter(Boolean)
-  const light = lightText(p)
+  const guide = guideFor(p)
+  const light = guide?.light || lightText(p)
 
   return [
     about.length > 0 && {
@@ -53,7 +54,7 @@ function buildSections(p) {
       body: (
         <>
           <p className="whitespace-pre-line">{light}</p>
-          <LightLevels light={p.light} />
+          <div className="mt-5"><LightRoom spots={spotsFor(p, guide)} name={p.name} /></div>
         </>
       ),
     },
@@ -61,11 +62,8 @@ function buildSections(p) {
       id: 'sulama', title: 'Otomatik sulama sistemi nasıl çalışır?',
       body: (
         <>
-          <ol className="space-y-3">
-            {['Saksının kapağını açın ve su haznesini doldurun.', 'Bitkiniz ihtiyaç duydukça hazneden kendi suyunu çeker.', 'Sonuç: ayda bir doldurmayla sağlıklı, uzun ömürlü bir bitki.'].map((t, i) => (
-              <li key={t} className="flex items-start gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint text-xs font-medium text-moss-dark">{i + 1}</span><span>{t}</span></li>
-            ))}
-          </ol>
+          <p className="mb-6">Hazneyi doldurursunuz, bitki suyunu ihtiyacı kadar kendisi çeker.</p>
+          <WaterSteps weeks={guide?.weeks ?? 4} dry={guide?.dry} />
         </>
       ),
     },
