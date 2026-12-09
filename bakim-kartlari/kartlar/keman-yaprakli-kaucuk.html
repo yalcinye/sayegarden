@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bakım Kartı · Keman Yapraklı Kauçuk · Saye Plant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<!-- Bu dosya bakim-kartlari/build.mjs ile üretilir; elle düzenlemeyin. -->
+<style>
+/* Saye Plant bakım kartlığı: A6 (105 × 148 mm), 8 sayfa. build.mjs her kartlığa gömer. */
+:root {
+  --forest: #1F3529;   /* ana koyu yeşil */
+  --forest-2: #284636;
+  --leaf: #2F6B3A;     /* yaprak yeşili */
+  --leaf-2: #4E7A3E;
+  --sage: #7FA58A;
+  --mint: #E3E8DC;
+  --mint-2: #EEF2E7;
+  --cream: #FBF8F2;
+  --brass: #B08D57;
+  --brass-l: #CDB083;
+  --ink: #262B26;
+  --muted: #5B7263;
+  --water: #8EC5D8;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "DM Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #D9DDD3; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* Ekranda: sayfalar kitapçık gibi yan yana açılır. */
+.sheet { display: flex; flex-wrap: wrap; justify-content: center; gap: 14mm 0; padding: 14mm 6mm 20mm; }
+.spread { display: flex; box-shadow: 0 12px 32px rgba(20, 37, 28, .22); }
+.spread.single { margin: 0 52.5mm; }
+.spread .page + .page { box-shadow: inset 7px 0 10px -8px rgba(0,0,0,.25); }
+.row { width: 100%; display: flex; justify-content: center; }
+.label { width: 100%; text-align: center; font: 500 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: #5B7263; margin-bottom: -8mm; }
+
+.page { width: 105mm; height: 148mm; position: relative; overflow: hidden; background: var(--cream); padding: 10mm 9mm 9mm; display: flex; flex-direction: column; }
+.page.dark { background: var(--forest); color: var(--cream); }
+.page.mint { background: var(--mint-2); }
+.folio { position: absolute; bottom: 5.5mm; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 9mm; font: 500 6.2pt/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.folio b { font-weight: 600; color: var(--brass); }
+
+.eyebrow { font: 600 6.2pt/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--brass); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
+h2 { font-size: 22pt; line-height: 1; color: var(--forest); margin-top: 2.2mm; }
+h2 em { font-style: italic; font-weight: 500; color: var(--leaf); }
+h3 { font-size: 11.5pt; line-height: 1.1; color: var(--forest); }
+p, li { font-size: 7.4pt; line-height: 1.5; }
+.lead { font-family: var(--serif); font-size: 10.5pt; line-height: 1.35; color: var(--forest); font-weight: 500; margin-top: 3mm; }
+.rule { height: .3mm; background: linear-gradient(90deg, var(--brass) 0 10mm, rgba(176,141,87,.25) 10mm); margin: 3.2mm 0 3.5mm; }
+.muted { color: var(--muted); }
+
+/* ---------- 1. Kapak ---------- */
+.cover { padding: 0; }
+.cover .logo { position: absolute; top: 9mm; left: 0; right: 0; display: flex; justify-content: center; }
+.cover .art { position: absolute; top: 25mm; left: 0; right: 0; height: 76mm; }
+.cover .title { position: absolute; left: 0; right: 0; bottom: 13mm; text-align: center; }
+.cover .title .eyebrow { color: var(--brass-l); }
+.cover h1 { font-size: 33pt; line-height: .95; margin-top: 3mm; color: var(--cream); font-weight: 600; }
+.cover .latin { font-family: var(--serif); font-style: italic; font-size: 11pt; color: var(--sage); margin-top: 1.6mm; }
+.cover .tag { display: inline-flex; gap: 2.4mm; margin-top: 4.2mm; font: 500 6pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: rgba(251,248,242,.7); }
+.cover .tag i { width: 1mm; height: 1mm; border-radius: 50%; background: var(--brass); align-self: center; }
+.frame { position: absolute; inset: 4.5mm; border: .25mm solid rgba(205,176,131,.45); pointer-events: none; }
+
+/* ---------- 2. Tanışalım ---------- */
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-top: auto; padding-top: 3mm; margin-bottom: 4mm; }
+.fact { background: var(--mint-2); border-radius: 1.2mm; padding: 2.6mm 2.8mm; display: flex; gap: 2.2mm; align-items: flex-start; }
+.fact svg { width: 5.6mm; height: 5.6mm; flex: none; }
+.fact small { display: block; font: 600 5.4pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
+.fact strong { font-family: var(--serif); font-size: 10.5pt; line-height: 1.05; color: var(--forest); font-weight: 600; }
+.names { display: flex; flex-wrap: wrap; gap: 1.4mm; margin-top: 3mm; }
+.names span { font: 500 6.2pt/1 var(--sans); padding: 1.3mm 2.2mm; border: .25mm solid rgba(31,53,41,.25); border-radius: 5mm; color: var(--forest); }
+
+.grow { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4.4mm; padding: 0 2mm; }
+.grow figure { display: flex; flex-direction: column; align-items: center; gap: 1.4mm; }
+.grow svg { display: block; }
+.grow figcaption { font: 500 5.6pt/1.3 var(--sans); color: var(--muted); text-align: center; }
+.grow figcaption b { display: block; font: 600 8.6pt/1.1 var(--serif); color: var(--forest); font-style: italic; }
+.grow .arrow { width: 8mm; height: 2mm; margin-bottom: 8mm; color: var(--brass); }
+.tip { margin-top: 4.6mm; display: grid; grid-template-columns: 9mm 1fr; gap: 2.6mm; align-items: center; border: .25mm dashed rgba(176,141,87,.7); border-radius: 1.2mm; padding: 2.6mm 3mm; }
+.tip svg { width: 9mm; height: 9mm; }
+.tip h4 { font: 600 5.8pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass); margin-bottom: 1mm; }
+.tip p { font-size: 6.7pt; line-height: 1.45; }
+
+/* ---------- 3. İlk iki hafta ---------- */
+.steps { list-style: none; margin-top: 5mm; display: flex; flex-direction: column; gap: 4.6mm; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 7.5mm 1fr; gap: 2.6mm; align-items: start; }
+.steps li::before { counter-increment: s; content: counter(s); width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--forest); color: var(--cream); font: 600 10pt/7.5mm var(--serif); text-align: center; }
+.steps b { display: block; font-family: var(--serif); font-size: 10.5pt; line-height: 1.15; color: var(--forest); font-weight: 600; margin-bottom: .6mm; }
+.note { margin-top: auto; margin-bottom: 4mm; background: var(--forest); color: var(--cream); border-radius: 1.2mm; padding: 3mm 3.4mm; display: flex; gap: 2.6mm; align-items: center; }
+.note p { font-size: 6.9pt; }
+.note svg { width: 7mm; height: 7mm; flex: none; }
+
+/* ---------- 4. Işık ---------- */
+.meter { margin-top: 5mm; position: relative; }
+.meter .bar { height: 3.2mm; border-radius: 2mm; background: linear-gradient(90deg, #F2C66D, #EADBA8 30%, #C9D2BC 58%, #6E8577 82%, #2B3A2F); }
+.meter .ticks { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 2.2mm; }
+.meter .ticks div { text-align: center; font: 500 5.8pt/1.25 var(--sans); color: var(--muted); padding: 0 .6mm; }
+.meter .ticks svg { display: block; width: 7mm; height: 7mm; margin: 0 auto 1.2mm; }
+.meter .ticks .on { color: var(--forest); font-weight: 600; }
+.meter .pin { position: absolute; top: -6.2mm; left: 37.5%; transform: translateX(-50%); background: var(--forest); color: var(--cream); font: 600 5.6pt/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 1.3mm 2.2mm; border-radius: 1mm; white-space: nowrap; }
+.meter .pin::after { content: ""; position: absolute; left: 50%; bottom: -1.2mm; transform: translateX(-50%); border: 1.3mm solid transparent; border-bottom: 0; border-top-color: var(--forest); }
+.meter .range { position: absolute; top: -.7mm; height: 4.6mm; left: 12%; width: 32%; border: .45mm solid var(--forest); border-radius: 2.4mm; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm; margin-top: auto; margin-bottom: 4mm; }
+.duo > div { border-radius: 1.2mm; padding: 2.6mm 2.8mm; }
+.duo .yes { background: var(--mint); }
+.duo .no { background: #F3E7DD; }
+.duo h4 { font: 600 5.8pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 1.4mm; }
+.duo .yes h4 { color: var(--leaf); }
+.duo .no h4 { color: #A3532F; }
+.duo p { font-size: 6.7pt; line-height: 1.45; }
+
+/* ---------- 5. Su ---------- */
+.water { display: grid; grid-template-columns: 33mm 1fr; gap: 3.4mm; margin-top: 4mm; align-items: center; }
+.water svg { width: 33mm; height: auto; display: block; }
+.water ol { list-style: none; display: flex; flex-direction: column; gap: 2.2mm; }
+.water li { font-size: 6.8pt; line-height: 1.42; padding-left: 3.4mm; position: relative; }
+.water li::before { content: ""; position: absolute; left: 0; top: 1.3mm; width: 1.5mm; height: 1.5mm; border-radius: 50%; background: var(--water); box-shadow: 0 0 0 .4mm #5FA3BF inset; }
+.water li b { color: var(--forest); }
+.log { margin-top: auto; margin-bottom: 4mm; }
+.log .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.8mm; }
+.log .head span { font-size: 6pt; color: var(--muted); }
+.log .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.2mm; }
+.log .grid div { height: 7.2mm; border: .25mm dashed rgba(31,53,41,.35); border-radius: .8mm; position: relative; }
+.log .grid div::before { content: attr(data-n); position: absolute; top: .8mm; left: 1mm; font: 600 4.8pt/1 var(--sans); color: rgba(31,53,41,.4); }
+.big-num { display: flex; align-items: center; gap: 2.4mm; margin-top: 3.2mm; }
+.big-num strong { font: 600 30pt/.8 var(--serif); color: var(--leaf); }
+.big-num span { font: 600 6.2pt/1.35 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--forest); }
+
+/* ---------- 6. Bakım ritmi ---------- */
+.season { margin-top: 4.2mm; }
+.season .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: .6mm; }
+.season .months div { height: 6mm; border-radius: .6mm; display: grid; place-items: center; font: 600 5.6pt/1 var(--sans); }
+.season .g { background: var(--leaf); color: var(--cream); }
+.season .r { background: var(--mint); color: var(--muted); }
+.season .legend { display: flex; gap: 3.4mm; margin-top: 1.6mm; font-size: 5.8pt; color: var(--muted); }
+.season .legend i { display: inline-block; width: 2mm; height: 2mm; border-radius: .4mm; vertical-align: -.3mm; margin-right: 1mm; }
+.tasks { list-style: none; margin-top: 3.4mm; border-top: .25mm solid rgba(31,53,41,.15); }
+.tasks li { display: grid; grid-template-columns: 15mm 1fr; gap: 2mm; padding: 1.85mm 0; border-bottom: .25mm solid rgba(31,53,41,.15); font-size: 6.8pt; line-height: 1.4; }
+.tasks li span { font: 600 5.4pt/1.5 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.climate { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-top: auto; margin-bottom: 4mm; }
+.climate div { background: var(--forest); color: var(--cream); border-radius: 1.2mm; padding: 2.4mm 2.8mm; }
+.climate small { display: block; font: 600 5.2pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass-l); margin-bottom: 1mm; }
+.climate strong { font: 600 12pt/1 var(--serif); }
+.climate p { font-size: 5.9pt; line-height: 1.35; color: rgba(251,248,242,.75); margin-top: .8mm; }
+
+/* ---------- 7. Sorun giderme ---------- */
+.issues { margin-top: 3.6mm; display: flex; flex-direction: column; gap: 2.2mm; }
+.issue { background: #fff; border-left: .8mm solid var(--leaf); border-radius: 0 1mm 1mm 0; padding: 2.2mm 2.8mm; }
+.issue h3 { font-size: 10pt; margin-bottom: .6mm; }
+.issue p { font-size: 6.6pt; line-height: 1.42; }
+.faq { margin-top: 3.4mm; display: flex; flex-direction: column; gap: 2mm; }
+.faq b { display: block; font: 600 9.4pt/1.15 var(--serif); color: var(--forest); font-style: italic; }
+.faq p { font-size: 6.6pt; line-height: 1.42; }
+
+.notes { margin-top: auto; margin-bottom: 4mm; }
+.notes h3 { margin-bottom: 1mm; }
+.notes div { height: 6.4mm; border-bottom: .25mm solid rgba(31,53,41,.25); }
+
+/* ---------- 8. Arka kapak ---------- */
+.back { text-align: center; align-items: center; justify-content: center; }
+.back h2 { color: var(--cream); font-size: 21pt; margin-top: 3mm; }
+.back h2 em { color: var(--brass-l); }
+.back p { color: rgba(251,248,242,.78); font-size: 7.2pt; max-width: 70mm; margin-top: 3mm; }
+.back .contact { margin-top: 6mm; display: flex; flex-direction: column; gap: 2mm; width: 64mm; }
+.back .contact > div { display: flex; align-items: center; gap: 2.6mm; border: .25mm solid rgba(205,176,131,.45); border-radius: 1.2mm; padding: 2.4mm 3mm; text-align: left; }
+.back .contact svg { width: 5mm; height: 5mm; flex: none; }
+.back .contact small { display: block; font: 600 5.2pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass-l); margin-bottom: .8mm; }
+.back .contact strong { font: 500 8pt/1.1 var(--sans); color: var(--cream); }
+.back .sign { position: absolute; bottom: 10mm; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 2mm; }
+.back .sign span { font: 500 5.6pt/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(251,248,242,.5); }
+
+@page { size: 105mm 148mm; margin: 0; }
+@media print {
+  body { background: none; }
+  .sheet { display: block; padding: 0; }
+  .spread, .row { display: contents; }
+  .label { display: none; }
+  .page { break-after: page; box-shadow: none !important; }
+}
+
+/* ---------- Kimlik (2. sayfa, yaprak gelişimi çizimi olmayan bitkiler) ---------- */
+.idcard { margin-top: 4mm; border-top: .25mm solid rgba(31,53,41,.15); }
+.idcard div { display: grid; grid-template-columns: 17mm 1fr; gap: 2mm; padding: 1.7mm 0; border-bottom: .25mm solid rgba(31,53,41,.15); font-size: 6.9pt; line-height: 1.35; }
+.idcard span { font: 600 5.4pt/1.6 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.growth { font-size: 6.8pt; line-height: 1.45; color: var(--muted); margin-top: 2.6mm; }
+.climate.wide { grid-template-columns: 26mm 1fr; }
+.climate.wide p { font-size: 6pt; }
+.back .contact strong.url { font-size: 6.6pt; word-break: break-all; }
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="slits" maskUnits="userSpaceOnUse" x="-90" y="-140" width="180" height="170">
+      <rect x="-90" y="-140" width="180" height="170" fill="#fff" />
+      <path d="M-5 -26L-88 -32L-88 -26Z M-5 -48L-88 -56L-88 -50Z M-5 -70L-88 -80L-88 -74Z M-5 -92L-88 -106L-88 -100Z M9 -32L92 -41L92 -35Z M9 -56L92 -65L92 -59Z M9 -80L92 -92L92 -86Z M9 -102L92 -118L92 -112Z" fill="#000" />
+      <ellipse cx="-16" cy="-64" rx="3.5" ry="7" fill="#000" />
+      <ellipse cx="17" cy="-74" rx="3.5" ry="7" fill="#000" />
+    </mask>
+    <mask id="slits-few" maskUnits="userSpaceOnUse" x="-90" y="-140" width="180" height="170">
+      <rect x="-90" y="-140" width="180" height="170" fill="#fff" />
+      <path d="M-5 -26L-88 -32L-88 -26Z M-5 -48L-88 -56L-88 -50Z M9 -32L92 -41L92 -35Z M9 -56L92 -65L92 -59Z" fill="#000" />
+    </mask>
+    <path id="leaf-shape" d="M0-6C-14 4-50 0-58-40C-66-82-40-120 6-136C40-116 64-84 58-42C52-2 16 4 0-6Z" />
+    <g id="leaf"><path d="M0-6C-14 4-50 0-58-40C-66-82-40-120 6-136C40-116 64-84 58-42C52-2 16 4 0-6Z" mask="url(#slits)" /></g>
+    <g id="clover">
+      <path d="M0 0C-9 18-12 40 3 60" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" />
+      <g id="petal"><path d="M0-2C-3-8-16-12-16-22C-16-29-11-32-7-32C-3-32 0-30 0-26C0-30 3-32 7-32C11-32 16-29 16-22C16-12 3-8 0-2Z" fill="currentColor" /><path d="M0-6V-21M-1-9C-4-14-6-18-8-25M1-9C4-14 6-18 8-25" stroke="#BE9C67" stroke-width="1.3" fill="none" stroke-linecap="round" /></g>
+      <use href="#petal" transform="rotate(18)" /><use href="#petal" transform="rotate(108)" /><use href="#petal" transform="rotate(198)" /><use href="#petal" transform="rotate(288)" />
+    </g>
+  </defs>
+</svg>
+<main class="sheet">
+
+  <div class="label">Ön kapak</div>
+  <div class="row"><div class="spread single">
+    <section class="page dark cover">
+      <div class="frame"></div>
+      <div class="logo"><svg viewBox="0 0 150 70" style="width:34mm;color:#FBF8F2" aria-label="Saye Plant">
+  <g transform="translate(24 32) scale(.62)"><use href="#clover" style="color:#FBF8F2" /></g>
+  <text x="50" y="35" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="21" letter-spacing="1.3" fill="#FBF8F2">SAYE</text>
+  <text x="42" y="55" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="21" letter-spacing="1.3" fill="#FBF8F2">PLANT</text>
+</svg></div>
+      <svg class="art" viewBox="-200 -300 400 390" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx="0" cy="-120" r="128" fill="none" stroke="#CDB083" stroke-opacity=".3" stroke-width="1" />
+        <circle cx="0" cy="-120" r="142" fill="none" stroke="#CDB083" stroke-opacity=".12" stroke-width="1" />
+        <path d="M0 0Q-8 -140 2 -272" stroke="#8A6A4A" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(-1.9 -36) rotate(-72) scale(1.1)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#2C5E34"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><g transform="translate(-3.2 -64) rotate(70) scale(1.1)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#2F6B3A"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><g transform="translate(-4.3 -96) rotate(-62) scale(1.1)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#24562F"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><g transform="translate(-4.8 -126) rotate(60) scale(1.1)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#2C5E34"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><g transform="translate(-4.7 -156) rotate(-50) scale(1.1)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#2F6B3A"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><g transform="translate(-4 -186) rotate(48) scale(1.1)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#24562F"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><g transform="translate(-3 -214) rotate(-34)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#2C5E34"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><g transform="translate(-1.7 -240) rotate(30) scale(0.9)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#2F6B3A"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><g transform="translate(-0.2 -268) rotate(4) scale(0.9)"><path d="M0 0C-11 -2 -17 -10 -17 -18C-17 -26 -11 -30 -17 -38C-25 -50 -22 -64 0 -70C22 -64 25 -50 17 -38C11 -30 17 -26 17 -18C17 -10 11 -2 0 0Z" fill="#24562F"/><path d="M0 -2L0 -66" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L-12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -16L12 -24" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L-14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -34L14 -44" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L-14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/><path d="M0 -50L14 -60" stroke="#8DBA7C" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-opacity=".7"/></g><ellipse cx="0" cy="86" rx="70" ry="5" fill="#000" opacity=".25" />
+  <path d="M-50 40L-48 84H48L50 40Z" fill="#C2683F" /><path d="M18 40H50L48 84H17Z" fill="#A3532F" />
+  <path d="M-58 -4L-56 40H56L58 -4Z" fill="#C2683F" /><path d="M20 -4H58L56 40H19Z" fill="#A3532F" />
+  <ellipse cx="0" cy="-4" rx="58" ry="8" fill="#D37E55" />
+  <ellipse cx="0" cy="-3" rx="51" ry="5.6" fill="#E6DDCF" />
+  <g fill="#CFC4B2"><ellipse cx="-30" cy="-3" rx="5" ry="2.4" /><ellipse cx="-14" cy="-1.5" rx="4.5" ry="2.2" /><ellipse cx="16" cy="-2" rx="5" ry="2.4" /><ellipse cx="33" cy="-3.5" rx="4" ry="2" /></g>
+      </svg>
+      <div class="title">
+        <div class="eyebrow">Bakım Kartı</div>
+        <h1>Keman Yapraklı Kauçuk</h1>
+        <div class="latin">Ficus lyrata</div>
+        <div class="tag">Güneşli pencere <i></i> Hazne: 4 haftada bir <i></i> Orta zorluk</div>
+      </div>
+    </section>
+  </div></div>
+
+  <div class="label">Sayfa 2 – 3</div>
+  <div class="row"><div class="spread">
+    <section class="page">
+      <div class="eyebrow">Tanışalım</div>
+      <h2>Merhaba, ben <em>keman yapraklı kauçuk</em>.</h2>
+      <p class="lead">Keman biçimli, deri gibi yapraklarım var. Alıştığım düzeni severim: bana bir yer seçin, orada kalayım.</p>
+      <div class="rule"></div>
+      <p>Damarları belirgin, deri gibi sert yaprakları vardır. Alıştığı düzeni sever; doğru yeri bulduğunda uzun yıllar güzel kalır.</p>
+      <div class="names"><span>Keman yapraklı incir</span><span>Pandurata</span><span>Keman Yapraklı Kauçuk</span></div>
+      <div class="idcard">
+        <div><span>Anavatanı</span>Batı Afrika</div>
+        <div><span>Ailesi</span>Dutgiller (Moraceae)</div>
+        <div><span>Büyüme</span>Orta</div>
+      </div>
+      <div class="facts">
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><div><small>Işık</small><strong>Bol ışık</strong></div></div>
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3c3.6 4.4 6 7.7 6 10.7A6 6 0 0 1 6 13.7C6 10.7 8.4 7.4 12 3Z"/><path d="M9.2 14.4a2.9 2.9 0 0 0 2.6 2.7" stroke-linecap="round"/></svg><div><small>Su haznesi</small><strong>4 haftada bir</strong></div></div>
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/></svg><div><small>Sıcaklık</small><strong>18–27 °C</strong></div></div>
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 13c-4 0-6.5-2.5-6.5-6.5 4 0 6.5 2.5 6.5 6.5Z"/><path d="M12 10c0-3.6 2.2-6 6-6 0 3.6-2.2 6-6 6Z"/></svg><div><small>Boy</small><strong>2–3 metre</strong></div></div>
+      </div>
+      <div class="folio"><span><b>02</b></span><span>Keman Yapraklı Kauçuk</span></div>
+    </section>
+
+    <section class="page mint">
+      <div class="eyebrow">Kutudan çıkınca</div>
+      <h2>İlk iki <em>hafta</em></h2>
+      <ol class="steps">
+        <li><div><b>Nazikçe çıkarın</b><p>Kutuyu dik tutun, şeridi çekip kapağı açın. Saksıyı yapraklarından değil, gövdesinden tutarak alın.</p></div></li>
+        <li><div><b>Doğru yeri seçin</b><p>Evin en aydınlık, pencereye yakın köşesi en iyisidir. Ayrıntılar sonraki sayfada.</p></div></li>
+        <li><div><b>Hazneyi doldurun</b><p>Haznenin ağzından oda sıcaklığında su dökün. İlk dolumu, bitkiniz geldiği gün yapın.</p></div></li>
+        <li><div><b>Yerini değiştirmeyin</b><p>Yeni evine alışması için en az iki hafta aynı yerde kalsın. Bu sürede saksı değiştirmeyin.</p></div></li>
+      </ol>
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#CDB083" stroke-width="1.5" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 13c-4 0-6.5-2.5-6.5-6.5 4 0 6.5 2.5 6.5 6.5Z"/><path d="M12 10c0-3.6 2.2-6 6-6 0 3.6-2.2 6-6 6Z"/></svg>
+        <p>İlk haftalarda birkaç yaprak dökebilirim; taşınmaya verdiğim olağan bir tepki. Yerimi değiştirmeyin, fazladan su vermeyin.</p>
+      </div>
+      <div class="folio"><span>Saye Plant</span><span><b>03</b></span></div>
+    </section>
+  </div></div>
+
+  <div class="label">Sayfa 4 – 5</div>
+  <div class="row"><div class="spread">
+    <section class="page">
+      <div class="eyebrow">Işık</div>
+      <h2>Bol ışık, <em>bol enerji</em></h2>
+      <p class="lead">Büyük bir doğu penceresinin önü ya da tül perdeli güney penceresi idealdir.</p>
+      <div class="meter" style="margin-top:9mm">
+        <div class="range" style="left:2%;width:46%"></div>
+        <div class="pin" style="left:12.5%">En iyi yerim</div>
+        <div class="bar"></div>
+        <div class="ticks"><div class="on"><svg viewBox="0 0 28 28" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="6" width="18" height="18" rx="1"/><path d="M14 6v18M5 15h18"/><circle cx="20" cy="6" r="3.2" fill="#F2C66D" stroke="none"/></svg>Güneşli<br/>pencere önü</div><div><svg viewBox="0 0 28 28" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="6" width="18" height="18" rx="1"/><path d="M14 6v18M5 15h18"/><path d="M3 26h22"/></svg>Aydınlık<br/>oda</div><div><svg viewBox="0 0 28 28" fill="none" stroke="#5B7263" stroke-width="1.3" stroke-linecap="round"><path d="M4 24h20M4 24V6M4 6l10 4v14"/></svg>Loş<br/>köşe</div><div><svg viewBox="0 0 28 28" fill="none" stroke="#5B7263" stroke-width="1.3" stroke-linecap="round"><path d="M9 4h10l3 8H6l3-8ZM14 12v11M9 24h10"/></svg>Yalnız<br/>lamba</div></div>
+      </div>
+      <p style="margin-top:4.4mm">Yumuşak sabah güneşi iyi gelir. Pencereden üç dört metre uzakta zamanla yaprak kaybeder.</p>
+      <div class="tip">
+        <svg viewBox="0 0 36 36" fill="none" stroke="#B08D57" stroke-width="1.3" stroke-linecap="round"><path d="M13 20V9.5a1.8 1.8 0 0 1 3.6 0V18M16.6 17V7.5a1.8 1.8 0 0 1 3.6 0V17M20.2 17V9a1.8 1.8 0 0 1 3.6 0v8.5M23.8 17.5V12a1.8 1.8 0 0 1 3.6 0v9c0 5-3 8-8 8h-1c-3 0-5-1.6-6.6-4L8 20.5a1.8 1.8 0 0 1 3-2l2 2.5"/><ellipse cx="18" cy="33" rx="10" ry="1.6" fill="#B08D57" fill-opacity=".35" stroke="none"/></svg>
+        <div><h4>Gölge testi</h4><p>Öğle saatinde elinizi bitkinin üstünde tutun. Belirgin, keskin kenarlı bir gölge düşüyorsa ışık tam kıvamında; gölge silikse beni pencereye yaklaştırın.</p></div>
+      </div>
+      <div class="duo">
+        <div class="yes"><h4>Severim</h4><p>Büyük bir doğu penceresi, yumuşak sabah güneşi, düzenli aralıklarla su.</p></div>
+        <div class="no"><h4>Sevmem</h4><p>Yerimin değişmesi, kapı önü cereyanı, kalorifer ve klima yanı.</p></div>
+      </div>
+      <div class="folio"><span><b>04</b></span><span>Keman Yapraklı Kauçuk</span></div>
+    </section>
+
+    <section class="page">
+      <div class="eyebrow">Su</div>
+      <h2>Sulamayı <em>saksıya</em> bırakın</h2>
+      <div class="big-num"><strong>4</strong><span>Haftada bir<br/>hazneye bakın</span></div>
+      <div class="water">
+        <svg viewBox="0 0 120 150" aria-label="Saksı kesiti: alttaki hazne suyu fitille köklere taşır">
+  <path d="M14 44h92l-6 96H20Z" fill="#C2683F" />
+  <path d="M20 48h80l-4 60H24Z" fill="#5A3C2A" />
+  <path d="M20 48h80l-.6 8H20.6Z" fill="#3F2A1D" />
+  <path d="M24 112h72l-3 24H27Z" fill="#BFE0EA" />
+  <path d="M24.4 118h71.2l-2.5 18H26.9Z" fill="#8EC5D8" />
+  <path d="M23 110h74" stroke="#EFE6D6" stroke-width="2.2" />
+  <path d="M60 110v20" stroke="#F1E4CC" stroke-width="3" stroke-linecap="round" />
+  <g stroke="#F1E4CC" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".85"><path d="M60 60c-2 14-10 22-18 40M60 62c3 14 12 24 20 38M60 64v40M50 80c-6 6-10 10-14 22M70 82c6 6 10 12 12 20" /></g>
+  <g fill="#5FA3BF"><path d="M60 98l-3 5h6Z"/><path d="M60 88l-3 5h6Z" opacity=".6"/></g>
+  <path d="M100 74h12v12h-8" stroke="#A3532F" stroke-width="5" fill="none" stroke-linejoin="round" />
+  <path d="M104 86v32" stroke="#A3532F" stroke-width="3" />
+  <path d="M60 48C58 34 54 22 44 12" stroke="#4E7A3E" stroke-width="2.4" fill="none" stroke-linecap="round" />
+  <path d="M60 48c4-12 12-22 24-28" stroke="#4E7A3E" stroke-width="2.4" fill="none" stroke-linecap="round" />
+  <path d="M44 12C38 4 36 -4 40 -10C46 -6 48 4 44 12Z" fill="#2F6B3A" transform="translate(-4 4) scale(1.1)" />
+  <path d="M84 20C92 14 100 14 104 18C98 24 90 24 84 20Z" fill="#2F6B3A" transform="translate(-2 -2) scale(1.05)" />
+  <g font-family="DM Sans, sans-serif" font-size="6.4" font-weight="600" fill="#1F3529" letter-spacing=".4"><text x="2" y="148">HAZNE</text></g>
+</svg>
+        <ol>
+          <li><b>Toprağı yoklayın.</b> Toprağın üst 5 santimi kuruyunca hazneyi doldurun. Parmağınızı ya da tahta bir çubuğu toprağa batırarak anlayabilirsiniz.</li>
+          <li><b>Ağızdan doldurun.</b> Oda sıcaklığındaki suyu hazne ağzından yavaşça dökün. Fitil suyu doğrudan köklere taşır.</li>
+          <li><b>Sürekli dolu tutmayın.</b> Kökler arada kurumak ister. Hazne boşalınca birkaç gün bekleyip öyle doldurun.</li>
+          <li><b>Kışın daha seyrek.</b> Büyüme yavaşlar, hazne daha uzun dayanır.</li>
+        </ol>
+      </div>
+      <div class="log">
+        <div class="head"><h3>Hazne çizelgesi</h3><span>Doldurduğunuz günü yazın</span></div>
+        <div class="grid"><div data-n="1"></div><div data-n="2"></div><div data-n="3"></div><div data-n="4"></div><div data-n="5"></div><div data-n="6"></div><div data-n="7"></div><div data-n="8"></div><div data-n="9"></div><div data-n="10"></div><div data-n="11"></div><div data-n="12"></div></div>
+      </div>
+      <div class="folio"><span>Saye Plant</span><span><b>05</b></span></div>
+    </section>
+  </div></div>
+
+  <div class="label">Sayfa 6 – 7</div>
+  <div class="row"><div class="spread">
+    <section class="page">
+      <div class="eyebrow">Bakım ritmi</div>
+      <h2>Yıl boyunca <em>ben</em></h2>
+      <div class="season">
+        <div class="months"><div class="r">O</div><div class="r">Ş</div><div class="g">M</div><div class="g">N</div><div class="g">M</div><div class="g">H</div><div class="g">T</div><div class="g">A</div><div class="g">E</div><div class="r">E</div><div class="r">K</div><div class="r">A</div></div>
+        <div class="legend"><span><i style="background:#2F6B3A"></i>Büyüme dönemi</span><span><i style="background:#E3E8DC"></i>Dinlenme: büyüme yavaşlar</span></div>
+      </div>
+      <p class="growth">Evde 2–3 metreye ulaşabilir. İyi ışıkta yılda 30 santim kadar uzar.</p>
+      <ul class="tasks">
+        <li><span>4 haftada</span><div>Hazneye bakın; toprak kuruysa doldurun. Kışın bu süre uzayabilir.</div></li>
+        <li><span>Mart–Eylül</span><div>Ayda bir, sıvı bitki besinini ambalajındaki dozun yarısıyla suya karıştırın. Kışın besin vermeyin.</div></li>
+        <li><span>2 haftada</span><div>Yaprakları iki haftada bir nemli bezle silin.</div></li>
+        <li><span>Ayda bir</span><div>Saksıyı ayda bir çeyrek tur çevirin.</div></li>
+        <li><span>İpucu</span><div>Yerini bir kez seçin, zorunlu olmadıkça değiştirmeyin.</div></li>
+        <li><span>İlkbahar</span><div>Dallanması için ilkbaharda tepesini kesebilirsiniz.</div></li>
+      </ul>
+      <div class="climate wide">
+        <div><small>Sıcaklık</small><strong>18–27 °C</strong></div>
+        <div><small>Ortam</small><p>Orta nem yeterlidir. Kapı önü, klima ve kalorifer yanı ona göre değildir. 13 °C’nin altından koruyun.</p></div>
+      </div>
+      <div class="folio"><span><b>06</b></span><span>Keman Yapraklı Kauçuk</span></div>
+    </section>
+
+    <section class="page mint">
+      <div class="eyebrow">Sorun giderme</div>
+      <h2>Bir şey mi <em>var?</em></h2>
+      <div class="issues">
+        <div class="issue"><h3>Yaprak döküyor</h3><p>Taşınma, cereyan ya da sulama değişikliği yapar. Aydınlık bir yerde sabit tutun, birkaç haftada toparlanır.</p></div>
+        <div class="issue"><h3>Koyu kahverengi lekeler</h3><p>Ortadan ya da dipten başlayan koyu leke fazla suyu gösterir. Hazneyi bir süre boş bırakın.</p></div>
+        <div class="issue"><h3>Kenarlar kuru ve gevrek</h3><p>Susuzluk ya da kuru hava yapar. Hazneyi kontrol edin, ısıtıcıdan uzaklaştırın.</p></div>
+      </div>
+      <div class="faq">
+        <div><b>Eve geldiğinden beri yaprak döküyor, ne yapmalıyım?</b><p>İlk haftalarda birkaç yaprak dökmesi olağandır. Yerini değiştirmeyin, fazladan sulamayın ve alışmasını bekleyin.</p></div>
+        <div><b>Yeni yapraklarda küçük kızıl noktalar var, hastalık mı?</b><p>Genellikle hayır. Büyürken düzensiz su almasından olur ve yaprak olgunlaştıkça çoğu zaman kaybolur.</p></div>
+      </div>
+      <div class="notes"><h3>Notlarım</h3><div></div><div></div></div>
+      <div class="folio"><span>Saye Plant</span><span><b>07</b></span></div>
+    </section>
+  </div></div>
+
+  <div class="label">Arka kapak</div>
+  <div class="row"><div class="spread single">
+    <section class="page dark back">
+      <div class="frame"></div>
+      <div class="eyebrow" style="color:#CDB083">Yanınızdayız</div>
+      <h2>Aklınıza takılan <em>her şey</em> için</h2>
+      <p>Bitkiniz iki haftadan uzun süre yorgun görünüyorsa bir fotoğrafını gönderin, birlikte bakalım. Hasarlı geldiyse ücretsiz yenisini yollarız.</p>
+      <div class="contact">
+        <div><svg viewBox="0 0 24 24" fill="#CDB083"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.9c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.1 8.1 0 1 1 12 20.1Zm4.5-6c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><div><small>WhatsApp</small><strong>+90 539 989 29 29</strong></div></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#CDB083" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><div><small>Keman Yapraklı Kauçuk bakım rehberi</small><strong class="url">sayegarden.vercel.app/bakim/keman-yaprakli-kaucuk</strong></div></div>
+      </div>
+      <div class="sign">
+        <svg viewBox="-35 -35 70 98" style="width:7mm;color:#CDB083"><use href="#clover" /></svg>
+        <span>Saye Plant · Özenle seçildi, özenle paketlendi</span>
+      </div>
+    </section>
+  </div></div>
+
+</main>
+</body>
+</html>

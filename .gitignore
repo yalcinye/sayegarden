@@ -4,3 +4,6 @@ dist
 *.log
 .env*
 !.env.example
+
+# Bakım kartlığı PDF çıktıları (node bakim-kartlari/build.mjs --pdf ile yeniden üretilir)
+bakim-kartlari/pdf/

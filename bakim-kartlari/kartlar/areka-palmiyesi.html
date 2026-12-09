@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bakım Kartı · Areka Palmiyesi · Saye Plant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<!-- Bu dosya bakim-kartlari/build.mjs ile üretilir; elle düzenlemeyin. -->
+<style>
+/* Saye Plant bakım kartlığı: A6 (105 × 148 mm), 8 sayfa. build.mjs her kartlığa gömer. */
+:root {
+  --forest: #1F3529;   /* ana koyu yeşil */
+  --forest-2: #284636;
+  --leaf: #2F6B3A;     /* yaprak yeşili */
+  --leaf-2: #4E7A3E;
+  --sage: #7FA58A;
+  --mint: #E3E8DC;
+  --mint-2: #EEF2E7;
+  --cream: #FBF8F2;
+  --brass: #B08D57;
+  --brass-l: #CDB083;
+  --ink: #262B26;
+  --muted: #5B7263;
+  --water: #8EC5D8;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "DM Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #D9DDD3; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* Ekranda: sayfalar kitapçık gibi yan yana açılır. */
+.sheet { display: flex; flex-wrap: wrap; justify-content: center; gap: 14mm 0; padding: 14mm 6mm 20mm; }
+.spread { display: flex; box-shadow: 0 12px 32px rgba(20, 37, 28, .22); }
+.spread.single { margin: 0 52.5mm; }
+.spread .page + .page { box-shadow: inset 7px 0 10px -8px rgba(0,0,0,.25); }
+.row { width: 100%; display: flex; justify-content: center; }
+.label { width: 100%; text-align: center; font: 500 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: #5B7263; margin-bottom: -8mm; }
+
+.page { width: 105mm; height: 148mm; position: relative; overflow: hidden; background: var(--cream); padding: 10mm 9mm 9mm; display: flex; flex-direction: column; }
+.page.dark { background: var(--forest); color: var(--cream); }
+.page.mint { background: var(--mint-2); }
+.folio { position: absolute; bottom: 5.5mm; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 9mm; font: 500 6.2pt/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.folio b { font-weight: 600; color: var(--brass); }
+
+.eyebrow { font: 600 6.2pt/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--brass); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
+h2 { font-size: 22pt; line-height: 1; color: var(--forest); margin-top: 2.2mm; }
+h2 em { font-style: italic; font-weight: 500; color: var(--leaf); }
+h3 { font-size: 11.5pt; line-height: 1.1; color: var(--forest); }
+p, li { font-size: 7.4pt; line-height: 1.5; }
+.lead { font-family: var(--serif); font-size: 10.5pt; line-height: 1.35; color: var(--forest); font-weight: 500; margin-top: 3mm; }
+.rule { height: .3mm; background: linear-gradient(90deg, var(--brass) 0 10mm, rgba(176,141,87,.25) 10mm); margin: 3.2mm 0 3.5mm; }
+.muted { color: var(--muted); }
+
+/* ---------- 1. Kapak ---------- */
+.cover { padding: 0; }
+.cover .logo { position: absolute; top: 9mm; left: 0; right: 0; display: flex; justify-content: center; }
+.cover .art { position: absolute; top: 25mm; left: 0; right: 0; height: 76mm; }
+.cover .title { position: absolute; left: 0; right: 0; bottom: 13mm; text-align: center; }
+.cover .title .eyebrow { color: var(--brass-l); }
+.cover h1 { font-size: 33pt; line-height: .95; margin-top: 3mm; color: var(--cream); font-weight: 600; }
+.cover .latin { font-family: var(--serif); font-style: italic; font-size: 11pt; color: var(--sage); margin-top: 1.6mm; }
+.cover .tag { display: inline-flex; gap: 2.4mm; margin-top: 4.2mm; font: 500 6pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: rgba(251,248,242,.7); }
+.cover .tag i { width: 1mm; height: 1mm; border-radius: 50%; background: var(--brass); align-self: center; }
+.frame { position: absolute; inset: 4.5mm; border: .25mm solid rgba(205,176,131,.45); pointer-events: none; }
+
+/* ---------- 2. Tanışalım ---------- */
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-top: auto; padding-top: 3mm; margin-bottom: 4mm; }
+.fact { background: var(--mint-2); border-radius: 1.2mm; padding: 2.6mm 2.8mm; display: flex; gap: 2.2mm; align-items: flex-start; }
+.fact svg { width: 5.6mm; height: 5.6mm; flex: none; }
+.fact small { display: block; font: 600 5.4pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
+.fact strong { font-family: var(--serif); font-size: 10.5pt; line-height: 1.05; color: var(--forest); font-weight: 600; }
+.names { display: flex; flex-wrap: wrap; gap: 1.4mm; margin-top: 3mm; }
+.names span { font: 500 6.2pt/1 var(--sans); padding: 1.3mm 2.2mm; border: .25mm solid rgba(31,53,41,.25); border-radius: 5mm; color: var(--forest); }
+
+.grow { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4.4mm; padding: 0 2mm; }
+.grow figure { display: flex; flex-direction: column; align-items: center; gap: 1.4mm; }
+.grow svg { display: block; }
+.grow figcaption { font: 500 5.6pt/1.3 var(--sans); color: var(--muted); text-align: center; }
+.grow figcaption b { display: block; font: 600 8.6pt/1.1 var(--serif); color: var(--forest); font-style: italic; }
+.grow .arrow { width: 8mm; height: 2mm; margin-bottom: 8mm; color: var(--brass); }
+.tip { margin-top: 4.6mm; display: grid; grid-template-columns: 9mm 1fr; gap: 2.6mm; align-items: center; border: .25mm dashed rgba(176,141,87,.7); border-radius: 1.2mm; padding: 2.6mm 3mm; }
+.tip svg { width: 9mm; height: 9mm; }
+.tip h4 { font: 600 5.8pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass); margin-bottom: 1mm; }
+.tip p { font-size: 6.7pt; line-height: 1.45; }
+
+/* ---------- 3. İlk iki hafta ---------- */
+.steps { list-style: none; margin-top: 5mm; display: flex; flex-direction: column; gap: 4.6mm; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 7.5mm 1fr; gap: 2.6mm; align-items: start; }
+.steps li::before { counter-increment: s; content: counter(s); width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--forest); color: var(--cream); font: 600 10pt/7.5mm var(--serif); text-align: center; }
+.steps b { display: block; font-family: var(--serif); font-size: 10.5pt; line-height: 1.15; color: var(--forest); font-weight: 600; margin-bottom: .6mm; }
+.note { margin-top: auto; margin-bottom: 4mm; background: var(--forest); color: var(--cream); border-radius: 1.2mm; padding: 3mm 3.4mm; display: flex; gap: 2.6mm; align-items: center; }
+.note p { font-size: 6.9pt; }
+.note svg { width: 7mm; height: 7mm; flex: none; }
+
+/* ---------- 4. Işık ---------- */
+.meter { margin-top: 5mm; position: relative; }
+.meter .bar { height: 3.2mm; border-radius: 2mm; background: linear-gradient(90deg, #F2C66D, #EADBA8 30%, #C9D2BC 58%, #6E8577 82%, #2B3A2F); }
+.meter .ticks { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 2.2mm; }
+.meter .ticks div { text-align: center; font: 500 5.8pt/1.25 var(--sans); color: var(--muted); padding: 0 .6mm; }
+.meter .ticks svg { display: block; width: 7mm; height: 7mm; margin: 0 auto 1.2mm; }
+.meter .ticks .on { color: var(--forest); font-weight: 600; }
+.meter .pin { position: absolute; top: -6.2mm; left: 37.5%; transform: translateX(-50%); background: var(--forest); color: var(--cream); font: 600 5.6pt/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 1.3mm 2.2mm; border-radius: 1mm; white-space: nowrap; }
+.meter .pin::after { content: ""; position: absolute; left: 50%; bottom: -1.2mm; transform: translateX(-50%); border: 1.3mm solid transparent; border-bottom: 0; border-top-color: var(--forest); }
+.meter .range { position: absolute; top: -.7mm; height: 4.6mm; left: 12%; width: 32%; border: .45mm solid var(--forest); border-radius: 2.4mm; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm; margin-top: auto; margin-bottom: 4mm; }
+.duo > div { border-radius: 1.2mm; padding: 2.6mm 2.8mm; }
+.duo .yes { background: var(--mint); }
+.duo .no { background: #F3E7DD; }
+.duo h4 { font: 600 5.8pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 1.4mm; }
+.duo .yes h4 { color: var(--leaf); }
+.duo .no h4 { color: #A3532F; }
+.duo p { font-size: 6.7pt; line-height: 1.45; }
+
+/* ---------- 5. Su ---------- */
+.water { display: grid; grid-template-columns: 33mm 1fr; gap: 3.4mm; margin-top: 4mm; align-items: center; }
+.water svg { width: 33mm; height: auto; display: block; }
+.water ol { list-style: none; display: flex; flex-direction: column; gap: 2.2mm; }
+.water li { font-size: 6.8pt; line-height: 1.42; padding-left: 3.4mm; position: relative; }
+.water li::before { content: ""; position: absolute; left: 0; top: 1.3mm; width: 1.5mm; height: 1.5mm; border-radius: 50%; background: var(--water); box-shadow: 0 0 0 .4mm #5FA3BF inset; }
+.water li b { color: var(--forest); }
+.log { margin-top: auto; margin-bottom: 4mm; }
+.log .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.8mm; }
+.log .head span { font-size: 6pt; color: var(--muted); }
+.log .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.2mm; }
+.log .grid div { height: 7.2mm; border: .25mm dashed rgba(31,53,41,.35); border-radius: .8mm; position: relative; }
+.log .grid div::before { content: attr(data-n); position: absolute; top: .8mm; left: 1mm; font: 600 4.8pt/1 var(--sans); color: rgba(31,53,41,.4); }
+.big-num { display: flex; align-items: center; gap: 2.4mm; margin-top: 3.2mm; }
+.big-num strong { font: 600 30pt/.8 var(--serif); color: var(--leaf); }
+.big-num span { font: 600 6.2pt/1.35 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--forest); }
+
+/* ---------- 6. Bakım ritmi ---------- */
+.season { margin-top: 4.2mm; }
+.season .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: .6mm; }
+.season .months div { height: 6mm; border-radius: .6mm; display: grid; place-items: center; font: 600 5.6pt/1 var(--sans); }
+.season .g { background: var(--leaf); color: var(--cream); }
+.season .r { background: var(--mint); color: var(--muted); }
+.season .legend { display: flex; gap: 3.4mm; margin-top: 1.6mm; font-size: 5.8pt; color: var(--muted); }
+.season .legend i { display: inline-block; width: 2mm; height: 2mm; border-radius: .4mm; vertical-align: -.3mm; margin-right: 1mm; }
+.tasks { list-style: none; margin-top: 3.4mm; border-top: .25mm solid rgba(31,53,41,.15); }
+.tasks li { display: grid; grid-template-columns: 15mm 1fr; gap: 2mm; padding: 1.85mm 0; border-bottom: .25mm solid rgba(31,53,41,.15); font-size: 6.8pt; line-height: 1.4; }
+.tasks li span { font: 600 5.4pt/1.5 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.climate { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-top: auto; margin-bottom: 4mm; }
+.climate div { background: var(--forest); color: var(--cream); border-radius: 1.2mm; padding: 2.4mm 2.8mm; }
+.climate small { display: block; font: 600 5.2pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass-l); margin-bottom: 1mm; }
+.climate strong { font: 600 12pt/1 var(--serif); }
+.climate p { font-size: 5.9pt; line-height: 1.35; color: rgba(251,248,242,.75); margin-top: .8mm; }
+
+/* ---------- 7. Sorun giderme ---------- */
+.issues { margin-top: 3.6mm; display: flex; flex-direction: column; gap: 2.2mm; }
+.issue { background: #fff; border-left: .8mm solid var(--leaf); border-radius: 0 1mm 1mm 0; padding: 2.2mm 2.8mm; }
+.issue h3 { font-size: 10pt; margin-bottom: .6mm; }
+.issue p { font-size: 6.6pt; line-height: 1.42; }
+.faq { margin-top: 3.4mm; display: flex; flex-direction: column; gap: 2mm; }
+.faq b { display: block; font: 600 9.4pt/1.15 var(--serif); color: var(--forest); font-style: italic; }
+.faq p { font-size: 6.6pt; line-height: 1.42; }
+
+.notes { margin-top: auto; margin-bottom: 4mm; }
+.notes h3 { margin-bottom: 1mm; }
+.notes div { height: 6.4mm; border-bottom: .25mm solid rgba(31,53,41,.25); }
+
+/* ---------- 8. Arka kapak ---------- */
+.back { text-align: center; align-items: center; justify-content: center; }
+.back h2 { color: var(--cream); font-size: 21pt; margin-top: 3mm; }
+.back h2 em { color: var(--brass-l); }
+.back p { color: rgba(251,248,242,.78); font-size: 7.2pt; max-width: 70mm; margin-top: 3mm; }
+.back .contact { margin-top: 6mm; display: flex; flex-direction: column; gap: 2mm; width: 64mm; }
+.back .contact > div { display: flex; align-items: center; gap: 2.6mm; border: .25mm solid rgba(205,176,131,.45); border-radius: 1.2mm; padding: 2.4mm 3mm; text-align: left; }
+.back .contact svg { width: 5mm; height: 5mm; flex: none; }
+.back .contact small { display: block; font: 600 5.2pt/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass-l); margin-bottom: .8mm; }
+.back .contact strong { font: 500 8pt/1.1 var(--sans); color: var(--cream); }
+.back .sign { position: absolute; bottom: 10mm; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 2mm; }
+.back .sign span { font: 500 5.6pt/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(251,248,242,.5); }
+
+@page { size: 105mm 148mm; margin: 0; }
+@media print {
+  body { background: none; }
+  .sheet { display: block; padding: 0; }
+  .spread, .row { display: contents; }
+  .label { display: none; }
+  .page { break-after: page; box-shadow: none !important; }
+}
+
+/* ---------- Kimlik (2. sayfa, yaprak gelişimi çizimi olmayan bitkiler) ---------- */
+.idcard { margin-top: 4mm; border-top: .25mm solid rgba(31,53,41,.15); }
+.idcard div { display: grid; grid-template-columns: 17mm 1fr; gap: 2mm; padding: 1.7mm 0; border-bottom: .25mm solid rgba(31,53,41,.15); font-size: 6.9pt; line-height: 1.35; }
+.idcard span { font: 600 5.4pt/1.6 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.growth { font-size: 6.8pt; line-height: 1.45; color: var(--muted); margin-top: 2.6mm; }
+.climate.wide { grid-template-columns: 26mm 1fr; }
+.climate.wide p { font-size: 6pt; }
+.back .contact strong.url { font-size: 6.6pt; word-break: break-all; }
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="slits" maskUnits="userSpaceOnUse" x="-90" y="-140" width="180" height="170">
+      <rect x="-90" y="-140" width="180" height="170" fill="#fff" />
+      <path d="M-5 -26L-88 -32L-88 -26Z M-5 -48L-88 -56L-88 -50Z M-5 -70L-88 -80L-88 -74Z M-5 -92L-88 -106L-88 -100Z M9 -32L92 -41L92 -35Z M9 -56L92 -65L92 -59Z M9 -80L92 -92L92 -86Z M9 -102L92 -118L92 -112Z" fill="#000" />
+      <ellipse cx="-16" cy="-64" rx="3.5" ry="7" fill="#000" />
+      <ellipse cx="17" cy="-74" rx="3.5" ry="7" fill="#000" />
+    </mask>
+    <mask id="slits-few" maskUnits="userSpaceOnUse" x="-90" y="-140" width="180" height="170">
+      <rect x="-90" y="-140" width="180" height="170" fill="#fff" />
+      <path d="M-5 -26L-88 -32L-88 -26Z M-5 -48L-88 -56L-88 -50Z M9 -32L92 -41L92 -35Z M9 -56L92 -65L92 -59Z" fill="#000" />
+    </mask>
+    <path id="leaf-shape" d="M0-6C-14 4-50 0-58-40C-66-82-40-120 6-136C40-116 64-84 58-42C52-2 16 4 0-6Z" />
+    <g id="leaf"><path d="M0-6C-14 4-50 0-58-40C-66-82-40-120 6-136C40-116 64-84 58-42C52-2 16 4 0-6Z" mask="url(#slits)" /></g>
+    <g id="clover">
+      <path d="M0 0C-9 18-12 40 3 60" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" />
+      <g id="petal"><path d="M0-2C-3-8-16-12-16-22C-16-29-11-32-7-32C-3-32 0-30 0-26C0-30 3-32 7-32C11-32 16-29 16-22C16-12 3-8 0-2Z" fill="currentColor" /><path d="M0-6V-21M-1-9C-4-14-6-18-8-25M1-9C4-14 6-18 8-25" stroke="#BE9C67" stroke-width="1.3" fill="none" stroke-linecap="round" /></g>
+      <use href="#petal" transform="rotate(18)" /><use href="#petal" transform="rotate(108)" /><use href="#petal" transform="rotate(198)" /><use href="#petal" transform="rotate(288)" />
+    </g>
+  </defs>
+</svg>
+<main class="sheet">
+
+  <div class="label">Ön kapak</div>
+  <div class="row"><div class="spread single">
+    <section class="page dark cover">
+      <div class="frame"></div>
+      <div class="logo"><svg viewBox="0 0 150 70" style="width:34mm;color:#FBF8F2" aria-label="Saye Plant">
+  <g transform="translate(24 32) scale(.62)"><use href="#clover" style="color:#FBF8F2" /></g>
+  <text x="50" y="35" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="21" letter-spacing="1.3" fill="#FBF8F2">SAYE</text>
+  <text x="42" y="55" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="21" letter-spacing="1.3" fill="#FBF8F2">PLANT</text>
+</svg></div>
+      <svg class="art" viewBox="-200 -300 400 390" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx="0" cy="-120" r="128" fill="none" stroke="#CDB083" stroke-opacity=".3" stroke-width="1" />
+        <circle cx="0" cy="-120" r="142" fill="none" stroke="#CDB083" stroke-opacity=".12" stroke-width="1" />
+        <g transform="scale(.92)"><path d="M-6 0Q-30 -210 -80 -272" stroke="#9AAE5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(-17.8 -85.2) rotate(-67.5)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#24562F"/></g><g transform="translate(-17.8 -85.2) rotate(48.5)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#24562F"/></g><g transform="translate(-20.4 -99.9) rotate(-68.2)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#24562F"/></g><g transform="translate(-20.4 -99.9) rotate(47.8)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#24562F"/></g><g transform="translate(-23 -114) rotate(-68.9)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#24562F"/></g><g transform="translate(-23 -114) rotate(47.1)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#24562F"/></g><g transform="translate(-25.7 -127.6) rotate(-69.7)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#24562F"/></g><g transform="translate(-25.7 -127.6) rotate(46.3)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#24562F"/></g><g transform="translate(-28.5 -140.7) rotate(-70.6)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#24562F"/></g><g transform="translate(-28.5 -140.7) rotate(45.4)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#24562F"/></g><g transform="translate(-31.4 -153.2) rotate(-71.5)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#24562F"/></g><g transform="translate(-31.4 -153.2) rotate(44.5)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#24562F"/></g><g transform="translate(-34.4 -165.3) rotate(-72.5)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#24562F"/></g><g transform="translate(-34.4 -165.3) rotate(43.5)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#24562F"/></g><g transform="translate(-37.5 -176.8) rotate(-73.6)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#24562F"/></g><g transform="translate(-37.5 -176.8) rotate(42.4)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#24562F"/></g><g transform="translate(-40.7 -187.8) rotate(-74.8)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#24562F"/></g><g transform="translate(-40.7 -187.8) rotate(41.2)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#24562F"/></g><g transform="translate(-44 -198.2) rotate(-76)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#24562F"/></g><g transform="translate(-44 -198.2) rotate(40)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#24562F"/></g><g transform="translate(-47.4 -208.2) rotate(-77.4)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#24562F"/></g><g transform="translate(-47.4 -208.2) rotate(38.6)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#24562F"/></g><g transform="translate(-50.8 -217.6) rotate(-78.9)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#24562F"/></g><g transform="translate(-50.8 -217.6) rotate(37.1)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#24562F"/></g><g transform="translate(-54.4 -226.5) rotate(-80.6)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#24562F"/></g><g transform="translate(-54.4 -226.5) rotate(35.4)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#24562F"/></g><g transform="translate(-58 -234.9) rotate(-82.4)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#24562F"/></g><g transform="translate(-58 -234.9) rotate(33.6)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#24562F"/></g><g transform="translate(-61.8 -242.7) rotate(-84.5)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#24562F"/></g><g transform="translate(-61.8 -242.7) rotate(31.5)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#24562F"/></g><g transform="translate(-65.6 -250.1) rotate(-86.7)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#24562F"/></g><g transform="translate(-65.6 -250.1) rotate(29.3)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#24562F"/></g><g transform="translate(-69.5 -256.9) rotate(-89.2)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#24562F"/></g><g transform="translate(-69.5 -256.9) rotate(26.8)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#24562F"/></g><g transform="translate(-73.5 -263.2) rotate(-91.9)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#24562F"/></g><g transform="translate(-73.5 -263.2) rotate(24.1)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#24562F"/></g><g transform="translate(-77.6 -268.9) rotate(-95)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#24562F"/></g><g transform="translate(-77.6 -268.9) rotate(21)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#24562F"/></g><path d="M6 0Q30 -210 86 -266" stroke="#9AAE5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(18.1 -84.9) rotate(-48)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#24562F"/></g><g transform="translate(18.1 -84.9) rotate(68)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#24562F"/></g><g transform="translate(20.8 -99.5) rotate(-47.2)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#24562F"/></g><g transform="translate(20.8 -99.5) rotate(68.8)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#24562F"/></g><g transform="translate(23.5 -113.4) rotate(-46.3)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#24562F"/></g><g transform="translate(23.5 -113.4) rotate(69.7)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#24562F"/></g><g transform="translate(26.4 -126.9) rotate(-45.4)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#24562F"/></g><g transform="translate(26.4 -126.9) rotate(70.6)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#24562F"/></g><g transform="translate(29.4 -139.8) rotate(-44.4)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#24562F"/></g><g transform="translate(29.4 -139.8) rotate(71.6)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#24562F"/></g><g transform="translate(32.6 -152.1) rotate(-43.3)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#24562F"/></g><g transform="translate(32.6 -152.1) rotate(72.7)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#24562F"/></g><g transform="translate(35.8 -163.9) rotate(-42.1)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#24562F"/></g><g transform="translate(35.8 -163.9) rotate(73.9)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#24562F"/></g><g transform="translate(39.1 -175.2) rotate(-40.8)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#24562F"/></g><g transform="translate(39.1 -175.2) rotate(75.2)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#24562F"/></g><g transform="translate(42.6 -185.9) rotate(-39.4)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#24562F"/></g><g transform="translate(42.6 -185.9) rotate(76.6)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#24562F"/></g><g transform="translate(46.1 -196.1) rotate(-37.9)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#24562F"/></g><g transform="translate(46.1 -196.1) rotate(78.1)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#24562F"/></g><g transform="translate(49.8 -205.7) rotate(-36.2)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#24562F"/></g><g transform="translate(49.8 -205.7) rotate(79.8)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#24562F"/></g><g transform="translate(53.6 -214.8) rotate(-34.4)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#24562F"/></g><g transform="translate(53.6 -214.8) rotate(81.6)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#24562F"/></g><g transform="translate(57.5 -223.4) rotate(-32.4)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#24562F"/></g><g transform="translate(57.5 -223.4) rotate(83.6)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#24562F"/></g><g transform="translate(61.5 -231.4) rotate(-30.2)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#24562F"/></g><g transform="translate(61.5 -231.4) rotate(85.8)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#24562F"/></g><g transform="translate(65.7 -238.8) rotate(-27.8)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#24562F"/></g><g transform="translate(65.7 -238.8) rotate(88.2)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#24562F"/></g><g transform="translate(69.9 -245.7) rotate(-25.1)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#24562F"/></g><g transform="translate(69.9 -245.7) rotate(90.9)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#24562F"/></g><g transform="translate(74.3 -252.1) rotate(-22.1)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#24562F"/></g><g transform="translate(74.3 -252.1) rotate(93.9)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#24562F"/></g><g transform="translate(78.7 -257.9) rotate(-18.8)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#24562F"/></g><g transform="translate(78.7 -257.9) rotate(97.2)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#24562F"/></g><g transform="translate(83.3 -263.2) rotate(-15.2)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#24562F"/></g><g transform="translate(83.3 -263.2) rotate(100.8)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#24562F"/></g><path d="M-8 0Q-40 -200 -168 -176" stroke="#9AAE5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(-26.7 -77.2) rotate(-77.4)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-26.7 -77.2) rotate(38.6)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-31.4 -89.4) rotate(-80)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-31.4 -89.4) rotate(36)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-36.3 -100.9) rotate(-82.9)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-36.3 -100.9) rotate(33.1)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-41.6 -111.6) rotate(-86)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-41.6 -111.6) rotate(30)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-47.3 -121.5) rotate(-89.5)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-47.3 -121.5) rotate(26.5)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-53.3 -130.6) rotate(-93.3)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-53.3 -130.6) rotate(22.7)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-59.6 -138.9) rotate(-97.4)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-59.6 -138.9) rotate(18.6)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-66.3 -146.4) rotate(-101.8)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-66.3 -146.4) rotate(14.2)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-73.3 -153.2) rotate(-106.5)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-73.3 -153.2) rotate(9.5)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-80.6 -159.1) rotate(-111.5)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-80.6 -159.1) rotate(4.5)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-88.3 -164.2) rotate(-116.8)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-88.3 -164.2) rotate(-0.8)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-96.3 -168.6) rotate(-122.1)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-96.3 -168.6) rotate(-6.1)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-104.7 -172.2) rotate(-127.6)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-104.7 -172.2) rotate(-11.6)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-113.4 -175) rotate(-132.9)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-113.4 -175) rotate(-16.9)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-122.4 -177) rotate(-138.2)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-122.4 -177) rotate(-22.2)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-131.8 -178.2) rotate(-143.2)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-131.8 -178.2) rotate(-27.2)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-141.5 -178.6) rotate(-147.9)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-141.5 -178.6) rotate(-31.9)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-151.5 -178.2) rotate(207.7)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-151.5 -178.2) rotate(323.7)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-161.9 -177) rotate(203.6)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(-161.9 -177) rotate(319.6)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#2F6B3A"/></g><path d="M8 0Q40 -200 170 -168" stroke="#9AAE5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(26.8 -76.8) rotate(-38.2)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(26.8 -76.8) rotate(77.8)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(31.5 -88.9) rotate(-35.5)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(31.5 -88.9) rotate(80.5)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(36.5 -100.2) rotate(-32.5)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(36.5 -100.2) rotate(83.5)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(41.9 -110.6) rotate(-29.2)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(41.9 -110.6) rotate(86.8)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(47.6 -120.3) rotate(-25.5)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(47.6 -120.3) rotate(90.5)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(53.6 -129.1) rotate(-21.5)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(53.6 -129.1) rotate(94.5)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(60 -137.1) rotate(-17.1)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(60 -137.1) rotate(98.9)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(66.8 -144.3) rotate(-12.4)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(66.8 -144.3) rotate(103.6)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(73.9 -150.7) rotate(-7.4)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(73.9 -150.7) rotate(108.6)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(81.3 -156.2) rotate(-2.1)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(81.3 -156.2) rotate(113.9)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(89.1 -161) rotate(3.5)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(89.1 -161) rotate(119.5)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(97.2 -164.9) rotate(9.1)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(97.2 -164.9) rotate(125.1)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(105.7 -168) rotate(14.7)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(105.7 -168) rotate(130.7)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(114.5 -170.3) rotate(20.2)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(114.5 -170.3) rotate(136.2)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(123.7 -171.7) rotate(25.6)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(123.7 -171.7) rotate(141.6)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(133.2 -172.4) rotate(30.6)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(133.2 -172.4) rotate(146.6)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(143.1 -172.2) rotate(35.3)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(143.1 -172.2) rotate(151.3)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(153.3 -171.2) rotate(39.7)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(153.3 -171.2) rotate(155.7)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(163.8 -169.4) rotate(43.7)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(163.8 -169.4) rotate(159.7)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#2F6B3A"/></g><path d="M-10 0Q-60 -120 -180 -64" stroke="#9AAE5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(-35.4 -44.3) rotate(-96.8)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(-35.4 -44.3) rotate(19.2)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(-41 -50.8) rotate(-100.8)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(-41 -50.8) rotate(15.2)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(-46.9 -56.7) rotate(-105)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(-46.9 -56.7) rotate(11)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(-53 -62) rotate(-109.5)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(-53 -62) rotate(6.5)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(-59.3 -66.6) rotate(-114.2)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(-59.3 -66.6) rotate(1.8)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(-65.9 -70.7) rotate(-119)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(-65.9 -70.7) rotate(-3)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(-72.8 -74.1) rotate(-124)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(-72.8 -74.1) rotate(-8)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(-79.9 -76.9) rotate(-129)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(-79.9 -76.9) rotate(-13)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(-87.2 -79) rotate(-134)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(-87.2 -79) rotate(-18)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(-94.8 -80.6) rotate(-138.9)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(-94.8 -80.6) rotate(-22.9)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(-102.7 -81.5) rotate(-143.6)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(-102.7 -81.5) rotate(-27.6)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(-110.8 -81.8) rotate(212)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(-110.8 -81.8) rotate(328)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(-119.1 -81.5) rotate(207.8)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(-119.1 -81.5) rotate(323.8)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(-127.7 -80.6) rotate(203.9)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(-127.7 -80.6) rotate(319.9)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(-136.5 -79) rotate(200.2)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(-136.5 -79) rotate(316.2)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(-145.6 -76.8) rotate(196.9)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(-145.6 -76.8) rotate(312.9)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(-154.9 -74) rotate(193.8)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(-154.9 -74) rotate(309.8)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(-164.5 -70.6) rotate(191)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(-164.5 -70.6) rotate(307)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(-174.3 -66.6) rotate(188.4)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(-174.3 -66.6) rotate(304.4)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#3B7A44"/></g><path d="M10 0Q60 -120 182 -70" stroke="#9AAE5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(35.5 -44.6) rotate(-19.4)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(35.5 -44.6) rotate(96.6)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(41.1 -51.2) rotate(-15.6)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(41.1 -51.2) rotate(100.4)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(47.1 -57.2) rotate(-11.5)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(47.1 -57.2) rotate(104.5)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(53.2 -62.7) rotate(-7.2)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(53.2 -62.7) rotate(108.8)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(59.6 -67.5) rotate(-2.7)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(59.6 -67.5) rotate(113.3)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(66.3 -71.8) rotate(1.9)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(66.3 -71.8) rotate(117.9)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(73.2 -75.4) rotate(6.7)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(73.2 -75.4) rotate(122.7)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(80.4 -78.4) rotate(11.4)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(80.4 -78.4) rotate(127.4)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(87.9 -80.9) rotate(16.2)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(87.9 -80.9) rotate(132.2)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(95.5 -82.7) rotate(20.9)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(95.5 -82.7) rotate(136.9)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(103.5 -84) rotate(25.4)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(103.5 -84) rotate(141.4)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(111.7 -84.6) rotate(29.7)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(111.7 -84.6) rotate(145.7)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(120.1 -84.7) rotate(33.7)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(120.1 -84.7) rotate(149.7)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(128.8 -84.1) rotate(37.6)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(128.8 -84.1) rotate(153.6)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#3B7A44"/></g><g transform="translate(137.8 -82.9) rotate(41.1)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(137.8 -82.9) rotate(157.1)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#3B7A44"/></g><g transform="translate(147 -81.2) rotate(44.4)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(147 -81.2) rotate(160.4)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#3B7A44"/></g><g transform="translate(156.5 -78.8) rotate(47.5)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(156.5 -78.8) rotate(163.5)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#3B7A44"/></g><g transform="translate(166.2 -75.9) rotate(50.3)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(166.2 -75.9) rotate(166.3)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#3B7A44"/></g><g transform="translate(176.2 -72.3) rotate(52.9)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#3B7A44"/></g><g transform="translate(176.2 -72.3) rotate(168.9)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#3B7A44"/></g><path d="M0 0Q4 -200 8 -290" stroke="#9AAE5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(1.8 -82.7) rotate(-56.7)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(1.8 -82.7) rotate(59.3)"><path d="M0 0C3.4 -7.9 2.7 -27.8 0 -39.6C-2.7 -27.8 -3.4 -7.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(2.1 -97.2) rotate(-56.7)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(2.1 -97.2) rotate(59.3)"><path d="M0 0C3.4 -7.8 2.7 -27.2 0 -38.8C-2.7 -27.2 -3.4 -7.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(2.4 -111.4) rotate(-56.6)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(2.4 -111.4) rotate(59.4)"><path d="M0 0C3.4 -7.6 2.7 -26.6 0 -38C-2.7 -26.6 -3.4 -7.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(2.8 -125.2) rotate(-56.6)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(2.8 -125.2) rotate(59.4)"><path d="M0 0C3.4 -7.4 2.7 -26 0 -37.1C-2.7 -26 -3.4 -7.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(3.1 -138.6) rotate(-56.5)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(3.1 -138.6) rotate(59.5)"><path d="M0 0C3.4 -7.3 2.7 -25.4 0 -36.3C-2.7 -25.4 -3.4 -7.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(3.4 -151.7) rotate(-56.5)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(3.4 -151.7) rotate(59.5)"><path d="M0 0C3.4 -7.1 2.7 -24.8 0 -35.5C-2.7 -24.8 -3.4 -7.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(3.8 -164.3) rotate(-56.5)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(3.8 -164.3) rotate(59.5)"><path d="M0 0C3.4 -6.9 2.7 -24.3 0 -34.7C-2.7 -24.3 -3.4 -6.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(4.1 -176.5) rotate(-56.4)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(4.1 -176.5) rotate(59.6)"><path d="M0 0C3.4 -6.8 2.7 -23.7 0 -33.8C-2.7 -23.7 -3.4 -6.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(4.4 -188.4) rotate(-56.3)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(4.4 -188.4) rotate(59.7)"><path d="M0 0C3.4 -6.6 2.7 -23.1 0 -33C-2.7 -23.1 -3.4 -6.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(4.8 -199.9) rotate(-56.3)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(4.8 -199.9) rotate(59.7)"><path d="M0 0C3.4 -6.4 2.7 -22.5 0 -32.2C-2.7 -22.5 -3.4 -6.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(5.1 -210.9) rotate(-56.2)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(5.1 -210.9) rotate(59.8)"><path d="M0 0C3.4 -6.3 2.7 -21.9 0 -31.3C-2.7 -21.9 -3.4 -6.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(5.5 -221.6) rotate(-56.2)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(5.5 -221.6) rotate(59.8)"><path d="M0 0C3.4 -6.1 2.7 -21.3 0 -30.5C-2.7 -21.3 -3.4 -6.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(5.8 -231.9) rotate(-56.1)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(5.8 -231.9) rotate(59.9)"><path d="M0 0C3.4 -5.9 2.7 -20.8 0 -29.7C-2.7 -20.8 -3.4 -5.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(6.1 -241.9) rotate(-56)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(6.1 -241.9) rotate(60)"><path d="M0 0C3.4 -5.8 2.7 -20.2 0 -28.8C-2.7 -20.2 -3.4 -5.8 0 0Z" fill="#2F6B3A"/></g><g transform="translate(6.5 -251.4) rotate(-55.9)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(6.5 -251.4) rotate(60.1)"><path d="M0 0C3.4 -5.6 2.7 -19.6 0 -28C-2.7 -19.6 -3.4 -5.6 0 0Z" fill="#2F6B3A"/></g><g transform="translate(6.8 -260.5) rotate(-55.8)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(6.8 -260.5) rotate(60.2)"><path d="M0 0C3.4 -5.4 2.7 -19 0 -27.2C-2.7 -19 -3.4 -5.4 0 0Z" fill="#2F6B3A"/></g><g transform="translate(7.1 -269.3) rotate(-55.8)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(7.1 -269.3) rotate(60.2)"><path d="M0 0C3.4 -5.3 2.7 -18.4 0 -26.3C-2.7 -18.4 -3.4 -5.3 0 0Z" fill="#2F6B3A"/></g><g transform="translate(7.5 -277.6) rotate(-55.6)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(7.5 -277.6) rotate(60.4)"><path d="M0 0C3.4 -5.1 2.7 -17.9 0 -25.5C-2.7 -17.9 -3.4 -5.1 0 0Z" fill="#2F6B3A"/></g><g transform="translate(7.8 -285.6) rotate(-55.5)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#2F6B3A"/></g><g transform="translate(7.8 -285.6) rotate(60.5)"><path d="M0 0C3.4 -4.9 2.7 -17.3 0 -24.7C-2.7 -17.3 -3.4 -4.9 0 0Z" fill="#2F6B3A"/></g></g><ellipse cx="0" cy="86" rx="70" ry="5" fill="#000" opacity=".25" />
+  <path d="M-50 40L-48 84H48L50 40Z" fill="#C2683F" /><path d="M18 40H50L48 84H17Z" fill="#A3532F" />
+  <path d="M-58 -4L-56 40H56L58 -4Z" fill="#C2683F" /><path d="M20 -4H58L56 40H19Z" fill="#A3532F" />
+  <ellipse cx="0" cy="-4" rx="58" ry="8" fill="#D37E55" />
+  <ellipse cx="0" cy="-3" rx="51" ry="5.6" fill="#E6DDCF" />
+  <g fill="#CFC4B2"><ellipse cx="-30" cy="-3" rx="5" ry="2.4" /><ellipse cx="-14" cy="-1.5" rx="4.5" ry="2.2" /><ellipse cx="16" cy="-2" rx="5" ry="2.4" /><ellipse cx="33" cy="-3.5" rx="4" ry="2" /></g>
+      </svg>
+      <div class="title">
+        <div class="eyebrow">Bakım Kartı</div>
+        <h1>Areka Palmiyesi</h1>
+        <div class="latin">Dypsis lutescens</div>
+        <div class="tag">Güneşli pencere <i></i> Hazne: 2 haftada bir <i></i> Orta zorluk</div>
+      </div>
+    </section>
+  </div></div>
+
+  <div class="label">Sayfa 2 – 3</div>
+  <div class="row"><div class="spread">
+    <section class="page">
+      <div class="eyebrow">Tanışalım</div>
+      <h2>Merhaba, ben <em>areka palmiyesi</em>.</h2>
+      <p class="lead">Dipten çıkan ince gövdelerim ve kemer gibi eğilen yapraklarımla odanıza tropik bir esinti getiririm.</p>
+      <div class="rule"></div>
+      <p>Dipten çıkan çok sayıda ince gövdesiyle dolgun durur. Gövdelerinin sarımsı olması çeşidin özelliğidir, hastalık belirtisi değildir.</p>
+      <div class="names"><span>Altın kamış palmiyesi</span><span>Kelebek palmiyesi</span><span>Areka Palmiyesi</span></div>
+      <div class="idcard">
+        <div><span>Anavatanı</span>Madagaskar</div>
+        <div><span>Ailesi</span>Palmiyegiller (Arecaceae)</div>
+        <div><span>Büyüme</span>Orta</div>
+      </div>
+      <div class="facts">
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><div><small>Işık</small><strong>Bol ışık</strong></div></div>
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3c3.6 4.4 6 7.7 6 10.7A6 6 0 0 1 6 13.7C6 10.7 8.4 7.4 12 3Z"/><path d="M9.2 14.4a2.9 2.9 0 0 0 2.6 2.7" stroke-linecap="round"/></svg><div><small>Su haznesi</small><strong>2 haftada bir</strong></div></div>
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/></svg><div><small>Sıcaklık</small><strong>18–27 °C</strong></div></div>
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 13c-4 0-6.5-2.5-6.5-6.5 4 0 6.5 2.5 6.5 6.5Z"/><path d="M12 10c0-3.6 2.2-6 6-6 0 3.6-2.2 6-6 6Z"/></svg><div><small>Boy</small><strong>1,8–2,5 metre</strong></div></div>
+      </div>
+      <div class="folio"><span><b>02</b></span><span>Areka Palmiyesi</span></div>
+    </section>
+
+    <section class="page mint">
+      <div class="eyebrow">Kutudan çıkınca</div>
+      <h2>İlk iki <em>hafta</em></h2>
+      <ol class="steps">
+        <li><div><b>Nazikçe çıkarın</b><p>Kutuyu dik tutun, şeridi çekip kapağı açın. Saksıyı yapraklarından değil, gövdesinden tutarak alın.</p></div></li>
+        <li><div><b>Doğru yeri seçin</b><p>Evin en aydınlık, pencereye yakın köşesi en iyisidir. Ayrıntılar sonraki sayfada.</p></div></li>
+        <li><div><b>Hazneyi doldurun</b><p>Haznenin ağzından oda sıcaklığında su dökün. İlk dolumu, bitkiniz geldiği gün yapın.</p></div></li>
+        <li><div><b>Yerini değiştirmeyin</b><p>Yeni evine alışması için en az iki hafta aynı yerde kalsın. Bu sürede saksı değiştirmeyin.</p></div></li>
+      </ol>
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#CDB083" stroke-width="1.5" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 13c-4 0-6.5-2.5-6.5-6.5 4 0 6.5 2.5 6.5 6.5Z"/><path d="M12 10c0-3.6 2.2-6 6-6 0 3.6-2.2 6-6 6Z"/></svg>
+        <p>İlk günlerde bir iki yaprağın sararması ya da biraz yorgun görünmesi olağandır. Yolculuktan sonra alışıyor; sabırlı olun.</p>
+      </div>
+      <div class="folio"><span>Saye Plant</span><span><b>03</b></span></div>
+    </section>
+  </div></div>
+
+  <div class="label">Sayfa 4 – 5</div>
+  <div class="row"><div class="spread">
+    <section class="page">
+      <div class="eyebrow">Işık</div>
+      <h2>Bol ışık, <em>bol enerji</em></h2>
+      <p class="lead">Tül perdeli bir güney penceresi ya da doğu penceresinin önü idealdir.</p>
+      <div class="meter" style="margin-top:9mm">
+        <div class="range" style="left:2%;width:46%"></div>
+        <div class="pin" style="left:12.5%">En iyi yerim</div>
+        <div class="bar"></div>
+        <div class="ticks"><div class="on"><svg viewBox="0 0 28 28" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="6" width="18" height="18" rx="1"/><path d="M14 6v18M5 15h18"/><circle cx="20" cy="6" r="3.2" fill="#F2C66D" stroke="none"/></svg>Güneşli<br/>pencere önü</div><div><svg viewBox="0 0 28 28" fill="none" stroke="#2F6B3A" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="6" width="18" height="18" rx="1"/><path d="M14 6v18M5 15h18"/><path d="M3 26h22"/></svg>Aydınlık<br/>oda</div><div><svg viewBox="0 0 28 28" fill="none" stroke="#5B7263" stroke-width="1.3" stroke-linecap="round"><path d="M4 24h20M4 24V6M4 6l10 4v14"/></svg>Loş<br/>köşe</div><div><svg viewBox="0 0 28 28" fill="none" stroke="#5B7263" stroke-width="1.3" stroke-linecap="round"><path d="M9 4h10l3 8H6l3-8ZM14 12v11M9 24h10"/></svg>Yalnız<br/>lamba</div></div>
+      </div>
+      <p style="margin-top:4.4mm">Sabah güneşi iyi gelir. Uzun süre loş kalırsa incelir ve yeni yaprak vermeyi bırakır.</p>
+      <div class="tip">
+        <svg viewBox="0 0 36 36" fill="none" stroke="#B08D57" stroke-width="1.3" stroke-linecap="round"><path d="M13 20V9.5a1.8 1.8 0 0 1 3.6 0V18M16.6 17V7.5a1.8 1.8 0 0 1 3.6 0V17M20.2 17V9a1.8 1.8 0 0 1 3.6 0v8.5M23.8 17.5V12a1.8 1.8 0 0 1 3.6 0v9c0 5-3 8-8 8h-1c-3 0-5-1.6-6.6-4L8 20.5a1.8 1.8 0 0 1 3-2l2 2.5"/><ellipse cx="18" cy="33" rx="10" ry="1.6" fill="#B08D57" fill-opacity=".35" stroke="none"/></svg>
+        <div><h4>Gölge testi</h4><p>Öğle saatinde elinizi bitkinin üstünde tutun. Belirgin, keskin kenarlı bir gölge düşüyorsa ışık tam kıvamında; gölge silikse beni pencereye yaklaştırın.</p></div>
+      </div>
+      <div class="duo">
+        <div class="yes"><h4>Severim</h4><p>Tül perdeli pencere önü, sabah güneşi, nemli hava, dinlenmiş su.</p></div>
+        <div class="no"><h4>Sevmem</h4><p>Kalorifer ve klima havası, kireçli su, uzun süre loş kalmak.</p></div>
+      </div>
+      <div class="folio"><span><b>04</b></span><span>Areka Palmiyesi</span></div>
+    </section>
+
+    <section class="page">
+      <div class="eyebrow">Su</div>
+      <h2>Sulamayı <em>saksıya</em> bırakın</h2>
+      <div class="big-num"><strong>2</strong><span>Haftada bir<br/>hazneye bakın</span></div>
+      <div class="water">
+        <svg viewBox="0 0 120 150" aria-label="Saksı kesiti: alttaki hazne suyu fitille köklere taşır">
+  <path d="M14 44h92l-6 96H20Z" fill="#C2683F" />
+  <path d="M20 48h80l-4 60H24Z" fill="#5A3C2A" />
+  <path d="M20 48h80l-.6 8H20.6Z" fill="#3F2A1D" />
+  <path d="M24 112h72l-3 24H27Z" fill="#BFE0EA" />
+  <path d="M24.4 118h71.2l-2.5 18H26.9Z" fill="#8EC5D8" />
+  <path d="M23 110h74" stroke="#EFE6D6" stroke-width="2.2" />
+  <path d="M60 110v20" stroke="#F1E4CC" stroke-width="3" stroke-linecap="round" />
+  <g stroke="#F1E4CC" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".85"><path d="M60 60c-2 14-10 22-18 40M60 62c3 14 12 24 20 38M60 64v40M50 80c-6 6-10 10-14 22M70 82c6 6 10 12 12 20" /></g>
+  <g fill="#5FA3BF"><path d="M60 98l-3 5h6Z"/><path d="M60 88l-3 5h6Z" opacity=".6"/></g>
+  <path d="M100 74h12v12h-8" stroke="#A3532F" stroke-width="5" fill="none" stroke-linejoin="round" />
+  <path d="M104 86v32" stroke="#A3532F" stroke-width="3" />
+  <path d="M60 48C58 34 54 22 44 12" stroke="#4E7A3E" stroke-width="2.4" fill="none" stroke-linecap="round" />
+  <path d="M60 48c4-12 12-22 24-28" stroke="#4E7A3E" stroke-width="2.4" fill="none" stroke-linecap="round" />
+  <path d="M44 12C38 4 36 -4 40 -10C46 -6 48 4 44 12Z" fill="#2F6B3A" transform="translate(-4 4) scale(1.1)" />
+  <path d="M84 20C92 14 100 14 104 18C98 24 90 24 84 20Z" fill="#2F6B3A" transform="translate(-2 -2) scale(1.05)" />
+  <g font-family="DM Sans, sans-serif" font-size="6.4" font-weight="600" fill="#1F3529" letter-spacing=".4"><text x="2" y="148">HAZNE</text></g>
+</svg>
+        <ol>
+          <li><b>Toprağı yoklayın.</b> Toprağın yüzeyi kuruyunca hazneyi doldurun. Parmağınızı ya da tahta bir çubuğu toprağa batırarak anlayabilirsiniz.</li>
+          <li><b>Ağızdan doldurun.</b> Dinlenmiş ya da filtrelenmiş suyu hazne ağzından yavaşça dökün. Fitil suyu doğrudan köklere taşır.</li>
+          <li><b>Sürekli dolu tutmayın.</b> Kökler arada kurumak ister. Hazne boşalınca birkaç gün bekleyip öyle doldurun.</li>
+          <li><b>Kışın daha seyrek.</b> Büyüme yavaşlar, hazne daha uzun dayanır.</li>
+        </ol>
+      </div>
+      <div class="log">
+        <div class="head"><h3>Hazne çizelgesi</h3><span>Doldurduğunuz günü yazın</span></div>
+        <div class="grid"><div data-n="1"></div><div data-n="2"></div><div data-n="3"></div><div data-n="4"></div><div data-n="5"></div><div data-n="6"></div><div data-n="7"></div><div data-n="8"></div><div data-n="9"></div><div data-n="10"></div><div data-n="11"></div><div data-n="12"></div></div>
+      </div>
+      <div class="folio"><span>Saye Plant</span><span><b>05</b></span></div>
+    </section>
+  </div></div>
+
+  <div class="label">Sayfa 6 – 7</div>
+  <div class="row"><div class="spread">
+    <section class="page">
+      <div class="eyebrow">Bakım ritmi</div>
+      <h2>Yıl boyunca <em>ben</em></h2>
+      <div class="season">
+        <div class="months"><div class="r">O</div><div class="r">Ş</div><div class="g">M</div><div class="g">N</div><div class="g">M</div><div class="g">H</div><div class="g">T</div><div class="g">A</div><div class="g">E</div><div class="r">E</div><div class="r">K</div><div class="r">A</div></div>
+        <div class="legend"><span><i style="background:#2F6B3A"></i>Büyüme dönemi</span><span><i style="background:#E3E8DC"></i>Dinlenme: büyüme yavaşlar</span></div>
+      </div>
+      <p class="growth">Evde yıllar içinde 1,8–2,5 metreye ulaşabilir. İyi ışıkta yılda 15–25 santim uzar.</p>
+      <ul class="tasks">
+        <li><span>2 haftada</span><div>Hazneye bakın; toprak kuruysa doldurun. Kışın bu süre uzayabilir.</div></li>
+        <li><span>Mart–Eylül</span><div>Ayda bir, sıvı bitki besinini ambalajındaki dozun yarısıyla suya karıştırın. Kışın besin vermeyin.</div></li>
+        <li><span>İpucu</span><div>Kuruyan uçları, yeşil kısma girmeden makasla düzeltin.</div></li>
+        <li><span>İpucu</span><div>Tamamen kahverengileşen yaprağı dipten kesin.</div></li>
+        <li><span>İpucu</span><div>Gövdelerin tepesini kesmeyin; palmiye o gövdeden bir daha büyümez.</div></li>
+        <li><span>Ayda bir</span><div>Ayda bir ılık suyla yaprak tozunu alın.</div></li>
+      </ul>
+      <div class="climate wide">
+        <div><small>Sıcaklık</small><strong>18–27 °C</strong></div>
+        <div><small>Ortam</small><p>Nemi sever. Kış aylarında kalorifer ve klimadan uzak tutun; yanına başka bitkiler ya da su dolu bir çakıl tepsisi koymak işe yarar. 13 °C’nin altına inmemeli.</p></div>
+      </div>
+      <div class="folio"><span><b>06</b></span><span>Areka Palmiyesi</span></div>
+    </section>
+
+    <section class="page mint">
+      <div class="eyebrow">Sorun giderme</div>
+      <h2>Bir şey mi <em>var?</em></h2>
+      <div class="issues">
+        <div class="issue"><h3>Yaprak uçları kahverengi</h3><p>Kuru hava ya da kireçli su yapar. Dinlenmiş veya filtrelenmiş su kullanın, ısıtıcıdan uzaklaştırın.</p></div>
+        <div class="issue"><h3>Yapraklar sararıyor</h3><p>Doğrudan güneş ya da ıslak kalan toprak olabilir. En alttaki yaprakların ara sıra sararması ise olağandır.</p></div>
+        <div class="issue"><h3>Yapraklarda ince ağ var</h3><p>Kuru havada kırmızı örümcek görülebilir. Bitkiyi ayırın, yaprakları ılık suyla yıkayın ve bize fotoğraf gönderin.</p></div>
+      </div>
+      <div class="faq">
+        <div><b>Kedim yapraklarını kemiriyor, tehlikeli mi?</b><p>Areka palmiyesi ASPCA listesinde kedi ve köpekler için zehirsizdir. Yine de çok lif yutmak mideyi bozabilir.</p></div>
+        <div><b>Balkona çıkarabilir miyim?</b><p>Evde tutmanızı öneririz. Sert güneş ve rüzgâr yapraklarını yakar, yağmur da hazneyi taşırabilir.</p></div>
+      </div>
+      <div class="notes"><h3>Notlarım</h3><div></div><div></div></div>
+      <div class="folio"><span>Saye Plant</span><span><b>07</b></span></div>
+    </section>
+  </div></div>
+
+  <div class="label">Arka kapak</div>
+  <div class="row"><div class="spread single">
+    <section class="page dark back">
+      <div class="frame"></div>
+      <div class="eyebrow" style="color:#CDB083">Yanınızdayız</div>
+      <h2>Aklınıza takılan <em>her şey</em> için</h2>
+      <p>Bitkiniz iki haftadan uzun süre yorgun görünüyorsa bir fotoğrafını gönderin, birlikte bakalım. Hasarlı geldiyse ücretsiz yenisini yollarız.</p>
+      <div class="contact">
+        <div><svg viewBox="0 0 24 24" fill="#CDB083"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.9c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.1 8.1 0 1 1 12 20.1Zm4.5-6c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><div><small>WhatsApp</small><strong>+90 539 989 29 29</strong></div></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#CDB083" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><div><small>Areka Palmiyesi bakım rehberi</small><strong class="url">sayegarden.vercel.app/bakim/areka-palmiyesi</strong></div></div>
+      </div>
+      <div class="sign">
+        <svg viewBox="-35 -35 70 98" style="width:7mm;color:#CDB083"><use href="#clover" /></svg>
+        <span>Saye Plant · Özenle seçildi, özenle paketlendi</span>
+      </div>
+    </section>
+  </div></div>
+
+</main>
+</body>
+</html>
