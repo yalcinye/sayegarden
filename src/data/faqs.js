@@ -1,8 +1,12 @@
+import { FREE_SHIPPING, SHIPPING_FEE, tl } from '../cart.jsx'
+
 // Sıkça sorulan sorular. Ana sayfada homeFaqs, /sss sayfasında faqGroups gösterilir.
+// Cevaplarda [bağlantı metni](/adres) yazımı tıklanabilir bağlantıya dönüşür.
+// Emin olmadığımız konularda söz vermeyin (ödeme yöntemleri, kargo firması, iade süreleri gibi).
 const main = {
-  unique: { q: 'Saye Plant’i özel yapan nedir?', a: 'Bitkilerimiz kendi kendini sulayan saksılarda gelir. Bitki, haznedeki suyu ihtiyacı kadar çeker; siz de ne zaman, ne kadar sulayacağınızı düşünmezsiniz.' },
-  sizes: { q: 'Hangi boyutlarda bitki sipariş edebilirim?', a: 'Bitkilerimiz orta ve büyük olmak üzere iki saksı boyunda gelir. Bitkiler sayfasının üstündeki boyut düğmeleriyle listeyi daraltabilirsiniz.' },
-  where: { q: 'Nerelere teslimat yapıyorsunuz?', a: 'Siparişleri kargoyla gönderiyoruz; çoğu şehre 1–3 iş gününde ulaşır. Bulunduğunuz yerden emin değilseniz sipariş vermeden önce WhatsApp’tan bize yazın.' },
+  unique: { q: 'Saye Plant’i özel yapan nedir?', a: 'Bitkilerimiz kendi kendini sulayan saksılarda gelir. Bitki, haznedeki suyu ihtiyacı kadar çeker; siz de ne zaman, ne kadar sulayacağınızı düşünmezsiniz. Her bitkiyi formuna ve yaprak sağlığına bakarak seçiyor, saksı rengi ve ahşap standla odanıza yakışır hâle getiriyoruz.' },
+  sizes: { q: 'Hangi boyutlarda bitki sipariş edebilirim?', a: 'Bitkilerimiz orta ve büyük olmak üzere iki saksı boyunda gelir. [Bitkiler](/bitkiler) sayfasının üstündeki boyut düğmeleriyle listeyi daraltabilirsiniz. Bazı bitkilerde aynı saksıda tek, iki ya da üç gövdeli seçenekler de bulunur.' },
+  where: { q: 'Nerelere teslimat yapıyorsunuz?', a: 'Siparişleri kargoyla gönderiyoruz; çoğu şehre 1–3 iş gününde ulaşır. Bulunduğunuz yerden emin değilseniz sipariş vermeden önce [WhatsApp’tan bize yazın](wa).' },
   safe: { q: 'Bitkimin sağlam ulaşacağından nasıl emin olabilirim?', a: 'Bitkiniz darbeye dayanıklı özel kutusunda yola çıkar. Yine de hasarlı gelirse fotoğrafını gönderin, ücretsiz yenisini yollayalım.' },
 }
 
@@ -10,45 +14,64 @@ export const homeFaqs = Object.values(main)
 
 export const faqGroups = [
   {
-    title: 'Saye Plant Hakkında',
+    id: 'saye-plant',
+    title: 'Saye Plant ve saksılarımız',
     items: [
       main.unique,
-      { q: 'Kendi kendini sulayan saksı nasıl çalışır?', a: 'Saksının alt haznesine su doldurursunuz; fitil sistemi toprağın ihtiyacı kadar suyu yukarı çeker. Göstergeden su seviyesini görebilirsiniz.' },
+      { q: 'Kendi kendini sulayan saksı nasıl çalışır?', a: 'Saksının altında gizli bir su haznesi vardır. Hazneyi doldurursunuz; fitil sistemi suyu toprağın alt katmanına, doğrudan köklere taşır. Bitki ne fazla ne eksik, ihtiyacı kadar su alır.' },
       main.sizes,
       { q: 'Saksı rengini seçebilir miyim?', a: 'Evet. Kum, kil, gece ve adaçayı renkleri arasından seçim yapabilirsiniz. Siparişiniz kargoya verilmeden önce bize yazarsanız rengi ücretsiz değiştiririz.' },
-      { q: 'Bitkim fotoğraftakinin aynısı mı olacak?', a: 'Bitkiler canlı olduğu için her birinin yaprak sayısı, biçimi ve tonu biraz farklıdır. Sizinki fotoğraftakine benzer ama kendine özgü olur.' },
       { q: 'Saksı standı alabilir miyim?', a: 'Evet. Ürün sayfasında ceviz, meşe ya da siyah renkli ahşap standı seçip bitkinizle birlikte sepete ekleyebilirsiniz.' },
       { q: 'Bitkimin yanına başka ne ekleyebilirim?', a: 'Ürün sayfasındaki “Yanına ekle” bölümünden bitki besini ve Yaprak Bakım Seti seçebilirsiniz.' },
-      { q: 'Yalnızca saksı satın alabilir miyim?', a: 'Sitemizde saksılar bitkisiyle birlikte satılıyor.' },
+      { q: 'Bitkim fotoğraftakinin aynısı mı olacak?', a: 'Bitkiler canlı olduğu için her birinin yaprak sayısı, biçimi ve tonu biraz farklıdır. Sizinki fotoğraftakine benzer, aynı boy aralığında ve sağlıklı olur ama kendine özgüdür.' },
+      { q: 'Yalnızca saksı satın alabilir miyim?', a: 'Hayır. Saksının sulama sistemi, içindeki özel toprak karışımıyla birlikte çalışır. Bu yüzden saksılarımızı bitkisiyle birlikte satıyoruz.' },
     ],
   },
   {
-    title: 'Bitki Bakımı',
+    id: 'bakim',
+    title: 'Sulama ve bakım',
     items: [
-      { q: 'Bitkim geldi, şimdi ne yapmalıyım?', a: 'Kutusundan nazikçe çıkarın, su haznesini doldurun ve ürün sayfasında önerilen ışığı alan bir yere koyun. Yeni yerine alışırken birkaç yaprağının sararması olağandır.' },
-      { q: 'Su haznesini ne sıklıkla doldurmalıyım?', a: 'Ayda bir dolum çoğu zaman yeterlidir. Bitkinin türüne, boyutuna ve odanın sıcaklığına göre süre 2–4 hafta arasında değişir; göstergeye bakmanız yeterli.' },
-      { q: 'Bitkim hakkında nereden bilgi alabilirim?', a: 'Menüdeki Bakım Kütüphanesi’nde her bitkinin sulama, ışık, büyüme ve sorun giderme rehberi var. Bitkinizle birlikte bir de bakım kartı gelir.' },
-      { q: 'Bitkim sağlıksız görünüyor, ne yapmalıyım?', a: 'Önce su seviyesini ve aldığı ışığı kontrol edin; en yaygın nedenler bunlardır. Düzelmezse WhatsApp’tan bir fotoğraf gönderin, birlikte bakalım.' },
+      { q: 'Bitkim geldi, şimdi ne yapmalıyım?', a: 'Kutusundan nazikçe çıkarın ve bakım kartına göz atın. Önerilen ışığı alan bir yere koyun, hazneyi oda sıcaklığındaki suyla doldurun ve en az iki hafta yerini değiştirmeyin. Yeni evine alışırken birkaç yaprağını dökmesi ya da biraz yorgun görünmesi olağandır.' },
+      { q: 'Su haznesini ne sıklıkla doldurmalıyım?', a: 'Çoğu bitkide hazneyi ayda bir kontrol etmek yeterlidir; daha çok su içen birkaç bitkide iki haftada bir. Telefonunuza aylık bir hatırlatıcı kurabilirsiniz. Her bitkinin süresi [Bakım Kütüphanesi](/bakim)’nde yazar.' },
+      { q: 'Hazneyi doldururken nelere dikkat etmeliyim?', a: 'Hazneyi yalnızca boşaldığında ve toprak kuruduğunda doldurun. Toprağın kuru olup olmadığını anlamak için parmağınızı ya da tahta bir çubuğu 5 santim kadar toprağa batırın; kuru çıkarsa sulama vaktidir. Hazneyi sürekli dolu tutmayın: kökler sağlıklı kalmak için arada kurumalıdır.' },
+      { q: 'Tatile gidersem bitkim ne olur?', a: 'Hazneyi yola çıkmadan önce doldurun; çoğu bitki için iki ila dört hafta yeter. Daha uzun bir yolculuksa bitkinizi güneş vurmayan, serin bir köşeye almak suyu daha yavaş tüketmesini sağlar.' },
+      { q: 'Bitkim hakkında nereden bilgi alabilirim?', a: 'Her bitkinin sulama, ışık, büyüme ve sorun giderme rehberi [Bakım Kütüphanesi](/bakim)’nde. Bitkinizle birlikte bir bakım kartı da gelir.' },
+      { q: 'Bitkimi evde nereye koymalıyım?', a: 'Her bitkinin ışık isteği farklıdır. [Bakım Kütüphanesi](/bakim)’ndeki oda çiziminde bitkinizin güneşli pencere önü, aydınlık oda, loş köşe ya da yalnızca lamba ışığından hangisine uygun olduğunu görebilirsiniz.' },
+      { q: 'Bitkim sağlıksız görünüyor, ne yapmalıyım?', a: 'Önce bitkinizin ne zaman geldiğine bakın: ilk günlerde birkaç sarı yaprak ya da sarkma olağandır, alışması için zaman tanıyın. İki haftadan uzun sürdüyse aldığı ışığı ve haznedeki suyu kontrol edin; en yaygın nedenler bunlardır. Düzelmezse [WhatsApp’tan bir fotoğraf gönderin](wa), birlikte bakalım.' },
       { q: 'Saksısını ne zaman değiştirmeliyim?', a: 'İç mekân bitkileri genellikle 1–2 yılda bir daha geniş yer ister. Kökler saksıyı doldurduysa ya da büyüme durduysa vakti gelmiş olabilir.' },
-      { q: 'Bitkimi dışarıda tutabilir miyim?', a: 'Bitkilerimiz iç mekân içindir. Sert güneş, rüzgâr ve soğuk yapraklara zarar verebilir; yağmur da hazneyi taşırabilir.' },
-      { q: 'Hangi bitkiler kedi ve köpekler için güvenli?', a: 'Ürünlerde “Evcil Hayvan Dostu” etiketi olanlar ASPCA listesine göre toksik değildir. Yine de bitkiyi kemirmelerine izin vermemenizi öneririz.' },
+      { q: 'Bitkimi dışarıda tutabilir miyim?', a: 'Bitkilerimiz ve sulama sistemi iç mekân içindir. Sert güneş, rüzgâr ve soğuk yapraklara zarar verebilir; yağmur da hazneyi taşırabilir.' },
+      { q: 'Hangi bitkiler kedi ve köpekler için güvenli?', a: 'Ürünlerde “Evcil Hayvan Dostu” etiketi olanlar ASPCA listesine göre toksik değildir. Hepsini [tek sayfada](/bitkiler?kategori=evcil-dostu) görebilirsiniz.' },
       { q: 'Bitkiler alerji yapar mı?', a: 'Bazı kişiler polene, bitki özsuyuna ya da toprağa duyarlı olabilir. Bilinen bir alerjiniz varsa satın almadan önce doktorunuza danışın.' },
     ],
   },
   {
-    title: 'Teslimat ve Garanti',
+    id: 'siparis',
+    title: 'Sipariş ve ödeme',
+    items: [
+      { q: 'Nasıl sipariş verebilirim?', a: 'Online siparişlerimiz çok yakında açılıyor. Beğendiğiniz bitkileri şimdiden sepetinize ekleyebilirsiniz, sepetiniz tarayıcınızda saklanır. O zamana kadar sorularınız için [WhatsApp’tan bize yazabilirsiniz](wa).' },
+      { q: 'Hangi ödeme yöntemlerini kabul ediyorsunuz?', a: 'Ödeme seçeneklerimizi online siparişler açıldığında bu sayfada paylaşacağız.' },
+      { q: 'Kargo ücreti ne kadar?', a: `${tl(FREE_SHIPPING)} ve üzeri bitki siparişlerinde kargo ücretsizdir; altındaki siparişlerde kargo ücreti ${tl(SHIPPING_FEE)}’dur. Hediye kartları e-postayla gönderildiği için kargo ücreti yoktur.` },
+      { q: 'Ofisim ya da işletmem için birden çok bitki alabilir miyim?', a: 'Elbette. Mekânınızın ışığına ve ölçülerine göre birlikte seçim yapmak için [WhatsApp’tan bize yazın](wa).' },
+    ],
+  },
+  {
+    id: 'teslimat',
+    title: 'Teslimat ve garanti',
     items: [
       main.where,
       { q: 'Siparişim ne zaman gelir?', a: 'Hafta içi saat 14:00’e kadar verilen siparişler aynı gün kargoya çıkar, çoğu şehre 1–3 iş gününde ulaşır.' },
       main.safe,
-      { q: 'Bitki garantiniz var mı?', a: 'Evet. Teslimattan sonraki 30 gün içinde bitkiniz solar ya da hasarlı gelirse fotoğrafını gönderin, ücretsiz yenisini yollayalım.' },
+      { q: 'Teslimatta evde olmam gerekir mi?', a: 'Bitkiniz canlı olduğu için kutuda ne kadar az beklerse o kadar iyidir; teslimat günü evde olmanızı ya da teslim alacak birini ayarlamanızı öneririz.' },
+      { q: 'Bitki garantiniz var mı?', a: 'Evet. Teslimattan sonraki 30 gün içinde bitkiniz solar ya da hasarlı gelirse fotoğrafını gönderin, ücretsiz yenisini yollayalım. Bitkiler canlıdır; küçük lekeler ya da yeni evine alışırken birkaç yaprak dökmesi bu kapsama girmez.' },
+      { q: 'Bitkim hasarlı geldi, ne yapmalıyım?', a: 'Kutuyu atmadan bitkinin ve kutunun fotoğrafını çekip [WhatsApp’tan bize gönderin](wa). İnceleyip size hemen dönüş yapalım.' },
     ],
   },
   {
+    id: 'hediye',
     title: 'Hediye',
     items: [
-      { q: 'Hediye olarak sipariş verebilir miyim?', a: 'Evet. Sepet sayfasındaki hediye notu alanına mesajınızı yazın; fiyat bilgisi içermeyen özel bir kartla gönderilir.' },
-      { q: 'Hediye kartınız var mı?', a: 'Evet, dijital hediye kartımız var. Tutarı ve tasarımı seçip mesajınızı yazarsınız; kart, koduyla birlikte alıcının e-postasına gönderilir. Online siparişlerimiz açıldığında satın alabilirsiniz.' },
+      { q: 'Hediye olarak sipariş verebilir miyim?', a: 'Evet. Sepet sayfasındaki hediye notu alanına mesajınızı yazın; notunuzu fiyat bilgisi içermeyen özel bir kartla bitkiyle birlikte gönderiyoruz. Tüm bitkilerimizi [Hediyelik](/bitkiler?kategori=hediye) bölümünde bulabilirsiniz.' },
+      { q: 'Hediye kartınız var mı?', a: 'Evet, dijital [hediye kartımız](/hediye-karti) var. Tutarı ve tasarımı seçip mesajınızı yazarsınız; kart, koduyla birlikte alıcının e-postasına gönderilir. Online siparişlerimiz açıldığında satın alabilirsiniz.' },
       { q: 'Hediye kartı ile hediye notu arasındaki fark nedir?', a: 'Hediye kartının parasal değeri vardır; alıcı bitkisini kendisi seçer. Hediye notu ise seçtiğiniz bitkinin yanına eklediğimiz ücretsiz mesajdır.' },
     ],
   },
