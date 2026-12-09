@@ -186,7 +186,7 @@ export function DrinkScene() {
 
       {/* Dış saksı: kesit yüzü ve gölgeli iç duvar */}
       <path d={outer} fill={C.clay} />
-      <path d="M480 560H496L500 ${top}H489L485 554H475L469 678L480 678Z" fill={C.clayDark} opacity=".6" />
+      <path d={`M480 560H496L500 ${top}H489L485 554H475L469 678L480 678Z`} fill={C.clayDark} opacity=".6" />
       <path d={inner} fill={C.clayDeep} />
       <g clipPath={`url(#${g}in)`}>
         <rect x="200" y="602" width="300" height="90" fill={C.water} />
