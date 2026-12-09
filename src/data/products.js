@@ -12,6 +12,8 @@ const photos = {
   'size-buyuk': '1721908406342-b216fb7a0d0f',
   'size-hepsi': '1604762524889-3e2fcc145683',
   'gift': '1687858001773-d58b6cec5bdf',
+  'water-pour': '1571752043852-c75d98334e18',
+  'roots': '1623385523057-08414b3665b4',
   'zeytin-yaprakli-fikus': '1554494583-c4e1649bfe71',
   'zeytin-yaprakli-fikus-2': '1586968295564-92fd7572718b',
   'zeytin-yaprakli-fikus-3': '1587316830148-c9b01df2da38',
