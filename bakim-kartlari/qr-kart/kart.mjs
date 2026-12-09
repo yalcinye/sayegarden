@@ -254,6 +254,8 @@ footer { text-align: center; padding: 40px 0 60px; font: 600 11px/1 var(--sans);
 <footer>Saye Plant · Özenle seçildi, özenle paketlendi</footer>
 </body></html>`
 
+// Zarf (zarf.mjs) kartın yüzlerini içe aktarır; o zaman dosya yazılmasın.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 writeFileSync(join(DIR, 'baski.html'), print)
 writeFileSync(join(DIR, 'sunum.html'), sunum)
 console.log('baski.html ve sunum.html yazıldı')
@@ -272,4 +274,5 @@ if (process.argv.includes('--pdf')) {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500)
   }
   console.log(`${last > 0 ? '✓' : '✗'} kart-baski.pdf`)
+}
 }
