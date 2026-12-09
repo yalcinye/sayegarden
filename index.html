@@ -2,6 +2,15 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
+    <!-- Yayın anında eski bir sayfa açılırsa artık olmayan dosyası yüklenemez ve sayfa boş kalır: o zaman bir kez yenile. -->
+    <script>
+      addEventListener('error', function (e) {
+        var t = e.target
+        if (!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK') || !/\/static\//.test(t.src || t.href)) return
+        try { if (Date.now() - (+sessionStorage.getItem('saye-reload') || 0) < 60000) return; sessionStorage.setItem('saye-reload', Date.now()) } catch (_) { return }
+        setTimeout(function () { location.reload() }, 1500)
+      }, true)
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Saye Plant: kendi kendini sulayan saksılarda, özenle seçilmiş salon bitkileri. Ahşap stand ve dört saksı rengi seçeneğiyle." />
     <meta name="theme-color" content="#1F3529" />
