@@ -130,23 +130,52 @@ export function FillScene() {
   )
 }
 
-// Kesitteki kökler.
+// Kesitteki kökler: ana kökler elle, ince saçak kökler sabit tohumla üretilir.
 const ROOTS = [
-  'M352 446C350 480 344 510 330 540C320 560 300 572 284 586', 'M352 446C356 486 370 512 392 536C410 556 432 568 452 582',
-  'M346 470C330 486 302 494 278 500', 'M358 468C380 482 414 490 448 494', 'M340 520C322 540 296 548 272 552',
-  'M366 516C386 536 420 546 452 548', 'M350 500C350 540 352 580 350 650', 'M350 590C344 610 340 630 338 660', 'M352 600C358 618 362 636 362 660',
-  'M330 540C326 560 318 574 300 584', 'M392 536C394 556 402 568 418 578',
+  'M370 446C368 480 362 510 348 540C338 560 318 572 302 586', 'M370 446C374 486 388 512 410 536C428 556 448 568 466 582',
+  'M364 470C348 486 320 494 290 500', 'M376 468C398 482 432 490 466 494', 'M358 520C340 540 314 548 286 552',
+  'M384 516C404 536 438 546 468 548', 'M368 500C368 540 370 580 368 652', 'M368 590C362 610 358 630 356 660', 'M370 600C376 618 380 636 380 660',
+  'M348 540C344 560 336 574 318 584', 'M410 536C412 556 420 568 436 578',
 ]
+const FINE = (() => {
+  let seed = 31
+  const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  const out = []
+  for (let i = 0; i < 46; i++) {
+    const x = 280 + r() * 180, y = 470 + r() * 110
+    const a = (r() - 0.5) * 2.4, l = 14 + r() * 22
+    const ex = x + Math.sin(a) * l, ey = y + Math.abs(Math.cos(a)) * l
+    out.push(`M${x.toFixed(1)} ${y.toFixed(1)}Q${((x + ex) / 2 + (r() - 0.5) * 8).toFixed(1)} ${((y + ey) / 2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`)
+  }
+  return out
+})()
+const GRAIN = (() => {
+  let seed = 77
+  const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  return Array.from({ length: 90 }, () => ({ x: 262 + r() * 214, y: 452 + r() * 140, r: 0.8 + r() * 1.8, w: r() < 0.45 }))
+})()
+
+function Arrow({ x1, y1, x2, y2 }) {
+  const an = Math.atan2(y2 - y1, x2 - x1)
+  const h = (t) => `${(x2 - 11 * Math.cos(an + t)).toFixed(1)} ${(y2 - 11 * Math.sin(an + t)).toFixed(1)}`
+  const d = `M${x1} ${y1}L${x2} ${y2}M${h(0.6)}L${x2} ${y2}L${h(-0.6)}`
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} stroke="#1E4A5A" strokeOpacity=".35" strokeWidth="7.5" />
+      <path d={d} stroke="#fff" strokeWidth="3.6" />
+    </g>
+  )
+}
 
 export function DrinkScene() {
   const g = useId().replace(/:/g, '')
   const top = 432
   const outer = `M200 ${top}H500L496 560H486L480 678Q479 690 467 690H233Q221 690 220 678L214 560H204Z`
   const inner = `M211 ${top}H489L485 554H475L469 678H231L225 554H215Z`
-  const liner = `M248 ${top - 4}H486L478 598H370V674H330V598H258Z`
-  const soil = `M255 ${top + 8}H479L472 590H364V666H336V590H264Z`
+  const liner = `M250 ${top - 4}H486L478 598H388V674H348V598H260Z`
+  const soil = `M257 ${top + 8}H479L472 590H382V666H354V590H266Z`
   return (
-    <svg viewBox="0 0 700 770" className="h-full w-full" role="img" aria-label="Saksının kesiti: hazne suyu köklere doğru yükseliyor" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="150 316 400 440" className="h-full w-full" role="img" aria-label="Saksının kesiti: yandaki kanaldan dökülen su hazneye iner, oradan köklere yükselir" preserveAspectRatio="xMidYMid slice">
       <style>{CSS}</style>
       <defs>
         <filter id={`${g}soft`} x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="9" /></filter>
@@ -157,6 +186,7 @@ export function DrinkScene() {
 
       {/* Dış saksı: kesit yüzü ve gölgeli iç duvar */}
       <path d={outer} fill={C.clay} />
+      <path d="M480 560H496L500 ${top}H489L485 554H475L469 678L480 678Z" fill={C.clayDark} opacity=".6" />
       <path d={inner} fill={C.clayDeep} />
       <g clipPath={`url(#${g}in)`}>
         <rect x="200" y="602" width="300" height="90" fill={C.water} />
@@ -164,32 +194,51 @@ export function DrinkScene() {
         <g className="sp-wave">
           <path d="M140 604q15-6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V614H140Z" fill={C.waterLight} />
         </g>
+        {[[236, 640, 3], [452, 632, 2.6], [300, 672, 2.2], [430, 676, 2.4], [250, 668, 1.8]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" fillOpacity=".55" />)}
+        {/* Kanaldan aşağı inen su */}
+        <path d={`M231 ${top}V604`} stroke={C.water} strokeWidth="7" opacity=".6" />
+        <path className="sp-flow" d={`M231 ${top}V604`} stroke="#fff" strokeWidth="3" />
       </g>
       <path d="M204 560H496" stroke={C.clayDeep} strokeWidth="3" opacity=".5" />
 
       {/* İç saksı (krem), toprak, kökler */}
       <path d={liner} fill={C.cream} />
-      <path d={`M486 ${top - 4}L478 598H462L470 ${top - 4}Z`} fill={C.creamDark} />
+      <path d={`M486 ${top - 4}L478 598H464L472 ${top - 4}Z`} fill={C.creamDark} />
       <path d={soil} fill={C.soil} />
       <g clipPath={`url(#${g}soil)`}>
-        <rect x="250" y="560" width="240" height="120" fill={C.soilDark} opacity=".55" />
-        {ROOTS.map((d, i) => <path key={i} d={d} stroke={C.root} strokeWidth={i < 2 ? 3.4 : 2.2} fill="none" strokeLinecap="round" opacity=".9" />)}
+        <rect x="250" y="550" width="240" height="130" fill={C.soilDark} opacity=".5" />
+        {GRAIN.map((p, i) => <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(1)} fill={p.w ? '#E9DFCF' : '#2E1E14'} opacity={p.w ? 0.75 : 0.5} />)}
+        {FINE.map((d, i) => <path key={`f${i}`} d={d} stroke={C.root} strokeWidth="1.1" fill="none" strokeLinecap="round" opacity=".6" />)}
+        {ROOTS.map((d, i) => <path key={i} d={d} stroke={C.root} strokeWidth={i < 2 ? 3.6 : 2.3} fill="none" strokeLinecap="round" opacity=".95" />)}
       </g>
-      {[[270, 604], [300, 604], [400, 604], [430, 604], [324, 630], [370, 630], [324, 656], [370, 656]].map(([x, y], i) => (
+      {[[282, 604], [312, 604], [418, 604], [448, 604], [342, 630], [388, 630], [342, 656], [388, 656]].map(([x, y], i) => (
         <rect key={i} x={x} y={y} width="8" height="5" rx="2" fill={C.waterDeep} />
       ))}
-      {PEBBLES.slice(0, 34).map((p, i) => (
+      {PEBBLES.slice(0, 40).map((p, i) => (
         <ellipse key={i} cx={(368 + p.x * 104).toFixed(1)} cy={(top + 12 + Math.abs(p.y) * 6).toFixed(1)} rx={(7 * p.s).toFixed(1)} ry={(4.8 * p.s).toFixed(1)} fill={p.c} />
       ))}
 
-      {/* Doldurma kanalı ve kapağı */}
-      <path d={`M211 ${top - 8}H250V${top}H211Z`} fill={C.cream} />
-      <path d={`M211 ${top - 8}H250`} stroke="#fff" strokeWidth="2" opacity=".7" />
-
       <g transform="translate(18 0)"><Plant base={top + 8} /></g>
 
-      {/* Köklere yükselen su damlaları */}
-      {[[350, 670, -150, 0], [342, 668, -120, 0.9], [358, 668, -170, 1.8], [282, 616, -110, 0.4], [410, 616, -120, 1.3], [440, 616, -90, 2.2], [306, 616, -80, 1.6]].map(([x, y, up, d], i) => (
+      {/* Sulama kabı: kanala su döküyor */}
+      <g transform="translate(-8 30)">
+        <g transform="rotate(24 128 268)">
+          <path d="M96 214C96 190 160 190 160 214" stroke={C.brass} strokeWidth="7" fill="none" strokeLinecap="round" />
+          <rect x="62" y="214" width="132" height="104" rx="16" fill={C.can} />
+          <rect x="62" y="214" width="34" height="104" rx="14" fill={C.canLight} />
+          <rect x="62" y="236" width="132" height="6" fill={C.brass} opacity=".85" />
+        </g>
+        <path d="M182 330L238 340L240 348L178 346Z" fill={C.can} />
+        <path d="M236 338L246 336L248 350L238 350Z" fill={C.brass} />
+      </g>
+      <path d={`M238 374C244 392 236 410 231 ${top + 2}`} stroke={C.water} strokeWidth="7" fill="none" strokeLinecap="round" opacity=".6" />
+      <path className="sp-flow" d={`M238 374C244 392 236 410 231 ${top + 2}`} stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
+
+      {/* Suyun köklere yükselişi */}
+      <Arrow x1={368} y1={684} x2={368} y2={618} />
+      <Arrow x1={296} y1={662} x2={300} y2={612} />
+      <Arrow x1={442} y1={662} x2={438} y2={612} />
+      {[[368, 640, -150, 0], [362, 650, -130, 1.2], [300, 612, -100, 0.5], [438, 612, -110, 1.7]].map(([x, y, up, d], i) => (
         <path key={i} className="sp-rise" d={`M${x} ${y - 7}C${x + 4} ${y - 2} ${x + 4} ${y + 3} ${x} ${y + 3}C${x - 4} ${y + 3} ${x - 4} ${y - 2} ${x} ${y - 7}Z`} fill={C.waterLight} stroke="#fff" strokeWidth="1" style={{ '--up': `${up}px`, animationDelay: `${d}s` }} />
       ))}
     </svg>
