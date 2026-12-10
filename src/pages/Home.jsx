@@ -107,8 +107,8 @@ export default function Home() {
       <section id="kutu" className="container-x scroll-mt-16 pb-16 lg:pb-28">
         <Reveal className="grid items-center gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           <div>
-            <h2 className="section-title">Kutudan çıkarmak çok kolay</h2>
-            <p className="mt-4 max-w-sm font-ui leading-relaxed text-ink/75">Bitkiniz saksısıyla birlikte, dik duran özel kutusunda gelir. Yeşil şeridi çekin, kapağı açın, bitkinizi alın.</p>
+            <h2 className="section-title">Kapınıza özenle gelir</h2>
+            <p className="mt-4 max-w-sm font-ui leading-relaxed text-ink/75">Her bitki, saksısına yerleştirilmiş olarak kendi kutusunda dik yolculuk eder. Kutu elinize ulaştığında tek yapmanız gereken yeşil şeridi çekmek; gerisini bitkiniz halleder.</p>
           </div>
           <PackScene />
         </Reveal>
