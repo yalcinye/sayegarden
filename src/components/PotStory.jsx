@@ -1,18 +1,20 @@
 import { useId } from 'react'
 
 // Ana sayfadaki "Sulamayı saksıya bırakın" adımlarının hareketli çizimleri.
-// Saye Plant saksısı: ortası basamaklı silindir, kil rengi, üstü pomza taşı, içinde şeflera.
-// FillScene: sulama kabıyla yandaki hazne ağzına su dökülür. DrinkScene: saksının kesiti; hazne suyu köklere yükselir.
-// Hareketler "azaltılmış hareket" tercihinde durur.
+// Saye saksısı: Bazalt Gri, düz silindir; alt üçte birde basamak (su haznesi), içte bej iç saksı,
+// arka solda iç saksının çentiği = su doldurma ağzı. İçinde deve tabanı (Monstera).
+// FillScene: sulama kabıyla çentikten su dökülür. DrinkScene: önü kesilmiş saksı; su kanaldan hazneye iner,
+// fitil bölmesinden toprağa ve köklere yükselir.
+// Hareketler her cihazda oynar (bilerek "azaltılmış hareket" kapısı yok).
 
 const C = {
-  bg: '#E3EADB', arch: '#EEF2E7', shadow: '#2B3A2A',
-  clay: '#C2683F', clayLight: '#D37E55', clayDark: '#A3532F', clayDeep: '#7E3E22',
-  cream: '#EFE6D6', creamDark: '#DCCFB9',
-  soil: '#5A3C2A', soilDark: '#3F2A1D', root: '#F1E4CC',
-  water: '#8EC5D8', waterLight: '#BFE0EA', waterDeep: '#5FA3BF',
-  leaf: ['#2C5631', '#386B3B', '#4A8449'], rib: '#A8CC97', stem: '#5E7B3E',
+  pot: '#5A5D60', potLight: '#74777A', potDark: '#45484B', potDeep: '#2C2E31',
+  liner: '#D5B892', linerDark: '#B9966F', linerDeep: '#A07D58',
+  soil: '#4B3324', soilDark: '#2E1F15',
+  water: '#8EC5D8', waterLight: '#C4E4EE', waterDeep: '#4F94B2',
+  stem: '#4F7A3E', stemLight: '#8DB271',
   can: '#1F3529', canLight: '#2F4C3B', brass: '#B8955A',
+  ink: '#1F2A22', cream: '#FBF7F0',
 }
 
 const CSS = `
@@ -22,94 +24,177 @@ const CSS = `
 @keyframes sp-pop{0%{transform:translate(0,0);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),-16px);opacity:0}}
 .sp-wave{animation:sp-wave 3.2s linear infinite}
 @keyframes sp-wave{to{transform:translateX(-120px)}}
-.sp-rise{animation:sp-rise 2.8s ease-in infinite;opacity:0}
-@keyframes sp-rise{0%{transform:translateY(0);opacity:0}18%{opacity:.95}100%{transform:translateY(var(--up));opacity:0}}
-.sp-sway{transform-box:fill-box;transform-origin:50% 100%;animation:sp-sway 6s ease-in-out infinite}
-@keyframes sp-sway{50%{transform:rotate(1.2deg)}}
+.sp-rise{animation:sp-rise 3s ease-in infinite;opacity:0}
+@keyframes sp-rise{0%{transform:translateY(0);opacity:0}15%{opacity:.95}100%{transform:translateY(var(--up));opacity:0}}
+.sp-sway{transform-box:fill-box;transform-origin:50% 100%;animation:sp-sway 7s ease-in-out infinite}
+@keyframes sp-sway{50%{transform:rotate(1deg)}}
 .sp-pulse{animation:sp-pulse 2.4s ease-in-out infinite}
 @keyframes sp-pulse{50%{opacity:.45;transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.sp-flow,.sp-pop,.sp-wave,.sp-rise,.sp-sway,.sp-pulse{animation:none}.sp-pop,.sp-rise{opacity:.9}}
 `
 
-// Bitki: geniş, oval, parlak yapraklı bir salon bitkisi (kauçuk benzeri).
-// [düğüm x, y, açı, ölçek, arka yaprak mı]
-const LEAVES = [
-  [352, 176, -4, 1.0, 0], [350, 214, -38, 0.92, 1], [354, 210, 34, 0.94, 1],
-  [326, 246, -62, 0.98, 0], [380, 238, 58, 1.0, 0], [300, 284, -30, 0.86, 1], [404, 278, 28, 0.88, 1],
-  [334, 300, -78, 0.9, 0], [370, 296, 76, 0.92, 0], [290, 330, -56, 0.8, 0], [414, 326, 54, 0.82, 0],
-  [340, 352, -96, 0.72, 0], [364, 350, 98, 0.74, 0],
+// ---------- Deve tabanı (Monstera) ----------
+// Yaprak ayası yerel koordinatta: sapın bağlandığı girinti (0,0), uç yukarıda (-y).
+const MB = 'M0 0C-22 16.5-66 0-66-49.5C-66-93.5-27.5-118.3 5.5-121C33-118.3 68.8-93.5 66-49.5C63.3 0 22 16.5 0 0Z'
+// Kenardan orta damara uzanan yırtıklar: [kenar x, y, iç x, y]
+const SLITS = [
+  [-72, -30, -14, -20], [-72, -61, -13, -50], [-62, -91, -11, -80], [-40, -113, -8, -100],
+  [74, -28, 17, -22], [74, -61, 16, -52], [64, -93, 14, -82], [42, -115, 11, -102],
 ]
-const LEAF = 'M0 0C30-8 46-58 4-118C-44-62-30-8 0 0Z'
-
-function Plant({ base = 432 }) {
-  return (
-    <g className="sp-sway">
-      <path d={`M352 ${base}C348 380 356 280 352 176`} stroke={C.stem} strokeWidth="7" fill="none" strokeLinecap="round" />
-      <path d={`M350 ${base}C336 400 312 360 300 284`} stroke={C.stem} strokeWidth="5" fill="none" strokeLinecap="round" />
-      <path d={`M354 ${base}C370 400 396 360 404 278`} stroke={C.stem} strokeWidth="5" fill="none" strokeLinecap="round" />
-      {[...LEAVES].sort((p, q) => q[4] - p[4]).map(([x, y, r, k, back], i) => (
-        <g key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`}>
-          <path d={LEAF} fill={back ? C.leaf[0] : C.leaf[1]} />
-          <path d="M0 0C30-8 46-58 4-118C14-70 12-30 0 0Z" fill={back ? C.leaf[0] : C.leaf[2]} opacity=".55" />
-          <path d="M0-2C2-40 4-80 4-114" stroke={C.rib} strokeOpacity={back ? 0.35 : 0.7} strokeWidth="2" fill="none" />
-          {!back && <path d="M-14-40C-20-60-18-80-8-96" stroke="#fff" strokeOpacity=".22" strokeWidth="4" fill="none" strokeLinecap="round" />}
-        </g>
-      ))}
-    </g>
-  )
+const HOLES = [[-31, -36, -25], [33, -40, 25], [-29, -67, -25], [31, -71, 25], [-22, -96, -30], [25, -99, 30]]
+const wedge = ([ex, ey, ix, iy]) => {
+  const dx = ix - ex, dy = iy - ey, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l
+  const p = (x, y, w) => [`${(x + nx * w).toFixed(1)} ${(y + ny * w).toFixed(1)}`, `${(x - nx * w).toFixed(1)} ${(y - ny * w).toFixed(1)}`]
+  const [a, b] = p(ex, ey, 6), [c, d] = p(ix, iy, 1.6)
+  return `M${a}L${c}L${d}L${b}Z`
 }
+const SLIT_PATHS = SLITS.map(wedge)
 
-// Saksının üstündeki pomza taşları.
-const PEBBLES = (() => {
-  let seed = 9
-  const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
-  const cols = ['#7B4A3A', '#94594A', '#5E382C', '#86513F']
-  return Array.from({ length: 46 }, () => {
-    const a = r() * Math.PI * 2, d = Math.sqrt(r())
-    return { x: Math.cos(a) * d, y: Math.sin(a) * d, s: 0.8 + r() * 0.5, c: cols[Math.floor(r() * cols.length)] }
-  }).sort((p, q) => p.y - q.y)
-})()
-
-function Backdrop({ g }) {
+function MonsteraDefs({ g }) {
   return (
     <>
-      <rect width="700" height="770" fill={C.bg} />
-      <path d="M150 770V318A200 200 0 0 1 550 318V770Z" fill={C.arch} />
-      <ellipse cx="352" cy="702" rx="176" ry="20" fill={C.shadow} opacity=".16" filter={`url(#${g}soft)`} />
+      <mask id={`${g}mon`} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-90" y="-140" width="180" height="170">
+        <rect x="-90" y="-140" width="180" height="170" fill="#fff" />
+        {SLIT_PATHS.map((d, i) => <path key={i} d={d} fill="#000" stroke="#000" strokeWidth="2.5" strokeLinejoin="round" />)}
+        {HOLES.map(([x, y, r], i) => <ellipse key={i} cx={x} cy={y} rx="7.5" ry="3.6" transform={`rotate(${r} ${x} ${y})`} fill="#000" />)}
+      </mask>
+      <linearGradient id={`${g}lf1`} x1="0" y1="1" x2=".8" y2="0"><stop offset="0" stopColor="#1F4426" /><stop offset=".55" stopColor="#2F6235" /><stop offset="1" stopColor="#4E8549" /></linearGradient>
+      <linearGradient id={`${g}lf0`} x1="0" y1="1" x2=".8" y2="0"><stop offset="0" stopColor="#173520" /><stop offset=".6" stopColor="#24502C" /><stop offset="1" stopColor="#3A6E3C" /></linearGradient>
     </>
   )
 }
 
-export function FillScene() {
-  const g = useId().replace(/:/g, '')
-  const cx = 350, top = 432
+function Leaf({ g, a: [x, y], r, s, sx, t }) {
   return (
-    <svg viewBox="0 0 700 770" className="h-full w-full" role="img" aria-label="Sulama kabıyla saksının yanındaki hazne ağzına su dökülüyor" preserveAspectRatio="xMidYMid slice">
-      <style>{CSS}</style>
-      <defs><filter id={`${g}soft`} x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="9" /></filter></defs>
-      <Backdrop g={g} />
+    <g transform={`translate(${x} ${y}) rotate(${r}) scale(${sx * s} ${s})`}>
+      <g mask={`url(#${g}mon)`}>
+        <path d={MB} fill={`url(#${g}lf${t})`} />
+        <path d={MB} fill="none" stroke="#0E2414" strokeOpacity=".35" strokeWidth="1.4" />
+        <path d="M-44-28C-54-58-46-88-16-108" stroke="#fff" strokeOpacity={t ? 0.1 : 0.05} strokeWidth="9" fill="none" strokeLinecap="round" />
+      </g>
+      <path d="M0-1C2-40 4-80 5.5-117" stroke="#C9DDB0" strokeOpacity={t ? 0.75 : 0.45} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+    </g>
+  )
+}
 
-      {/* Saksının alt ve üst gövdesi */}
-      <path d={`M214 560L220 680A130 20 0 0 0 480 680L486 560Z`} fill={C.clay} />
-      <path d="M410 560L486 560L480 680A130 20 0 0 1 410 697.7Z" fill={C.clayDark} />
-      <path d={`M200 ${top}L204 560A146 20 0 0 0 496 560L500 ${top}Z`} fill={C.clay} />
-      <path d={`M404 ${top + 18}L500 ${top}L496 560A146 20 0 0 1 404 578.6Z`} fill={C.clayDark} />
-      <path d={`M214 ${top + 14}L216 556`} stroke={C.clayLight} strokeWidth="7" strokeLinecap="round" opacity=".7" />
-      <path d="M214 562A136 17 0 0 0 486 562" stroke={C.clayDeep} strokeWidth="4" fill="none" opacity=".55" />
-
-      {/* Ağız: kenar, krem iç saksı, pomza */}
-      <ellipse cx={cx} cy={top} rx="150" ry="22" fill={C.clayLight} />
-      <ellipse cx={cx} cy={top + 1} rx="139" ry="18" fill={C.clayDeep} />
-      <ellipse cx={cx + 8} cy={top + 2} rx="126" ry="16" fill={C.cream} />
-      <ellipse cx={cx + 10} cy={top + 4} rx="116" ry="12.5" fill={C.soilDark} />
-      {PEBBLES.map((p, i) => (
-        <ellipse key={i} cx={(cx + 10 + p.x * 104).toFixed(1)} cy={(top + 4 + p.y * 9).toFixed(1)} rx={(7 * p.s).toFixed(1)} ry={(4.4 * p.s).toFixed(1)} fill={p.c} />
+// base: saptaki ortak dip noktası; leaves: [{ a: [x, y] bağlantı, r: açı, s: ölçek, sx: yandan görünüş, t: 0 arka / 1 ön }]
+function Monstera({ g, base: [bx, by], leaves, bud }) {
+  const pet = ({ a: [x, y] }) => `M${bx} ${by}C${bx + (x - bx) * 0.08} ${by - (by - y) * 0.62} ${x - (x - bx) * 0.3} ${y + 14} ${x} ${y}`
+  const back = leaves.filter((l) => !l.t), front = leaves.filter((l) => l.t)
+  return (
+    <g className="sp-sway">
+      {back.map((l, i) => <path key={`p${i}`} d={pet(l)} stroke="#3D6430" strokeWidth="8" fill="none" strokeLinecap="round" />)}
+      {back.map((l, i) => <Leaf key={`b${i}`} g={g} {...l} />)}
+      {front.map((l, i) => (
+        <g key={`q${i}`}>
+          <path d={pet(l)} stroke={C.stem} strokeWidth="9" fill="none" strokeLinecap="round" />
+          <path d={pet(l)} stroke={C.stemLight} strokeOpacity=".45" strokeWidth="2.5" fill="none" strokeLinecap="round" transform="translate(-2 0)" />
+        </g>
       ))}
-      {/* Açık hazne ağzı (hilal) */}
-      <path d={`M216 ${top - 6}Q222 ${top + 12} 246 ${top + 15}Q232 ${top + 2} 236 ${top - 12}Q220 ${top - 12} 216 ${top - 6}Z`} fill="#2A211C" />
-      <path d={`M222 ${top + 2}Q228 ${top + 10} 240 ${top + 12}`} stroke={C.waterLight} strokeWidth="2" fill="none" opacity=".8" />
+      {bud && (
+        <g transform={`translate(${bx + 6} ${by})`}>
+          <path d={`M0 0C4 -${bud * 0.5} 10 -${bud * 0.8} 14 -${bud}`} stroke={C.stem} strokeWidth="8" fill="none" strokeLinecap="round" />
+          <path d={`M14 -${bud}C26 -${bud + 30} 24 -${bud + 70} 12 -${bud + 96}C4 -${bud + 66} 4 -${bud + 30} 14 -${bud}Z`} fill="#7DAA5E" />
+          <path d={`M14 -${bud + 4}C18 -${bud + 36} 17 -${bud + 66} 12 -${bud + 92}`} stroke="#B9D69B" strokeWidth="2" fill="none" opacity=".7" />
+        </g>
+      )}
+      {front.map((l, i) => <Leaf key={`f${i}`} g={g} {...l} />)}
+    </g>
+  )
+}
 
-      <Plant base={top + 4} />
+// Matlık hissi veren ince doku.
+function GrainDef({ g }) {
+  return (
+    <filter id={`${g}grain`} x="0" y="0" width="1" height="1">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0" />
+    </filter>
+  )
+}
+
+// ---------- 1. adım: hazneyi doldurun ----------
+const P = { cx: 350, top: 452, rx: 155, ry: 26, step: 600, rx2: 146, bot: 686 }
+const ell = (cx, cy, rx, ry, t) => [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]
+const arcPts = (cx, cy, rx, ry, t1, t2, n = 10) => Array.from({ length: n + 1 }, (_, i) => ell(cx, cy, rx, ry, t1 + ((t2 - t1) * i) / n))
+const deg = (d) => (d * Math.PI) / 180
+// İç saksının arka solundaki çentik (dolum ağzı)
+const NOTCH = (() => {
+  const o = arcPts(P.cx, P.top + 3, 141, 23, deg(204), deg(232))
+  const i = arcPts(P.cx, P.top + 14, 131, 20.5, deg(232), deg(204))
+  return 'M' + [...o, ...i].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z'
+})()
+const NOTCH_EDGE = 'M' + arcPts(P.cx, P.top + 14, 131, 20.5, deg(206), deg(230)).map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')
+const [NX, NY] = ell(P.cx, P.top + 8, 136, 21.5, deg(218))
+
+const FILL_LEAVES = [
+  { a: [356, 258], r: -6, s: 1.42, sx: 0.95, t: 0 },
+  { a: [252, 300], r: -50, s: 1.3, sx: 0.78, t: 0 },
+  { a: [458, 292], r: 46, s: 1.36, sx: 0.78, t: 0 },
+  { a: [214, 388], r: -86, s: 1.1, sx: 0.58, t: 1 },
+  { a: [494, 384], r: 84, s: 1.14, sx: 0.58, t: 1 },
+  { a: [302, 372], r: -24, s: 1.02, sx: 0.9, t: 1 },
+  { a: [408, 366], r: 28, s: 1.06, sx: 0.88, t: 1 },
+]
+const SPECKS = (() => {
+  let s = 11
+  const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
+  return Array.from({ length: 70 }, () => {
+    const a = r() * Math.PI * 2, d = Math.sqrt(r())
+    return [P.cx + Math.cos(a) * d * 120, P.top + 9 + Math.sin(a) * d * 17, 0.8 + r() * 1.6, r() > 0.75]
+  })
+})()
+
+export function FillScene() {
+  const g = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { cx, top, rx, ry, step, rx2, bot } = P
+  const upper = `M${cx - rx} ${top}L${cx - rx + 2} ${step}A${rx - 2} ${ry} 0 0 0 ${cx + rx - 2} ${step}L${cx + rx} ${top}Z`
+  const lower = `M${cx - rx2} ${step - 6}V${bot - 10}Q${cx - rx2} ${bot} ${cx - rx2 + 12} ${bot + 4}A${rx2 - 12} ${ry - 3} 0 0 0 ${cx + rx2 - 12} ${bot + 4}Q${cx + rx2} ${bot} ${cx + rx2} ${bot - 10}V${step - 6}Z`
+  return (
+    <svg viewBox="0 0 700 770" className="h-full w-full" role="img" aria-label="Sulama kabıyla saksının arka solundaki dolum ağzına su dökülüyor" preserveAspectRatio="xMidYMid slice">
+      <style>{CSS}</style>
+      <defs>
+        <MonsteraDefs g={g} />
+        <GrainDef g={g} />
+        <linearGradient id={`${g}wall`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F4EFE7" /><stop offset="1" stopColor="#E4DCCF" /></linearGradient>
+        <linearGradient id={`${g}oak`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D8BC95" /><stop offset="1" stopColor="#C4A178" /></linearGradient>
+        <linearGradient id={`${g}body`} x1="0" x2="1"><stop offset="0" stopColor="#3E4144" /><stop offset=".16" stopColor="#6D7073" /><stop offset=".38" stopColor="#606366" /><stop offset=".72" stopColor="#4E5154" /><stop offset="1" stopColor="#323437" /></linearGradient>
+        <radialGradient id={`${g}in`} cx=".5" cy=".2" r=".8"><stop offset="0" stopColor="#3A3D40" /><stop offset="1" stopColor="#1E2022" /></radialGradient>
+        <radialGradient id={`${g}soil`} cx=".5" cy=".4" r=".7"><stop offset="0" stopColor="#523828" /><stop offset="1" stopColor="#2A1B12" /></radialGradient>
+        <linearGradient id={`${g}light`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <filter id={`${g}soft`} x="-30%" y="-150%" width="160%" height="400%"><feGaussianBlur stdDeviation="10" /></filter>
+        <filter id={`${g}s3`} x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="3" /></filter>
+        <clipPath id={`${g}potc`}><path d={upper} /><path d={lower} /></clipPath>
+      </defs>
+
+      {/* Oda: duvar, pencere ışığı, meşe masa */}
+      <rect width="700" height="770" fill={`url(#${g}wall)`} />
+      <path d="M0 0H260L120 640H0Z" fill={`url(#${g}light)`} opacity=".5" />
+      <rect y="628" width="700" height="142" fill={`url(#${g}oak)`} />
+      <path d="M0 628H700" stroke="#fff" strokeOpacity=".55" strokeWidth="2" />
+      {[668, 702, 741].map((y, i) => <path key={y} d={`M0 ${y}C160 ${y - 6} 300 ${y + 5} 460 ${y - 2}S640 ${y + 4} 700 ${y}`} stroke="#A9865C" strokeOpacity={0.22 - i * 0.04} strokeWidth="1.5" fill="none" />)}
+      <ellipse cx={cx + 18} cy={bot + 16} rx="176" ry="22" fill="#2E2219" opacity=".32" filter={`url(#${g}soft)`} />
+
+      {/* Saksı gövdesi: alt hazne, basamak, üst gövde */}
+      <path d={lower} fill={`url(#${g}body)`} />
+      <path d={`M${cx - rx2} ${step + 4}A${rx2} ${ry - 2} 0 0 0 ${cx + rx2} ${step + 4}`} stroke="#000" strokeOpacity=".35" strokeWidth="8" fill="none" filter={`url(#${g}s3)`} clipPath={`url(#${g}potc)`} />
+      <path d={upper} fill={`url(#${g}body)`} />
+      <path d={`M${cx - rx + 2} ${step - 1}A${rx - 2} ${ry} 0 0 0 ${cx + rx - 2} ${step - 1}`} stroke="#fff" strokeOpacity=".12" strokeWidth="1.5" fill="none" />
+      <rect x={cx - rx} y={top - ry} width={rx * 2} height={bot - top + ry * 2} clipPath={`url(#${g}potc)`} filter={`url(#${g}grain)`} />
+      <path d={`M${cx - rx + 22} ${top + 30}V${step - 10}`} stroke="#fff" strokeOpacity=".07" strokeWidth="18" strokeLinecap="round" />
+
+      {/* Ağız: dış kenar, koyu iç duvar, bej iç saksı, toprak */}
+      <ellipse cx={cx} cy={top} rx={rx} ry={ry} fill={C.potLight} />
+      <ellipse cx={cx} cy={top + 1} rx={rx - 7} ry={ry - 1.5} fill={`url(#${g}in)`} />
+      <ellipse cx={cx} cy={top + 3} rx="141" ry="23" fill={C.liner} />
+      <ellipse cx={cx} cy={top + 5} rx="133" ry="21" fill={C.linerDark} />
+      <ellipse cx={cx} cy={top + 9} rx="128" ry="19" fill={`url(#${g}soil)`} />
+      {SPECKS.map(([x, y, r, light], i) => <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={light ? '#EDE5D8' : '#6E4C35'} opacity={light ? 0.8 : 0.6} />)}
+      {/* Dolum ağzı: iç saksının çentiği */}
+      <path d={NOTCH} fill="#151618" />
+      <path d={NOTCH_EDGE} stroke={C.linerDeep} strokeWidth="2.5" fill="none" />
+      <path d={`M${NX - 10} ${NY + 1}q10 4 20 0`} stroke={C.waterLight} strokeWidth="2" fill="none" opacity=".8" />
+
+      <Monstera g={g} base={[cx + 2, top + 8]} leaves={FILL_LEAVES} bud={96} />
 
       {/* Sulama kabı */}
       <g transform="rotate(24 128 268)">
@@ -122,58 +207,40 @@ export function FillScene() {
       <path d="M182 330L238 340L240 348L178 346Z" fill={C.can} />
       <path d="M236 338L246 336L248 350L238 350Z" fill={C.brass} />
 
-      {/* Akan su ve sıçrayan damlalar */}
-      <path d={`M246 344C254 368 246 396 234 ${top - 2}`} stroke={C.water} strokeWidth="8" fill="none" strokeLinecap="round" opacity=".55" />
-      <path className="sp-flow" d={`M246 344C254 368 246 396 234 ${top - 2}`} stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      {/* Çentiğe akan su */}
+      <path d={`M246 344C252 372 ${NX + 4} 396 ${NX} ${NY}`} stroke={C.water} strokeWidth="8" fill="none" strokeLinecap="round" opacity=".6" />
+      <path className="sp-flow" d={`M246 344C252 372 ${NX + 4} 396 ${NX} ${NY}`} stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" />
       {[[-10, 0], [8, 0.35], [-2, 0.7], [14, 0.2]].map(([dx, d], i) => (
-        <circle key={i} className="sp-pop" cx={232 + dx / 2} cy={top - 2} r={2.6} fill={C.waterLight} style={{ '--dx': `${dx}px`, animationDelay: `${d}s` }} />
+        <circle key={i} className="sp-pop" cx={NX + dx / 2} cy={NY - 2} r={2.6} fill={C.waterLight} style={{ '--dx': `${dx}px`, animationDelay: `${d}s` }} />
       ))}
     </svg>
   )
 }
 
-// ---- 2. adım: saksının önden kesilmiş yakın planı ----
+// ---------- 2. adım: önü kesilmiş saksı ----------
+const CX = 350
+const K = 0.11 // elips basıklığı
+// Dış saksı kesit profili (U) ve iç yüzeyi
+const OUTER = `M50 232L52 520L62 528V686Q62 712 88 712H612Q638 712 638 686V528L648 520L650 232Z`
+const INNER = `M62 232L64 514L75 523V678Q75 700 97 700H603Q625 700 625 678V523L636 514L638 232Z`
+// İç saksı: duvarlar ve ortada aşağı sarkan fitil bölmesi
+const LINER_OUT = `M84 246L100 556Q100 572 116 572H294V684Q294 694 304 694H396Q406 694 406 684V572H584Q600 572 600 556L616 246Z`
+const LINER_IN = `M92 246L108 553Q108 564 119 564H302V678Q302 686 310 686H390Q398 686 398 678V564H581Q592 564 592 553L608 246Z`
+const SOIL_TOP = 300, WATER = 612
+
 const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
-const CX = 370
-// Dış saksı (basamaklı): [y, yarıçap]. İç yüzey 14 birim içeride.
-const OUT = { y0: 250, r0: 270, y1: 500, r1: 264, r2: 244, y2: 690, r3: 236 }
-const IN = { y0: 250, r0: 256, y1: 514, r1: 250, r2: 230, y2: 676, r3: 222 }
-const K = 0.15 // perspektif (elips basıklığı)
-
-// Basamaklı U profili + üstte arka yarım elips.
-function potPath(p, cap = true) {
-  const rad = 26
-  const L = (r) => CX - r, R = (r) => CX + r
-  return [
-    `M${L(p.r0)} ${p.y0}L${L(p.r1)} ${p.y1}H${L(p.r2)}L${L(p.r3)} ${p.y2 - rad}`,
-    `Q${L(p.r3)} ${p.y2} ${L(p.r3) + rad} ${p.y2}H${R(p.r3) - rad}Q${R(p.r3)} ${p.y2} ${R(p.r3)} ${p.y2 - rad}`,
-    `L${R(p.r2)} ${p.y1}H${R(p.r1)}L${R(p.r0)} ${p.y0}`,
-    cap ? `A${p.r0} ${p.r0 * K} 0 0 0 ${L(p.r0)} ${p.y0}Z` : 'Z',
-  ].join('')
-}
-// İç saksı (krem): ortasında fitil kuyusu olan U.
-function linerPath(rt, rb, top, bot, well, wbot, rad = 12) {
-  return `M${CX - rt} ${top}L${CX - rb} ${bot - rad}Q${CX - rb} ${bot} ${CX - rb + rad} ${bot}H${CX - well}V${wbot}H${CX + well}V${bot}H${CX + rb - rad}Q${CX + rb} ${bot} ${CX + rb} ${bot - rad}L${CX + rt} ${top}A${rt} ${rt * K} 0 0 0 ${CX - rt} ${top}Z`
-}
-const LINER = linerPath(234, 190, 262, 600, 30, 648)
-const LINER_IN = linerPath(226, 183, 262, 592, 22, 640, 9)
-const SOIL_TOP = 292, WATER = 530
-
-// Toprak dokusu: hindistan cevizi lifi gibi kısa çizgiler ve perlit taneleri.
 const FIBERS = (() => {
   const r = rng(5), out = []
-  for (let i = 0; i < 420; i++) {
-    const x = 140 + r() * 460, y = SOIL_TOP + r() * 360, a = r() * Math.PI, l = 3 + r() * 8
-    out.push({ d: `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`, c: ['#7C5236', '#8E6143', '#4B3020', '#6A442D'][i % 4], o: 0.45 + r() * 0.45 })
+  for (let i = 0; i < 520; i++) {
+    const x = 96 + r() * 510, y = SOIL_TOP + r() * 390, a = r() * Math.PI, l = 3 + r() * 8
+    out.push({ d: `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`, c: ['#7C5236', '#8E6143', '#3F2819', '#6A442D'][i % 4], o: 0.4 + r() * 0.45 })
   }
   return out
 })()
 const PERLITE = (() => {
   const r = rng(13)
-  return Array.from({ length: 60 }, () => ({ x: 150 + r() * 440, y: SOIL_TOP + 14 + r() * 330, r: 1.2 + r() * 2.2 }))
+  return Array.from({ length: 70 }, () => ({ x: 104 + r() * 490, y: SOIL_TOP + 12 + r() * 370, r: 1.2 + r() * 2.4 }))
 })()
-
-// Kökler: dallanarak aşağı inen ana kökler ve ince saçak kökler.
 const ROOT_PATHS = (() => {
   const r = rng(21), out = []
   const grow = (x, y, ang, len, w, depth) => {
@@ -184,11 +251,9 @@ const ROOT_PATHS = (() => {
     const n = depth > 2 ? 2 : 2 + Math.floor(r() * 2)
     for (let i = 0; i < n; i++) grow(ex, ey, ang + (r() - 0.5) * 1.3, len * (0.62 + r() * 0.2), Math.max(0.7, w * 0.62), depth - 1)
   }
-  const base = [[1.95, 70], [1.75, 78], [1.57, 82], [1.4, 78], [1.2, 70], [2.25, 56], [0.9, 56]]
-  base.forEach(([a, l]) => grow(CX + (r() - 0.5) * 16, SOIL_TOP + 14, a, l, 4.2, 4))
-  out.push({ d: `M${CX} ${SOIL_TOP + 10}C${CX - 6} 420 ${CX + 8} 520 ${CX - 2} 636`, w: 4.6 })
-  out.push({ d: `M${CX - 2} 600C${CX - 10} 614 ${CX - 14} 626 ${CX - 12} 638`, w: 1.6 })
-  out.push({ d: `M${CX} 590C${CX + 10} 606 ${CX + 14} 622 ${CX + 12} 638`, w: 1.6 })
+  ;[[2.05, 72], [1.8, 82], [1.57, 86], [1.34, 82], [1.1, 72], [2.4, 60], [0.75, 60]].forEach(([a, l]) => grow(CX + (r() - 0.5) * 16, SOIL_TOP + 14, a, l, 4.4, 4))
+  out.push({ d: `M${CX} ${SOIL_TOP + 10}C${CX - 8} 430 ${CX + 10} 540 ${CX - 2} 676`, w: 5 })
+  ;[[600, -12], [622, 12], [646, -10], [662, 9]].forEach(([y, dx]) => out.push({ d: `M${CX - 1} ${y}C${CX + dx * 0.6} ${y + 10} ${CX + dx} ${y + 18} ${CX + dx * 1.3} ${y + 26}`, w: 1.6 }))
   return out
 })()
 
@@ -198,13 +263,25 @@ function Arrow({ x1, y1, x2, y2, delay = 0 }) {
   const d = `M${x1} ${y1}L${x2} ${y2}M${h(0.55)}L${x2} ${y2}L${h(-0.55)}`
   return (
     <g className="sp-pulse" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ animationDelay: `${delay}s` }}>
-      <path d={d} stroke="#2F6F86" strokeOpacity=".35" strokeWidth="7" />
+      <path d={d} stroke="#2F6F86" strokeOpacity=".4" strokeWidth="7" />
       <path d={d} stroke="#fff" strokeWidth="3.2" />
     </g>
   )
 }
 
-// Uzun ağızlı bakır sulama kabı (sol üst köşeden giriyor).
+// Etiket: noktadan çizgiyle krem renkli kapsüle.
+function Label({ at: [px, py], to: [tx, ty], text, end }) {
+  const w = text.length * 13.2 + 34, x = end ? tx - w : tx
+  return (
+    <g>
+      <path d={`M${px} ${py}L${end ? tx : tx} ${ty}`} stroke={C.cream} strokeWidth="2" strokeOpacity=".9" />
+      <circle cx={px} cy={py} r="5" fill={C.cream} stroke={C.ink} strokeOpacity=".25" />
+      <rect x={x} y={ty - 21} width={w} height="42" rx="21" fill={C.cream} fillOpacity=".96" />
+      <text x={x + w / 2} y={ty + 8} textAnchor="middle" fontFamily="DM Sans, ui-sans-serif, sans-serif" fontSize="23" fontWeight="600" fill={C.ink}>{text}</text>
+    </g>
+  )
+}
+
 function CopperCan({ g }) {
   return (
     <g>
@@ -221,85 +298,108 @@ function CopperCan({ g }) {
   )
 }
 
+const DRINK_LEAVES = [
+  { a: [210, 40], r: -48, s: 1.35, sx: 0.8, t: 0 },
+  { a: [500, 30], r: 46, s: 1.4, sx: 0.8, t: 0 },
+  { a: [262, 150], r: -24, s: 1.1, sx: 0.85, t: 1 },
+  { a: [452, 140], r: 28, s: 1.15, sx: 0.85, t: 1 },
+]
+
 export function DrinkScene() {
-  const g = useId().replace(/:/g, '')
-  const outerCap = `M${CX - OUT.r0} ${OUT.y0}A${OUT.r0} ${OUT.r0 * K} 0 0 1 ${CX + OUT.r0} ${OUT.y0}A${OUT.r0} ${OUT.r0 * K} 0 0 0 ${CX - OUT.r0} ${OUT.y0}ZM${CX - IN.r0} ${IN.y0}A${IN.r0} ${IN.r0 * K} 0 0 1 ${CX + IN.r0} ${IN.y0}A${IN.r0} ${IN.r0 * K} 0 0 0 ${CX - IN.r0} ${IN.y0}Z`
-  const pebbles = PEBBLES.filter((p) => p.y < 0.15)
+  const g = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const RO = 300, RI = 288
+  const rimBack = `M${CX - RO} 232A${RO} ${RO * K} 0 0 1 ${CX + RO} 232L${CX + RI} 232A${RI} ${RI * K} 0 0 0 ${CX - RI} 232Z`
+  const innerBack = `M${CX - RI} 232A${RI} ${RI * K} 0 0 1 ${CX + RI} 232Z`
+  const stream = `M126 224C104 236 76 250 72 300C70 400 78 500 84 ${WATER}`
   return (
-    <svg viewBox="0 0 700 770" className="h-full w-full" role="img" aria-label="Saksının kesiti: yandaki kanaldan dökülen su hazneye iner, oradan köklere yükselir" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 700 770" className="h-full w-full" role="img" aria-label="Saksının kesiti: dolum kanalından dökülen su alttaki hazneye iner, fitil bölmesinden toprağa ve köklere yükselir" preserveAspectRatio="xMidYMid slice">
       <style>{CSS}</style>
       <defs>
+        <MonsteraDefs g={g} />
         <linearGradient id={`${g}wall`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3EEE6" /><stop offset="1" stopColor="#E6DED2" /></linearGradient>
-        <linearGradient id={`${g}floor`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D9CFC0" /><stop offset="1" stopColor="#E8E0D3" /></linearGradient>
-        <radialGradient id={`${g}inside`} cx=".5" cy=".35" r=".7"><stop offset="0" stopColor="#B1603A" /><stop offset="1" stopColor="#7E3B1E" /></radialGradient>
-        <linearGradient id={`${g}water`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A9D7E6" stopOpacity=".95" /><stop offset="1" stopColor="#5E9FBA" stopOpacity=".95" /></linearGradient>
-        <linearGradient id={`${g}soil`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3A2417" /><stop offset=".5" stopColor="#5C3B27" /><stop offset="1" stopColor="#3A2417" /></linearGradient>
-        <linearGradient id={`${g}cut`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#CB774E" /><stop offset=".5" stopColor="#C46B42" /><stop offset="1" stopColor="#B65F38" /></linearGradient>
+        <linearGradient id={`${g}oak`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D8BC95" /><stop offset="1" stopColor="#C4A178" /></linearGradient>
+        <linearGradient id={`${g}cutf`} x1="0" x2="1"><stop offset="0" stopColor="#6A6D70" /><stop offset=".5" stopColor="#5E6164" /><stop offset="1" stopColor="#525558" /></linearGradient>
+        <linearGradient id={`${g}inside`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3B3E41" /><stop offset="1" stopColor="#24262A" /></linearGradient>
+        <linearGradient id={`${g}water`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A9D7E6" stopOpacity=".95" /><stop offset="1" stopColor="#4F94B2" stopOpacity=".95" /></linearGradient>
+        <linearGradient id={`${g}soil`} x1="0" x2="1"><stop offset="0" stopColor="#35211A" /><stop offset=".5" stopColor="#573A27" /><stop offset="1" stopColor="#35211A" /></linearGradient>
+        <linearGradient id={`${g}wet`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1C3A4A" stopOpacity="0" /><stop offset="1" stopColor="#1C3A4A" stopOpacity=".55" /></linearGradient>
+        <linearGradient id={`${g}lin`} x1="0" x2="1"><stop offset="0" stopColor="#DCC29E" /><stop offset="1" stopColor="#C9A97F" /></linearGradient>
         <linearGradient id={`${g}cu`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E0A061" /><stop offset=".55" stopColor="#B8712F" /><stop offset="1" stopColor="#8A5224" /></linearGradient>
         <filter id={`${g}blur`} x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="10" /></filter>
-        <clipPath id={`${g}in`}><path d={potPath(IN)} /></clipPath>
+        <clipPath id={`${g}inc`}><path d={INNER} /></clipPath>
         <clipPath id={`${g}soilc`}><path d={LINER_IN} /></clipPath>
       </defs>
 
-      {/* Oda: duvar, zemin, gölge */}
+      {/* Oda */}
       <rect width="700" height="770" fill={`url(#${g}wall)`} />
-      <rect y="600" width="700" height="170" fill={`url(#${g}floor)`} />
-      <path d="M0 600H700" stroke="#fff" strokeOpacity=".6" strokeWidth="2" />
-      <ellipse cx={CX} cy="694" rx="250" ry="22" fill="#3B2A1E" opacity=".28" filter={`url(#${g}blur)`} />
+      <rect y="640" width="700" height="130" fill={`url(#${g}oak)`} />
+      <path d="M0 640H700" stroke="#fff" strokeOpacity=".55" strokeWidth="2" />
+      <ellipse cx={CX} cy="712" rx="300" ry="20" fill="#2E2219" opacity=".3" filter={`url(#${g}blur)`} />
 
-      {/* Dış saksı: kesik yüz (U), arka iç duvar ve ağız */}
-      <path d={potPath(OUT)} fill={`url(#${g}cut)`} />
-      <path d={outerCap} fill="#D98E66" fillRule="evenodd" />
-      <path d={potPath(IN)} fill={`url(#${g}inside)`} />
+      {/* Dış saksı: kesik duvar, iç arka duvar, arka ağız */}
+      <path d={OUTER} fill={`url(#${g}cutf)`} />
+      <path d={INNER} fill={`url(#${g}inside)`} />
+      <path d={rimBack} fill="#7D8083" />
+      <path d={innerBack} fill="#2F3235" />
+      {/* basamağın iç tarafı */}
+      <path d="M64 514L75 523M636 514L625 523" stroke="#1A1B1D" strokeOpacity=".6" strokeWidth="2" />
 
       {/* Hazne suyu */}
-      <g clipPath={`url(#${g}in)`}>
-        <ellipse cx={CX} cy={WATER} rx="236" ry={236 * K} fill="#CBE9F2" />
-        <rect x="100" y={WATER} width="540" height="180" fill={`url(#${g}water)`} />
-        <g className="sp-wave"><path d={`M100 ${WATER + 2}q15-5 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V${WATER + 8}H100Z`} fill="#fff" opacity=".45" /></g>
-        {[[160, 600, 3], [585, 590, 2.6], [250, 660, 2.4], [500, 664, 2.8], [600, 640, 2], [150, 560, 1.8], [460, 642, 1.6]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" fillOpacity=".7" />)}
-        <path d="M200 650q20-6 40 0t40 0M430 656q20-6 40 0t40 0" stroke="#fff" strokeOpacity=".35" strokeWidth="2" fill="none" />
+      <g clipPath={`url(#${g}inc)`}>
+        <ellipse cx={CX} cy={WATER} rx="276" ry={276 * K} fill="#CFEAF2" />
+        <rect x="60" y={WATER} width="580" height="110" fill={`url(#${g}water)`} />
+        <g className="sp-wave"><path d={`M60 ${WATER + 2}q15-5 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V${WATER + 8}H60Z`} fill="#fff" opacity=".45" /></g>
+        {[[130, 668, 3], [592, 660, 2.6], [220, 684, 2.4], [480, 686, 2.8], [560, 640, 2], [150, 636, 1.8], [446, 650, 1.6]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" fillOpacity=".7" />)}
       </g>
 
-      {/* Kanala dökülen su */}
-      <path d={`M126 224C128 360 150 460 156 ${WATER}`} stroke="#A9D7E6" strokeWidth="9" fill="none" strokeLinecap="round" opacity=".75" />
-      <path className="sp-flow" d={`M126 224C128 360 150 460 156 ${WATER}`} stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      {/* Dolum kanalından inen su */}
+      <path d={stream} stroke="#A9D7E6" strokeWidth="9" fill="none" strokeLinecap="round" opacity=".8" />
+      <path className="sp-flow" d={stream} stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" />
       {[[-8, 0], [7, 0.3], [-3, 0.6], [11, 0.15]].map(([dx, d], i) => (
-        <circle key={i} className="sp-pop" cx={156 + dx / 2} cy={WATER} r="2.6" fill="#fff" style={{ '--dx': `${dx}px`, animationDelay: `${d}s` }} />
+        <circle key={i} className="sp-pop" cx={84 + dx / 2} cy={WATER} r="2.6" fill="#fff" style={{ '--dx': `${dx}px`, animationDelay: `${d}s` }} />
       ))}
 
-      {/* İç saksı (krem) ve toprak */}
-      <path d={LINER} fill="#F1E8D8" />
-      <path d={`M${CX - 234} 262A234 ${234 * K} 0 0 1 ${CX + 234} 262A234 ${234 * K} 0 0 0 ${CX - 234} 262ZM${CX - 226} 262A226 ${226 * K} 0 0 1 ${CX + 226} 262A226 ${226 * K} 0 0 0 ${CX - 226} 262Z`} fill="#FBF6EC" fillRule="evenodd" />
-      <path d={LINER_IN} fill="#D6C7AE" />
+      {/* İç saksı: arka kenar, toprak yüzü, kesik duvar */}
+      <ellipse cx={CX} cy="246" rx="282" ry={282 * K} fill={C.liner} />
+      <ellipse cx={CX} cy="248" rx="262" ry={262 * K} fill="#BE9B75" />
+      <ellipse cx={CX} cy={SOIL_TOP} rx="252" ry={252 * K} fill="#4A3223" />
+      <path d={LINER_OUT} fill={`url(#${g}lin)`} />
+      {/* sağdaki kenar kesiti (solda dolum ağzı açık) */}
+      <path d="M592 240H636V250H592Z" fill={`url(#${g}lin)`} />
+      <path d="M592 240H636" stroke="#fff" strokeOpacity=".5" strokeWidth="1.5" />
+
       <g clipPath={`url(#${g}soilc)`}>
-        {/* Toprağın üst yüzü (arka yarım) ve pomza */}
-        <ellipse cx={CX} cy={SOIL_TOP} rx="226" ry={226 * K} fill="#4A3224" />
-        {pebbles.map((p, i) => (
-          <ellipse key={i} cx={(CX + p.x * 214).toFixed(1)} cy={(SOIL_TOP - 2 + p.y * 30).toFixed(1)} rx={(8 * p.s).toFixed(1)} ry={(5 * p.s).toFixed(1)} fill={p.c} />
-        ))}
-        {/* Kesik toprak yüzü */}
-        <rect x="140" y={SOIL_TOP} width="460" height="360" fill={`url(#${g}soil)`} />
+        <rect x="90" y={SOIL_TOP} width="520" height="400" fill={`url(#${g}soil)`} />
         {FIBERS.map((q, i) => <path key={i} d={q.d} stroke={q.c} strokeOpacity={q.o} strokeWidth="1.3" strokeLinecap="round" />)}
         {PERLITE.map((p, i) => <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(1)} fill="#EFE8DC" opacity=".85" />)}
+        {/* fitil bölmesinde ıslak toprak */}
+        <rect x="296" y="560" width="108" height="130" fill={`url(#${g}wet)`} />
         {ROOT_PATHS.map((q, i) => <path key={`s${i}`} d={q.d} stroke="#1E120A" strokeOpacity=".35" strokeWidth={q.w + 1.6} fill="none" strokeLinecap="round" />)}
         {ROOT_PATHS.map((q, i) => <path key={i} d={q.d} stroke="#EFE2C8" strokeWidth={q.w} fill="none" strokeLinecap="round" />)}
-        {/* Pomza katmanının kesiti */}
-        {Array.from({ length: 30 }, (_, i) => <ellipse key={`p${i}`} cx={150 + i * 15.5} cy={SOIL_TOP + 4 + (i % 3) * 2} rx={8 - (i % 2) * 2} ry="5.5" fill={['#7B4A3A', '#94594A', '#5E382C'][i % 3]} />)}
+        {/* yükselen su */}
+        {[[CX - 30, 0], [CX + 24, 0.7], [CX - 4, 1.4], [CX + 34, 2.1], [CX - 40, 2.6]].map(([x, d], i) => (
+          <circle key={i} className="sp-rise" cx={x} cy="672" r="4" fill="#A9D7E6" style={{ '--up': `-${300 + (i % 3) * 40}px`, animationDelay: `${d}s` }} />
+        ))}
       </g>
-      {/* Fitil kuyusundaki delikler */}
-      {[612, 628].map((y) => [CX - 26, CX + 22].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="4" height="9" rx="2" fill="#5E9FBA" />))}
+      {/* fitil bölmesinin su giriş delikleri */}
+      {[604, 626, 648, 668].map((y) => [294, 398].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="8" height="10" rx="3" fill={y > WATER ? '#7FBCD3' : '#2B2D30'} />))}
+      <path d={LINER_OUT} fill="none" stroke="#8E6E4C" strokeOpacity=".35" strokeWidth="1.2" />
 
       {/* Sudan köklere oklar */}
-      <Arrow x1={152} y1={662} x2={196} y2={614} />
-      <Arrow x1={588} y1={662} x2={544} y2={614} delay={0.6} />
-      <Arrow x1={290} y1={672} x2={290} y2={614} delay={1.2} />
-      <Arrow x1={450} y1={672} x2={450} y2={614} delay={1.8} />
+      <Arrow x1={232} y1={672} x2={282} y2={640} />
+      <Arrow x1={468} y1={672} x2={418} y2={640} delay={0.6} />
+      <Arrow x1={CX} y1={560} x2={CX} y2={470} delay={1.2} />
 
-      {/* Bitki: yakın plan, yaprakların altı görünür */}
-      <g transform={`translate(${CX} ${SOIL_TOP}) scale(1.55) translate(-352 -432)`}><Plant base={432} /></g>
+      {/* Bitki */}
+      <Monstera g={g} base={[CX, SOIL_TOP + 4]} leaves={DRINK_LEAVES} />
 
       <CopperCan g={g} />
+
+      {/* Etiketler */}
+      <Label at={[80, 420]} to={[118, 420]} text="Dolum kanalı" />
+      <Label at={[596, 440]} to={[578, 380]} text="İç saksı" end />
+      <Label at={[CX, 640]} to={[CX - 104, 738]} text="Fitil bölmesi" />
+      <Label at={[560, 676]} to={[640, 738]} text="Su haznesi" end />
     </svg>
   )
 }
