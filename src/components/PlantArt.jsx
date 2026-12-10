@@ -59,6 +59,15 @@ export function stemCount(p) {
 }
 const family = (p) => (p?.name || '').replace(/\s*\((Orta|Büyük)\)$/, '')
 
+// Saksısıyla birlikte yaklaşık boy (cm). "Odanızda görün" bitkiyi bu boya sabitler.
+const HEIGHTS = {
+  monstera: [75, 110], sansevieria: [70, 100], zamia: [65, 95], schefflera: [90, 140], areca: [110, 160], peace: [60, 85],
+  yucca: [100, 150], marginata: [100, 160], compacta: [90, 140], pothos: [45, 70], strelitzia: [110, 170], alocasia: [90, 140],
+  lyrata: [100, 160], pachira: [90, 140],
+}
+export const plantHeightCm = (p) => HEIGHTS[plantKind(p)][p?.size === 'Büyük' ? 1 : 0]
+const GLOSS = { zamia: 1, compacta: 1, lyrata: 0.9, alocasia: 0.8, pothos: 0.7, monstera: 0.7, peace: 0.6 }
+
 const PAL = {
   deep: ['#1E3D27', '#3B6942'], green: ['#2A5A34', '#4F8A48'], fresh: ['#3F7A36', '#7DAE52'], palm: ['#5A8A35', '#A3C25C'],
   sword: ['#243F2C', '#4C7451'], glossy: ['#163420', '#3A6A3E'], gold: ['#4C8A3C', '#8DB858'],
@@ -70,9 +79,15 @@ const KIND_PAL = {
 
 // Bir yaprak: konum, açı (dikeyden, derece), uzunluk, biçim.
 function Leaf({ id, x, y, a, len, sh, w, back, vein = true, mask, k }) {
+  const h = Math.abs(Math.round(x * 7 + y * 3 + a * 11))
+  const tone = h % 3
+  const sq = 0.58 + ((h * 37) % 43) / 100
+  const d = shape(sh, w)
+  const m = mask ? `url(#${mask})` : undefined
   return (
-    <g transform={`translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(len / 100)})`}>
-      <path d={shape(sh, w)} fill={`url(#${id}${back ? 'b' : 'f'})`} mask={mask ? `url(#${mask})` : undefined} />
+    <g transform={`translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f((len / 100) * sq)} ${f(len / 100)})`}>
+      <path d={d} fill={`url(#${id}${back ? 'b' : 'f'}${tone})`} stroke={`url(#${id}e)`} strokeWidth="0.9" mask={m} />
+      {!back && <path d={d} fill={`url(#${id}g)`} mask={m} />}
       {vein && <path d="M0 -3Q1.5 -50 0 -95" stroke={`url(#${id}v)`} strokeWidth="1.6" fill="none" />}
       {k}
     </g>
@@ -86,11 +101,11 @@ function monstera(r, n, id, mask) {
   const back = [], front = [], stems = []
   const count = 7 + n * 2
   for (let i = 0; i < count; i++) {
-    const a = -50 + (100 * (i + 0.5)) / count + (r() - 0.5) * 12
-    const len = 470 - Math.abs(a) * 3.4 + r() * 50
-    const [x, y] = polar(0, 0, a * 0.7, len)
-    stems.push(<Stem key={`s${i}`} d={`M0 0Q${f(x * 0.15)} ${f(y * 0.6)} ${f(x)} ${f(y)}`} w={5} c="#4E7B3C" />)
-    const L = <Leaf key={i} id={id} x={x} y={y} a={a * 1.3 + (r() - 0.5) * 16} len={165 + r() * 40} sh="heart" w={0.95} back={i % 2 === 0} mask={mask} />
+    const a = -58 + (116 * (i + 0.5)) / count + (r() - 0.5) * 18
+    const len = 200 + r() * 290 - Math.abs(a) * 1.2
+    const [x, y] = polar(0, 0, a * 0.75, len)
+    stems.push(<Stem key={`s${i}`} d={`M0 0C${f(x * 0.05)} ${f(y * 0.55)} ${f(x * 0.55)} ${f(y * 1.05)} ${f(x)} ${f(y)}`} w={5} c="#4E7B3C" />)
+    const L = <Leaf key={i} id={id} x={x} y={y} a={Math.max(-115, Math.min(115, a * 1.7 + (r() - 0.5) * 24))} len={150 + r() * 60} sh="heart" w={0.95} back={i % 2 === 0} mask={mask} />
     ;(i % 2 === 0 ? back : front).push(L)
   }
   return { back, stems, front }
@@ -247,7 +262,7 @@ function marginata(r, n, id) {
       list.push(
         <g key={`m${i}${j}`} transform={`translate(${f(tx)} ${f(ty)}) rotate(${f(a)}) scale(${f(l / 100)})`}>
           <path d={shape('sword', 0.06)} fill="#8E4A42" transform="scale(1.18 1)" />
-          <path d={shape('sword', 0.06)} fill={`url(#${id}${j % 3 ? 'f' : 'b'})`} />
+          <path d={shape('sword', 0.06)} fill={`url(#${id}${j % 3 ? 'f' : 'b'}${j % 3})`} />
         </g>
       )
     }
@@ -384,11 +399,15 @@ function Pot({ id, color }) {
   return (
     <>
       <ellipse cx="300" cy="988" rx="168" ry="13" fill={`url(#${id}sh)`} />
-      <path d="M182 790H418L398 972Q396 986 382 986H218Q204 986 202 972Z" fill={color} />
-      <path d="M182 790H418L398 972Q396 986 382 986H218Q204 986 202 972Z" fill={`url(#${id}pot)`} />
-      <rect x="170" y="762" width="260" height="34" rx="6" fill={color} />
-      <rect x="170" y="762" width="260" height="34" rx="6" fill={`url(#${id}pot)`} />
-      <rect x="170" y="792" width="260" height="5" fill="#000" opacity=".1" />
+      <g filter={`url(#${id}tx)`}>
+        <path d="M182 790H418L398 972Q396 986 382 986H218Q204 986 202 972Z" fill={color} />
+        <path d="M182 790H418L398 972Q396 986 382 986H218Q204 986 202 972Z" fill={`url(#${id}pot)`} />
+        <rect x="170" y="762" width="260" height="34" rx="6" fill={color} />
+        <rect x="170" y="762" width="260" height="34" rx="6" fill={`url(#${id}pot)`} />
+      </g>
+      <rect x="170" y="792" width="260" height="6" fill="#000" opacity=".14" />
+      <path d="M176 764H424" stroke="#fff" strokeOpacity=".35" strokeWidth="2" />
+      <path d="M190 960Q300 990 410 960" stroke="#000" strokeOpacity=".08" strokeWidth="18" fill="none" />
     </>
   )
 }
@@ -407,8 +426,25 @@ const PlantArt = forwardRef(function PlantArt({ product, potColor = '#E3D5BC', c
   return (
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1000" className={className} style={style} overflow="visible" role="img" aria-label={`${plantName(product)} saksıda`}>
       <defs>
-        <linearGradient id={`${id}f`} x1="0" x2="1" y1="0" y2="0.3"><stop offset="0" stopColor={dark} /><stop offset="1" stopColor={light} /></linearGradient>
-        <linearGradient id={`${id}b`} x1="0" x2="1"><stop offset="0" stopColor={mix(dark, '#000000', 0.18)} /><stop offset="1" stopColor={mix(dark, light, 0.45)} /></linearGradient>
+        {[0, 1, 2].flatMap((t) => {
+          const lo = mix(dark, '#000000', 0.12 - t * 0.04), hi = mix(dark, light, 0.7 + t * 0.15), mid = mix(dark, light, 0.35 + t * 0.1)
+          const blo = mix(dark, '#000000', 0.3), bhi = mix(dark, light, 0.35 + t * 0.12), bmid = mix(dark, '#000000', 0.12)
+          return [
+            <linearGradient key={`f${t}`} id={`${id}f${t}`} x1="0" x2="1" y1="0" y2={t * 0.15}><stop offset="0" stopColor={lo} /><stop offset=".4" stopColor={hi} /><stop offset=".5" stopColor={mid} /><stop offset=".62" stopColor={hi} /><stop offset="1" stopColor={lo} /></linearGradient>,
+            <linearGradient key={`b${t}`} id={`${id}b${t}`} x1="0" x2="1"><stop offset="0" stopColor={blo} /><stop offset=".42" stopColor={bhi} /><stop offset=".5" stopColor={bmid} /><stop offset="1" stopColor={blo} /></linearGradient>,
+          ]
+        })}
+        <linearGradient id={`${id}g`} x1="0" y1="1" x2="0.25" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".45" stopColor="#fff" stopOpacity={0.2 * (GLOSS[kind] || 0.35)} /><stop offset=".72" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`${id}e`}><stop offset="0" stopColor={mix(dark, '#000000', 0.35)} stopOpacity=".55" /><stop offset="1" stopColor={mix(dark, '#000000', 0.35)} stopOpacity=".55" /></linearGradient>
+        <filter id={`${id}ds`} x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="5" dy="10" stdDeviation="8" floodColor="#0B1A10" floodOpacity=".33" /></filter>
+        <filter id={`${id}bl`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1" /></filter>
+        <filter id={`${id}tx`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0" result="a" />
+          <feComposite in="a" in2="SourceGraphic" operator="in" result="t" />
+          <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="t" /></feMerge>
+        </filter>
+        <radialGradient id={`${id}ao`}><stop offset="0" stopColor="#000" stopOpacity=".55" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
         <linearGradient id={`${id}v`} x1="0" x2="0" y1="1" y2="0"><stop offset="0" stopColor="#D7E8C2" stopOpacity=".7" /><stop offset="1" stopColor="#D7E8C2" stopOpacity=".1" /></linearGradient>
         <linearGradient id={`${id}w`} x1="0" x2="1"><stop offset="0" stopColor="#F1EEE2" /><stop offset="1" stopColor="#FFFFFF" /></linearGradient>
         <linearGradient id={`${id}t`} x1="0" x2="1"><stop offset="0" stopColor="#6E5A3C" /><stop offset=".5" stopColor="#A38A62" /><stop offset="1" stopColor="#7A6444" /></linearGradient>
@@ -420,10 +456,10 @@ const PlantArt = forwardRef(function PlantArt({ product, potColor = '#E3D5BC', c
         {mask && <MonsteraMask id={mask} />}
       </defs>
       <ellipse cx="300" cy="766" rx="124" ry="11" fill="#3B2C20" />
-      <g transform={`translate(300 772) scale(${k})`}>
-        {parts.back}
-        {parts.stems}
-        {parts.front}
+      <ellipse cx="300" cy="770" rx="70" ry="10" fill={`url(#${id}ao)`} />
+      <g data-plant transform={`translate(300 772) scale(${k})`}>
+        <g filter={`url(#${id}bl)`}>{parts.back}</g>
+        <g filter={`url(#${id}ds)`}>{parts.stems}{parts.front}</g>
       </g>
       <Pot id={id} color={potColor} />
       {parts.over && <g transform={`translate(300 772) scale(${k})`}>{parts.over}</g>}

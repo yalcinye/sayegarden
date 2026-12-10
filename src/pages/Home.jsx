@@ -5,6 +5,7 @@ import Reveal from '../components/Reveal.jsx'
 import { FillScene, DrinkScene } from '../components/PotStory.jsx'
 import { PackScene } from '../components/BoxStory.jsx'
 import StandArt from '../components/StandArt.jsx'
+import PlantArt from '../components/PlantArt.jsx'
 import { img, stands, potColors } from '../data/products.js'
 import { homeFaqs } from '../data/faqs.js'
 import { useProducts } from '../products.jsx'
@@ -111,6 +112,22 @@ export default function Home() {
             <p className="mt-4 max-w-sm font-ui leading-relaxed text-ink/75">Her bitki, saksısına yerleştirilmiş olarak kendi kutusunda dik yolculuk eder. Kutu elinize ulaştığında tek yapmanız gereken yeşil şeridi çekmek; gerisini bitkiniz halleder.</p>
           </div>
           <PackScene />
+        </Reveal>
+      </section>
+
+      <section className="container-x pb-16 lg:pb-28">
+        <Reveal className="grid items-center gap-8 overflow-hidden rounded-2xl bg-[#E7ECE3] px-6 pt-10 sm:px-10 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-0 md:pl-14">
+          <div className="min-w-0 md:py-14">
+            <p className="font-ui text-xs uppercase tracking-[0.2em] text-moss/70">Saksı Değişim Paketi</p>
+            <h2 className="section-title mt-3">Büyüyünce büyütelim</h2>
+            <p className="mt-4 max-w-md font-ui leading-relaxed text-ink/75">Bitkiniz saksısına sığmıyorsa bir boy büyük Saye saksısını; taze toprağı, pomzayı ve 12 aylık besiniyle kapınıza getiriyoruz. Boşalan saksınıza isterseniz yeni bir bitki de gönderiyoruz.</p>
+            <Link to="/saksi-degisimi" className="btn-primary mt-7">Paketi inceleyin</Link>
+          </div>
+          <div className="flex min-w-0 items-end justify-center gap-1 pr-4 sm:gap-6 sm:pr-0" aria-hidden="true">
+            <PlantArt product={{ id: 'm', slug: 'devetabani-ev', name: 'Deve Tabanı (Orta)', latin: 'Monstera deliciosa', size: 'Orta' }} potColor={potColors[3].hex} className="-mb-2 h-40 w-auto sm:h-64" />
+            <svg viewBox="0 0 40 12" className="mb-16 w-8 shrink-0 text-moss/50 sm:mb-24 sm:w-12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M2 6h34M30 1l6 5-6 5" /></svg>
+            <PlantArt product={{ id: 'm', slug: 'devetabani-ev', name: 'Deve Tabanı (Büyük)', latin: 'Monstera deliciosa', size: 'Büyük' }} potColor={potColors[3].hex} className="-mb-2 h-56 w-auto sm:h-96" />
+          </div>
         </Reveal>
       </section>
 

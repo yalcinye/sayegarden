@@ -12,6 +12,7 @@ const links = [
   { to: '/bitkiler?boyut=Büyük', label: 'Büyük Bitkiler' },
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
   { to: '/hediye-karti', label: 'Hediye Kartı' },
+  { to: '/saksi-degisimi', label: 'Saksı Değişimi' },
   { to: '/bakim', label: 'Bakım Kütüphanesi' },
   { to: '/hakkimizda', label: 'Hakkımızda' },
   { to: '/sss', label: 'Sıkça Sorulanlar' },
@@ -51,6 +52,7 @@ export default function Header() {
             <nav className="hidden items-center gap-6 font-ui text-sm text-ink/80 lg:flex">
               <NavLink to="/bitkiler" className="hover:text-moss">Bitkiler</NavLink>
               <NavLink to="/bitkiler?kategori=hediye" className="hover:text-moss">Hediye</NavLink>
+              <NavLink to="/saksi-degisimi" className="hover:text-moss">Saksı Değişimi</NavLink>
               <NavLink to="/bakim" className="hover:text-moss">Bakım</NavLink>
               <NavLink to="/hakkimizda" className="hover:text-moss">Hakkımızda</NavLink>
             </nav>
