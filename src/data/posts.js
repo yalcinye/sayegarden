@@ -1,9 +1,77 @@
 // Blog yazıları. Yeni yazı en üste eklenir.
 // Gövde blokları: { h: 'Ara başlık' } · { p: 'Paragraf, [bağlantı](/adres) olabilir' } · { ul: [...] } · { ol: [...] }
-// { tip: 'Kutu içinde ipucu', title? } · { art: 'fill' | 'drink', caption } · { qa: [[soru, cevap], ...] } · { shop: 'Başlık' }
+// { tip: 'Kutu içinde ipucu', title? } · { art: 'fill' | 'drink', caption } · { qa: [[soru, cevap], ...] } · { shop: 'Başlık', cat?: 'kategori' }
+// { h3: 'Küçük başlık' } · { product: 'urun-slug', facts: [['Işık', '...'], ...] }
 // cover: görsel anahtarı (data/products.js içindeki img).
 
 export const posts = [
+  {
+    slug: 'az-isikli-evler-icin-bitkiler',
+    title: 'Az ışıklı evler için 5 bitki',
+    description: 'Kuzey cepheli daire, pencereden uzak köşe ya da ofis: az ışıkta da yeşil kalan 5 salon bitkisini, nereye koyacağınızı ve nasıl bakacağınızı anlatıyoruz.',
+    tag: 'Bitki seçimi',
+    date: '2026-12-11',
+    minutes: 6,
+    cover: 'shade',
+    body: [
+      { p: 'Her evin bir güneşli pencere önü yoktur. Kuzeye bakan bir salon, pencereden uzak bir köşe, gün boyu lambayla aydınlanan bir ofis… Bu yerler bitki için uygun değil diye düşünülür ama doğru bitkiyi seçerseniz az ışıkta da yıllarca yeşil kalan bir köşeniz olur.' },
+      { p: 'Bu yazıda az ışığa en iyi uyum sağlayan 5 bitkiyi, nereye koyacağınızı ve az ışıkta nelere dikkat edeceğinizi anlatıyoruz.' },
+
+      { h: 'Az ışık ne demek?' },
+      { p: 'Az ışık karanlık demek değildir. Gün boyu doğrudan güneş almayan ama gün ışığının ulaştığı yerleri anlatır: kuzey cepheli odalar, pencereden birkaç metre içerideki köşeler, perdeyle yumuşayan ışık.' },
+      { tip: 'Gündüz lamba yakmadan bir kitabın yazısını rahatça okuyabiliyorsanız, orası bu yazıdaki bitkilerin çoğu için yeterince aydınlıktır.', title: 'Kolay bir ölçü' },
+      { p: 'Hiç gün ışığı almayan yerler (penceresiz banyo, iç koridor) ise başka bir konudur. Orada bitkiler ancak gün boyu açık kalan bir lambayla idare edebilir.' },
+
+      { h: 'Az ışığı seven 5 bitki' },
+      { h3: '1. Zamia (ZZ bitkisi)' },
+      { p: 'Parlak, koyu yeşil yaprakları ve neredeyse hiç şikâyet etmemesiyle "unutkanların bitkisi" diye bilinir. Kuzey cepheli odalarda ve pencereden uzak ofis köşelerinde yaşayabilir. Yeni sürgün görmek istiyorsanız dolaylı ışık alan aydınlık bir yere koyun.' },
+      { product: 'zamia-orta', facts: [['Işık', 'Loş köşeden aydınlık odaya'], ['Su haznesi', 'Ayda bir kontrol']] },
+
+      { h3: '2. Paşa Kılıcı (Sansevieria)' },
+      { p: 'Dik, kılıç gibi yapraklarıyla her köşeye modern bir hava katar. Loş bir koridorda da yaşar, aydınlık bir odada ise belirgin biçimde daha hızlı büyür. Kuru ev havasına dayanıklıdır; yatak odası için de çok uygundur.' },
+      { product: 'pasa-kilici-orta', facts: [['Işık', 'Loş koridordan aydınlık odaya'], ['Su haznesi', 'Ayda bir kontrol']] },
+
+      { h3: '3. Dracaena Compacta' },
+      { p: 'Koyu yeşil, parlak yaprakları gövdeye sık sık dizilir; yavaş büyüdüğü için yıllarca derli toplu kalır. Kuzey cepheli odalara ve ofis aydınlığına uyum sağlar. Gün boyu 10–12 saat açık kalan beyaz ışıkta da uzun süre idare eder.' },
+      { product: 'dracaena-compacta-2-li-orta', facts: [['Işık', 'Orta ve az ışık, ofis lambası'], ['Su haznesi', 'Ayda bir kontrol']] },
+
+      { h3: '4. Potos Sarmaşığı' },
+      { p: 'Raftan sarkıtabileceğiniz ya da duvarda yönlendirebileceğiniz, hızlı büyüyen bir sarmaşıktır. Kuzey penceresinden aydınlık salona kadar her yere uyar. Yapraklarındaki sarı desenlerin belirgin kalmasını istiyorsanız biraz daha aydınlık bir yer seçin.' },
+      { product: 'potos-sarmasigi-orta', facts: [['Işık', 'Az ışıktan aydınlık odaya'], ['Su haznesi', 'Ayda bir kontrol']] },
+
+      { h3: '5. Barış Çiçeği (Spatifilyum)' },
+      { p: 'Bu listede çiçek açan tek bitki. Loş bir odada yemyeşil kalır; beyaz çiçeklerini görmek istiyorsanız kuzey ya da doğu penceresinin yakınına koyun. Susadığında yapraklarını indirerek haber verir, suyu alınca birkaç saatte doğrulur.' },
+      { product: 'baris-cicegi-orta', facts: [['Işık', 'Az ışık; çiçek için pencere yakını'], ['Su haznesi', 'İki haftada bir kontrol']] },
+
+      { h: 'Az ışıkta bakımın 4 kuralı' },
+      { ul: [
+        '**Daha az su içer.** Az ışıkta bitki yavaş büyür, suyu da yavaş kullanır. Hazne normalden daha geç boşalır; fazladan su vermeyin.',
+        '**Tozunu alın.** Tozlu yaprak, zaten az olan ışığı daha da az alır. Yaprakları ayda bir nemli, yumuşak bir bezle silin.',
+        '**Ayda bir çeyrek tur çevirin.** Bitki ışığa doğru eğilir; saksıyı çevirirseniz her yanı dengeli büyür.',
+        '**Birden güneşe almayın.** Loş bir yerden güneşli pencereye geçen yapraklar yanabilir. Yerini değiştirecekseniz bunu bir iki haftaya yayın.',
+      ] },
+      { tip: 'Saplar uzayıp cılızlaşıyorsa, yeni yapraklar giderek küçülüyorsa ya da bitki belirgin biçimde pencereye eğiliyorsa ışık yetmiyordur. Bitkiyi pencereye bir iki metre yaklaştırmak çoğu zaman yeter.', title: 'Işık yetmiyor mu?' },
+
+      { h: 'Hangisini seçmeli?' },
+      { ul: [
+        '**En az ilgiyle yaşasın diyorsanız:** Zamia ya da Paşa Kılıcı.',
+        '**Ofis ya da lambayla aydınlanan bir yer için:** Dracaena Compacta.',
+        '**Raf, kitaplık ya da yüksek bir dolap üstü için:** Potos Sarmaşığı.',
+        '**Biraz çiçek de olsun diyorsanız:** Barış Çiçeği.',
+      ] },
+      { p: 'Hepsi kendi kendini sulayan saksısıyla gelir; az ışıkta suyu daha yavaş kullandıkları için hazne çoğu zaman bir ayı rahatça çıkarır. Saksının nasıl çalıştığını [bu yazıda](/blog/kendi-kendini-sulayan-saksi-nasil-calisir) anlattık.' },
+
+      { h: 'Sık sorulanlar' },
+      { qa: [
+        ['Penceresiz bir banyoda yaşarlar mı?', 'Hiç gün ışığı almayan bir yerde uzun vadede zorlanırlar. Gün boyu açık kalan bir lamba varsa en iyi Dracaena Compacta idare eder. Yine de bitkiyi ara ara aydınlık bir odaya almanız iyi olur.'],
+        ['Kuzey cepheli bir evim var, hangisini almalıyım?', 'Bu yazıdaki beş bitkinin hepsi kuzey cepheli odalarda yaşar. Pencereye ne kadar yakın koyarsanız o kadar hızlı ve dolgun büyürler.'],
+        ['Az ışıkta bitki besini vermeli miyim?', 'Az ışıkta yavaş büyüdükleri için besin ihtiyaçları da azdır. Saksılarımızın toprağındaki 12 aylık besin çoğu zaman yeter; isterseniz Mart ile Eylül arasında iki ayda bir sıvı besin verebilirsiniz (ilk seferde paketteki dozun dörtte biri, sonra yarısı).'],
+        ['Hangi bitkinin bende iyi duracağından emin değilim.', 'Odanızın bir fotoğrafını [WhatsApp’tan gönderin](wa), ışığına bakıp birlikte seçelim.'],
+      ] },
+
+      { shop: 'Az ışık seven bitkilerimiz', cat: 'az-isik' },
+    ],
+  },
   {
     slug: 'kendi-kendini-sulayan-saksi-nasil-calisir',
     title: 'Kendi kendini sulayan saksı nasıl çalışır?',

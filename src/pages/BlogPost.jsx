@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard.jsx'
 import { useProducts } from '../products.jsx'
 import { postBySlug, posts, postDate } from '../data/posts.js'
 import { img } from '../data/products.js'
+import { tl } from '../cart.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 import NotFound from './NotFound.jsx'
@@ -18,7 +19,27 @@ function Rich({ text }) {
   return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-semibold text-ink">{part}</strong> : <Fragment key={i}><RichText text={part} /></Fragment>))
 }
 
-function Block({ b }) {
+// Yazı içinde bir bitkinin kartı: fotoğraf, ad, fiyat, kısa bilgiler.
+function PlantPick({ product: p, facts = [] }) {
+  return (
+    <Link to={`/bitkiler/${p.slug}`} className="group flex gap-4 rounded-2xl border border-ink/10 bg-cream p-3 transition-colors hover:border-moss/40 sm:gap-5 sm:p-4">
+      <img src={p.image} alt="" loading="lazy" className="h-28 w-24 shrink-0 rounded-xl object-cover sm:h-32 sm:w-28" />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-serif text-xl leading-tight text-ink group-hover:text-moss-light">{p.name}</span>
+        <span className="mt-0.5 text-[15px] font-semibold text-ink">{tl(p.price)}</span>
+        <span className="mt-2 space-y-0.5 text-sm leading-snug text-ink/65">{facts.map(([k, v]) => <span key={k} className="block"><span className="text-ink/45">{k}:</span> {v}</span>)}</span>
+        <span className="mt-auto pt-2 text-sm font-medium text-moss">Bitkiyi inceleyin →</span>
+      </span>
+    </Link>
+  )
+}
+
+function Block({ b, products }) {
+  if (b.h3) return <h3 className="pt-4 font-serif text-2xl leading-tight text-ink sm:text-[28px]">{b.h3}</h3>
+  if (b.product) {
+    const p = products.find((x) => x.slug === b.product)
+    return p ? <PlantPick product={p} facts={b.facts} /> : null
+  }
   if (b.h) return <h2 id={slugify(b.h)} className="scroll-mt-48 pt-6 font-serif text-3xl leading-tight text-ink sm:text-4xl">{b.h}</h2>
   if (b.p) return <p><Rich text={b.p} /></p>
   if (b.ul) return <ul className="space-y-3">{b.ul.map((t, i) => <li key={i} className="relative pl-6 before:absolute before:left-0 before:top-[0.7em] before:h-2 before:w-2 before:rounded-full before:bg-moss/70"><Rich text={t} /></li>)}</ul>
@@ -69,7 +90,8 @@ export default function BlogPost() {
 
   const heads = post.body.filter((b) => b.h)
   const shop = post.body.find((b) => b.shop)
-  const picks = [...products.filter((p) => p.badge), ...products.filter((p) => !p.badge)].slice(0, 4)
+  const pool = shop?.cat ? products.filter((p) => p.categories.includes(shop.cat)) : products
+  const picks = [...pool.filter((p) => p.badge), ...pool.filter((p) => !p.badge)].slice(0, 4)
   const others = posts.filter((p) => p.slug !== post.slug).slice(0, 3)
   const ld = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.description,
@@ -105,7 +127,7 @@ export default function BlogPost() {
           </div>
         </nav>
         <div className="max-w-[680px] space-y-5 font-ui text-[17px] leading-[1.75] text-ink/80">
-          {post.body.map((b, i) => <Block key={i} b={b} />)}
+          {post.body.map((b, i) => <Block key={i} b={b} products={products} />)}
           <div className="!mt-10 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-8">
             <p className="w-full text-ink/70">Sorunuz mu var? Bitki seçimi ve bakımı için bize her zaman yazabilirsiniz.</p>
             <a href={wa('Merhaba, kendi kendini sulayan saksı hakkında bir sorum var.')} {...ext} className="btn-ghost">WhatsApp’tan sorun</a>
@@ -119,7 +141,7 @@ export default function BlogPost() {
           <div className="container-x py-14 lg:py-20">
             <div className="flex items-end justify-between gap-4">
               <h2 className="section-title max-w-xl">{shop.shop}</h2>
-              <Link to="/bitkiler" className="hidden shrink-0 border-b border-ink pb-0.5 font-ui text-sm sm:block">Tüm bitkiler</Link>
+              <Link to={shop.cat ? `/bitkiler?kategori=${shop.cat}` : '/bitkiler'} className="hidden shrink-0 border-b border-ink pb-0.5 font-ui text-sm sm:block">Tüm bitkiler</Link>
             </div>
             <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">{picks.map((p) => <ProductCard key={p.id} product={p} />)}</div>
           </div>
