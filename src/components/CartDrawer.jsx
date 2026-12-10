@@ -2,10 +2,11 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Close } from './Icons.jsx'
 import CartLines from './CartLines.jsx'
+import CartUpsell from './CartUpsell.jsx'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 
 export default function CartDrawer() {
-  const { open, setOpen, items, subtotal, plantTotal } = useCart()
+  const { open, setOpen, items, subtotal, plantTotal, setLast } = useCart()
   useEffect(() => {
     if (!open) return
     document.body.style.overflow = 'hidden'
@@ -13,6 +14,8 @@ export default function CartDrawer() {
     window.addEventListener('keydown', onKey)
     return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey) }
   }, [open, setOpen])
+  // Çekmece kapanınca öneri kutusu da kapanır; sepet ikonuyla açılınca çıkmaz.
+  useEffect(() => { if (!open) setLast(null) }, [open, setLast])
   const left = Math.max(0, FREE_SHIPPING - plantTotal)
   const pct = Math.min(100, (plantTotal / FREE_SHIPPING) * 100)
   return (
@@ -34,7 +37,7 @@ export default function CartDrawer() {
               <p className="text-xs text-ink/70">{left > 0 ? <>Ücretsiz kargo için <b>{tl(left)}</b> kaldı</> : 'Kargonuz ücretsiz'}</p>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-sand"><div className="h-full bg-brass transition-all" style={{ width: `${pct}%` }} /></div>
             </div>
-            <div className="flex-1 overflow-y-auto px-6"><CartLines onNavigate={() => setOpen(false)} /></div>
+            <div className="flex-1 overflow-y-auto"><CartUpsell /><div className="px-6"><CartLines onNavigate={() => setOpen(false)} /></div></div>
             <div className="border-t border-moss/10 px-6 py-5">
               <div className="flex justify-between text-sm"><span>Ara toplam</span><span className="font-medium">{tl(subtotal)}</span></div>
               <Link to="/sepet" onClick={() => setOpen(false)} className="btn-primary mt-4 w-full">Sepete git</Link>

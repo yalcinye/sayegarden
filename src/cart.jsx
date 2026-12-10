@@ -12,6 +12,7 @@ function load() {
 export function CartProvider({ children }) {
   const [items, setItems] = useState(load)
   const [open, setOpen] = useState(false)
+  const [last, setLast] = useState(null) // en son eklenen bitki satırı (sepette ek ürün önerisi için)
   const { products } = useProducts()
 
   useEffect(() => {
@@ -19,13 +20,28 @@ export function CartProvider({ children }) {
   }, [items])
 
   const add = (id, potColor, qty = 1, stand = '', extras = [], stone = '') => {
+    const key = lineKey({ id, potColor, stand, stone, extras })
     setItems((prev) => {
-      const key = `${id}:${potColor}${stand && `:${stand}`}${stone && `~${stone}`}${extras.map((e) => `+${e}`).join('')}`
       const found = prev.find((i) => i.key === key)
       if (found) return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i))
       return [...prev, { key, id, potColor, stand, stone, extras, qty }]
     })
+    setLast(key)
     setOpen(true)
+  }
+  // Sepetteki bir bitkiye stand, taş ya da ek ürün ekler/çıkarır. Aynısı varsa satırlar birleşir.
+  const update = (key, patch) => {
+    const cur = items.find((i) => i.key === key)
+    if (!cur) return
+    const next = { ...cur, ...patch }
+    next.extras = [...(next.extras || [])].sort()
+    next.key = lineKey(next)
+    setItems((prev) => {
+      const rest = prev.filter((i) => i.key !== key)
+      const same = rest.find((i) => i.key === next.key)
+      return same ? rest.map((i) => (i.key === next.key ? { ...i, qty: i.qty + next.qty } : i)) : prev.map((i) => (i.key === key ? next : i))
+    })
+    if (last === key) setLast(next.key)
   }
   // Her hediye kartı kişiye özeldir; sepette ayrı satır olur.
   const addGift = (gift) => {
@@ -61,11 +77,13 @@ export function CartProvider({ children }) {
   const shipping = plantTotal === 0 || plantTotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE
 
   return (
-    <CartContext.Provider value={{ items: detailed, add, addGift, addRepot, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
+    <CartContext.Provider value={{ items: detailed, last, setLast, update, add, addGift, addRepot, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
       {children}
     </CartContext.Provider>
   )
 }
+
+const lineKey = ({ id, potColor, stand = '', stone = '', extras = [] }) => `${id}:${potColor}${stand && `:${stand}`}${stone && `~${stone}`}${extras.map((e) => `+${e}`).join('')}`
 
 export const FREE_SHIPPING = 1500
 export const SHIPPING_FEE = 89
