@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import PlantArt from './PlantArt.jsx'
 import { potColors } from '../data/products.js'
 import { plantName } from '../lib/plants.js'
@@ -182,7 +183,8 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
   const btn = 'inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-ui text-sm font-medium transition-colors'
   const ph = box ? place.h * box.h : 0
 
-  return (
+  // Sayfa geçiş efektinin içinde kalmasın diye doğrudan <body>'ye çizilir.
+  return createPortal(
     <div className="fixed inset-0 z-[70] flex flex-col bg-[#131A15] text-cream" role="dialog" aria-modal="true" aria-label="Odanızda görün">
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <div className="min-w-0">
@@ -260,6 +262,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
           </div>
         </>
       )}
-    </div>
+    </div>,
+    document.body
   )
 }
