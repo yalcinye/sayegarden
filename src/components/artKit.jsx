@@ -47,7 +47,7 @@ export const LINER = '#CDB497'
 export const soil = (rx, ry) => ({ cy: ry * 0.3, rx: rx - 3.6, ry: ry - 1.6 })
 
 export function PotBody({ id, pot, rx = 19, ry = 3.6, h = 32 }) {
-  const l = 40 - rx, r = 40 + rx, step = h * 0.64, k = 0.9
+  const l = 40 - rx, r = 40 + rx, step = h * 0.64, k = 1.3
   const so = soil(rx, ry)
   return (
     <>

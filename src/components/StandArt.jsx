@@ -3,13 +3,15 @@ import { useSvgId, shade, PotDefs, PotBody, Leaves } from './artKit.jsx'
 // Stand seçeneğinin çizimi. stand: ahşap rengi (yoksa saksı yerde durur), pot: saksı rengi.
 // Alçak ahşap stand: dört dik ayak, altta çapraz (X) birleşen iki lata; saksı lataların üstüne oturur.
 // Hafif açıdan bakış: ayaklar plan üzerinde kare, 20° döndürülmüş.
-const RX = 19, RY = 3.6, H = 28
-const A = 17, ROT = (20 * Math.PI) / 180, DEPTH = 0.2, FLOOR = 76, POST = 26, BAR = 3
+const RX = 19, RY = 3.6, H = 30, TOP = 39
+const STEP_Y = TOP + H * 0.64 // saksının iki katmanı arasındaki basamak
+const A = 17, ROT = (20 * Math.PI) / 180, DEPTH = RY / RX, FLOOR = 76, BAR = 3
 
 const POSTS = [[-A, A], [A, A], [A, -A], [-A, -A]].map(([x, z]) => {
   const X = x * Math.cos(ROT) - z * Math.sin(ROT)
   const Z = x * Math.sin(ROT) + z * Math.cos(ROT)
-  return { x: 40 + X, foot: FLOOR + Z * DEPTH, z: Z }
+  // Ayak tam basamak hizasında biter (aynı derinlikteki basamak noktası)
+  return { x: 40 + X, foot: FLOOR + Z * DEPTH, top: STEP_Y + Z * DEPTH, z: Z }
 })
 const [L, F, R, B] = POSTS // sol, ön, sağ, arka
 
@@ -17,9 +19,9 @@ function Post({ id, p, back }) {
   const w = 3.2
   return (
     <g>
-      <rect x={p.x - w / 2} y={p.foot - POST} width={w} height={POST} rx=".5" fill={`url(#${id}wood${back ? 'B' : ''})`} />
-      <rect x={p.x - w / 2} y={p.foot - POST} width={w} height=".8" rx=".4" fill="#fff" opacity={back ? 0.06 : 0.18} />
-      <path d={`M${p.x - w * 0.22} ${p.foot - POST + 1.2}V${p.foot - 0.8}`} stroke="#fff" strokeOpacity={back ? 0.06 : 0.2} strokeWidth=".45" />
+      <rect x={p.x - w / 2} y={p.top} width={w} height={p.foot - p.top} rx=".5" fill={`url(#${id}wood${back ? 'B' : ''})`} />
+      <rect x={p.x - w / 2} y={p.top} width={w} height=".8" rx=".4" fill="#fff" opacity={back ? 0.06 : 0.18} />
+      <path d={`M${p.x - w * 0.22} ${p.top + 1.2}V${p.foot - 0.8}`} stroke="#fff" strokeOpacity={back ? 0.06 : 0.2} strokeWidth=".45" />
     </g>
   )
 }
@@ -36,7 +38,7 @@ function Bar({ id, a, b, back }) {
 
 export default function StandArt({ stand, pot, className = 'mx-auto h-16 w-auto' }) {
   const id = useSvgId()
-  const top = stand ? 41 : 48
+  const top = stand ? TOP : 46
   return (
     <svg viewBox="0 0 80 84" className={className} aria-hidden="true">
       <defs>
