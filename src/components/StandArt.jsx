@@ -3,9 +3,13 @@ import { useSvgId, shade, PotDefs, PotBody, Leaves } from './artKit.jsx'
 // Stand seçeneğinin çizimi. stand: ahşap rengi (yoksa saksı yerde durur), pot: saksı rengi.
 // Alçak ahşap stand: dört dik ayak, altta çapraz (X) birleşen iki lata; saksı lataların üstüne oturur.
 // Hafif açıdan bakış: ayaklar plan üzerinde kare, 20° döndürülmüş.
-const RX = 19, RY = 3.6, H = 30, TOP = 39
+const RX = 19, RY = 3.6, H = 30, TOP = 39, INSET = 1.3 // INSET: alt katmanın içe çekilmesi (artKit ile aynı)
 const STEP_Y = TOP + H * 0.64 // saksının iki katmanı arasındaki basamak
-const A = 17, ROT = (20 * Math.PI) / 180, DEPTH = RY / RX, FLOOR = 76, BAR = 3
+const W = 3 // ayak kalınlığı
+// Ayaklar alt katmana yaslanır: köşe uzaklığı = alt katman yarıçapı + yarım ayak.
+const A = (RX - INSET + W / 2) / Math.SQRT2, ROT = (20 * Math.PI) / 180, DEPTH = RY / RX
+// Saksının tabanı lataların üstüne oturur.
+const BAR = 6.5, T = 2.6, FLOOR = TOP + H + BAR + T / 2
 
 const POSTS = [[-A, A], [A, A], [A, -A], [-A, -A]].map(([x, z]) => {
   const X = x * Math.cos(ROT) - z * Math.sin(ROT)
@@ -16,18 +20,18 @@ const POSTS = [[-A, A], [A, A], [A, -A], [-A, -A]].map(([x, z]) => {
 const [L, F, R, B] = POSTS // sol, ön, sağ, arka
 
 function Post({ id, p, back }) {
-  const w = 3.2
+  const w = W
   return (
     <g>
       <rect x={p.x - w / 2} y={p.top} width={w} height={p.foot - p.top} rx=".5" fill={`url(#${id}wood${back ? 'B' : ''})`} />
-      <rect x={p.x - w / 2} y={p.top} width={w} height=".8" rx=".4" fill="#fff" opacity={back ? 0.06 : 0.18} />
+      <rect x={p.x - w / 2} y={p.top} width={w} height="1.1" fill="#000" opacity={back ? 0.15 : 0.28} />
       <path d={`M${p.x - w * 0.22} ${p.top + 1.2}V${p.foot - 0.8}`} stroke="#fff" strokeOpacity={back ? 0.06 : 0.2} strokeWidth=".45" />
     </g>
   )
 }
 
 function Bar({ id, a, b, back }) {
-  const y1 = a.foot - BAR, y2 = b.foot - BAR, t = 2.6
+  const y1 = a.foot - BAR, y2 = b.foot - BAR, t = T
   return (
     <g>
       <path d={`M${a.x} ${y1 - t / 2}L${b.x} ${y2 - t / 2}L${b.x} ${y2 + t / 2}L${a.x} ${y1 + t / 2}Z`} fill={`url(#${id}woodV${back ? 'B' : ''})`} />
@@ -65,7 +69,7 @@ export default function StandArt({ stand, pot, className = 'mx-auto h-16 w-auto'
           </>
         )}
       </defs>
-      <ellipse cx="40" cy={stand ? 78.5 : 80} rx={stand ? 30 : 22} ry="3.6" fill={`url(#${id}floor)`} />
+      <ellipse cx="40" cy={stand ? FLOOR + 1.5 : 80} rx={stand ? 25 : 22} ry="3.6" fill={`url(#${id}floor)`} />
       {stand && (
         <>
           <Post id={id} p={B} back />
