@@ -115,6 +115,13 @@ export default function CareGuide() {
         <div className="max-w-3xl">{sections.map((s) => <Section key={s.id} {...s}>{s.body}</Section>)}</div>
       </div>
 
+      <section className="container-x pb-16">
+        <Link to="/saksi-degisimi" className="group flex flex-col gap-2 rounded-lg border border-moss/15 p-6 transition-colors hover:border-moss/40 sm:flex-row sm:items-center sm:justify-between">
+          <span><span className="block font-serif text-2xl">{name} saksısına sığmıyor mu?</span><span className="mt-1 block font-ui text-sm text-ink/65">Saksı Değişim Paketi ile bir boy büyük Saye saksısına geçirin.</span></span>
+          <span className="link-line shrink-0 font-ui text-sm">Paketi inceleyin</span>
+        </Link>
+      </section>
+
       <section id="satin-al" className="scroll-mt-20 bg-sand">
         <div className="container-x py-16 lg:py-20">
           <h2 className="section-title">{name} seçenekleri</h2>

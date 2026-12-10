@@ -149,16 +149,34 @@ export const categories = [
 ]
 
 export const products = [
-  { id: 1, slug: 'zeytin-yaprakli-fikus', name: 'Zeytin Yapraklı Fikus', latin: 'Ficus lyrata', price: 1290, size: 'Orta', light: 'Parlak dolaylı', water: 'Haftada bir göz at', categories: ['buyuk'], rating: 4.7, reviews: 128, badge: 'Çok Satan', blurb: 'Geniş, parlak yapraklarıyla salonun odak noktası olur.' },
-  { id: 2, slug: 'pasa-kilici', name: 'Paşa Kılıcı', latin: 'Dracaena trifasciata', price: 690, size: 'Küçük', light: 'Az ışık – parlak', water: 'İki haftada bir', categories: ['kolay', 'az-isik'], rating: 4.9, reviews: 342, badge: 'Yeni Başlayan', blurb: 'Neredeyse unutulmayı sever; yatak odası için ideal.' },
-  { id: 3, slug: 'zamia', name: 'Zamia', latin: 'Zamioculcas zamiifolia', price: 790, size: 'Küçük', light: 'Az ışık', water: 'İki haftada bir', categories: ['kolay', 'az-isik', 'hediye'], rating: 4.8, reviews: 211, blurb: 'Kuzey cepheli odalarda bile parlak yeşil kalır.' },
-  { id: 4, slug: 'kalathea-orbifolia', name: 'Kalathea Orbifolia', latin: 'Goeppertia orbifolia', price: 940, size: 'Orta', light: 'Orta dolaylı', water: 'Toprağı nemli tut', categories: ['evcil-dostu'], rating: 4.5, reviews: 87, blurb: 'Çizgili yuvarlak yaprakları akşam olunca kapanır.' },
-  { id: 5, slug: 'devetabani', name: 'Devetabanı', latin: 'Monstera deliciosa', price: 1490, size: 'Büyük', light: 'Parlak dolaylı', water: 'Haftada bir göz at', categories: ['buyuk', 'kolay'], rating: 4.8, reviews: 264, badge: 'Çok Satan', blurb: 'Yırtık yaprakları her yeni sürgünle büyür.' },
-  { id: 6, slug: 'barbunya-pilea', name: 'Para Çiçeği', latin: 'Pilea peperomioides', price: 490, size: 'Küçük', light: 'Parlak dolaylı', water: 'Haftada bir', categories: ['evcil-dostu', 'hediye'], rating: 4.6, reviews: 154, blurb: 'Para gibi yuvarlak yapraklar, kolayca yavru verir.' },
-  { id: 7, slug: 'altin-pothos', name: 'Altın Sarmaşık', latin: 'Epipremnum aureum', price: 450, size: 'Küçük', light: 'Az ışık – orta', water: 'Haftada bir', categories: ['kolay', 'az-isik'], rating: 4.9, reviews: 403, blurb: 'Raftan sarkan, hızla uzayan en affedici bitki.' },
-  { id: 8, slug: 'cennet-kusu', name: 'Cennet Kuşu', latin: 'Strelitzia nicolai', price: 1890, size: 'Büyük', light: 'Parlak, biraz direkt', water: 'Haftada bir', categories: ['buyuk'], rating: 4.6, reviews: 72, badge: 'Sınırlı', blurb: 'Tavana uzanan muz yapraklarıyla tropik bir köşe.' },
-  { id: 9, slug: 'boston-egrelti', name: 'Boston Eğreltisi', latin: 'Nephrolepis exaltata', price: 590, size: 'Orta', light: 'Orta dolaylı', water: 'Toprağı nemli tut', categories: ['evcil-dostu'], rating: 4.4, reviews: 96, blurb: 'Banyonun nemini seven yumuşak, dolgun yapraklar.' },
-  { id: 10, slug: 'kauçuk', name: 'Kauçuk', latin: 'Ficus elastica', price: 990, size: 'Orta', light: 'Parlak dolaylı', water: 'Haftada bir göz at', categories: ['kolay', 'buyuk'], rating: 4.7, reviews: 181, blurb: 'Koyu bordo, kalın yapraklı dayanıklı bir klasik.' },
-  { id: 11, slug: 'orkide-beyaz', name: 'Beyaz Orkide', latin: 'Phalaenopsis', price: 840, size: 'Küçük', light: 'Parlak dolaylı', water: 'Haftada bir buz küpü', categories: ['hediye', 'evcil-dostu'], rating: 4.5, reviews: 233, badge: 'Hediye', blurb: 'Haftalarca açık kalan zarif çiçekler.' },
-  { id: 12, slug: 'peperomia-karpuz', name: 'Karpuz Peperomia', latin: 'Peperomia argyreia', price: 420, size: 'Küçük', light: 'Orta dolaylı', water: 'Haftada bir', categories: ['evcil-dostu', 'kolay', 'hediye'], rating: 4.6, reviews: 119, blurb: 'Karpuz kabuğu desenli minik, sevimli yapraklar.' },
+  { id: 1, slug: 'zeytin-yaprakli-fikus', name: 'Zeytin Yapraklı Fikus', latin: 'Ficus lyrata', price: 1290, size: 'Orta', light: 'Parlak dolaylı', water: 'Haftada bir göz at', categories: ['buyuk'], badge: 'Çok Satan', blurb: 'Geniş, parlak yapraklarıyla salonun odak noktası olur.' },
+  { id: 2, slug: 'pasa-kilici', name: 'Paşa Kılıcı', latin: 'Dracaena trifasciata', price: 690, size: 'Küçük', light: 'Az ışık – parlak', water: 'İki haftada bir', categories: ['kolay', 'az-isik'], badge: 'Yeni Başlayan', blurb: 'Neredeyse unutulmayı sever; yatak odası için ideal.' },
+  { id: 3, slug: 'zamia', name: 'Zamia', latin: 'Zamioculcas zamiifolia', price: 790, size: 'Küçük', light: 'Az ışık', water: 'İki haftada bir', categories: ['kolay', 'az-isik', 'hediye'], blurb: 'Kuzey cepheli odalarda bile parlak yeşil kalır.' },
+  { id: 4, slug: 'kalathea-orbifolia', name: 'Kalathea Orbifolia', latin: 'Goeppertia orbifolia', price: 940, size: 'Orta', light: 'Orta dolaylı', water: 'Toprağı nemli tut', categories: ['evcil-dostu'], blurb: 'Çizgili yuvarlak yaprakları akşam olunca kapanır.' },
+  { id: 5, slug: 'devetabani', name: 'Devetabanı', latin: 'Monstera deliciosa', price: 1490, size: 'Büyük', light: 'Parlak dolaylı', water: 'Haftada bir göz at', categories: ['buyuk', 'kolay'], badge: 'Çok Satan', blurb: 'Yırtık yaprakları her yeni sürgünle büyür.' },
+  { id: 6, slug: 'barbunya-pilea', name: 'Para Çiçeği', latin: 'Pilea peperomioides', price: 490, size: 'Küçük', light: 'Parlak dolaylı', water: 'Haftada bir', categories: ['evcil-dostu', 'hediye'], blurb: 'Para gibi yuvarlak yapraklar, kolayca yavru verir.' },
+  { id: 7, slug: 'altin-pothos', name: 'Altın Sarmaşık', latin: 'Epipremnum aureum', price: 450, size: 'Küçük', light: 'Az ışık – orta', water: 'Haftada bir', categories: ['kolay', 'az-isik'], blurb: 'Raftan sarkan, hızla uzayan en affedici bitki.' },
+  { id: 8, slug: 'cennet-kusu', name: 'Cennet Kuşu', latin: 'Strelitzia nicolai', price: 1890, size: 'Büyük', light: 'Parlak, biraz direkt', water: 'Haftada bir', categories: ['buyuk'], badge: 'Sınırlı', blurb: 'Tavana uzanan muz yapraklarıyla tropik bir köşe.' },
+  { id: 9, slug: 'boston-egrelti', name: 'Boston Eğreltisi', latin: 'Nephrolepis exaltata', price: 590, size: 'Orta', light: 'Orta dolaylı', water: 'Toprağı nemli tut', categories: ['evcil-dostu'], blurb: 'Banyonun nemini seven yumuşak, dolgun yapraklar.' },
+  { id: 10, slug: 'kauçuk', name: 'Kauçuk', latin: 'Ficus elastica', price: 990, size: 'Orta', light: 'Parlak dolaylı', water: 'Haftada bir göz at', categories: ['kolay', 'buyuk'], blurb: 'Koyu bordo, kalın yapraklı dayanıklı bir klasik.' },
+  { id: 11, slug: 'orkide-beyaz', name: 'Beyaz Orkide', latin: 'Phalaenopsis', price: 840, size: 'Küçük', light: 'Parlak dolaylı', water: 'Haftada bir buz küpü', categories: ['hediye', 'evcil-dostu'], badge: 'Hediye', blurb: 'Haftalarca açık kalan zarif çiçekler.' },
+  { id: 12, slug: 'peperomia-karpuz', name: 'Karpuz Peperomia', latin: 'Peperomia argyreia', price: 420, size: 'Küçük', light: 'Orta dolaylı', water: 'Haftada bir', categories: ['evcil-dostu', 'kolay', 'hediye'], blurb: 'Karpuz kabuğu desenli minik, sevimli yapraklar.' },
 ].map((p) => ({ ...p, image: img(p.slug), gallery: [img(p.slug), img(`${p.slug}-2`), img(`${p.slug}-3`)] }))
+
+// Bursa içi aynı gün teslimat: hafta içi bu saate kadar verilen siparişler aynı gün kapıda.
+export const SAME_DAY_CUTOFF = '14.00'
+
+// Saksı değişim paketi ("Büyüyünce büyütelim").
+export const REPOT_PRICE = 100
+export const repotFrom = [
+  { id: 'orta-buyuk', name: 'Orta Saye saksısından Büyük’e', target: 'Büyük', note: 'Eski Orta saksınız boşalır' },
+  { id: 'baska-orta', name: 'Başka bir saksıdan Orta Saye saksısına', target: 'Orta', note: 'Bitkiniz Saye saksısıyla tanışır' },
+  { id: 'baska-buyuk', name: 'Başka bir saksıdan Büyük Saye saksısına', target: 'Büyük', note: 'Bitkiniz Saye saksısıyla tanışır' },
+]
+export const repotContents = [
+  'Bir boy büyük, kendi kendini sulayan Saye saksısı',
+  'Taze, havalandırılmış bitki toprağı',
+  'Hazne için pomza drenaj taşı',
+  '12 ay etkili, yavaş salınımlı bitki besini',
+  'Adım adım saksı değiştirme kartı',
+]

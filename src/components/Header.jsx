@@ -17,7 +17,7 @@ const links = [
   { to: '/sss', label: 'Sıkça Sorulanlar' },
 ]
 
-const messages = [`${tl(FREE_SHIPPING)} üzeri ücretsiz kargo`, '30 gün sağlıklı bitki garantisi', 'Ücretsiz kişisel hediye notu']
+const messages = [`${tl(FREE_SHIPPING)} üzeri ücretsiz kargo`, 'Bursa’ya aynı gün teslimat', '30 gün sağlıklı bitki garantisi', 'Ücretsiz kişisel hediye notu']
 
 export default function Header() {
   const { count, setOpen } = useCart()

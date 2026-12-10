@@ -13,6 +13,7 @@ import CareLibrary from './pages/CareLibrary.jsx'
 import CareGuide from './pages/CareGuide.jsx'
 import About from './pages/About.jsx'
 import Faq from './pages/Faq.jsx'
+import Repot from './pages/Repot.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 // Admin paneli ayrı bir paket olarak yüklenir; ziyaretçiler bu kodu indirmez.
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="/bakim/:slug" element={<CareGuide />} />
           <Route path="/hakkimizda" element={<About />} />
           <Route path="/sss" element={<Faq />} />
+          <Route path="/saksi-degisimi" element={<Repot />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

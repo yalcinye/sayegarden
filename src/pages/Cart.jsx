@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CartLines from '../components/CartLines.jsx'
 import { useCart, tl } from '../cart.jsx'
+import { SAME_DAY_CUTOFF } from '../data/products.js'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
 
@@ -12,6 +13,7 @@ export default function Cart() {
   const [code, setCode] = useState('')
   const [codeInfo, setCodeInfo] = useState(false)
   const [placed, setPlaced] = useState(false)
+  const [delivery, setDelivery] = useState('kargo')
 
   if (placed) {
     return (
@@ -44,6 +46,19 @@ export default function Cart() {
               <div className="flex justify-between"><dt>Kargo</dt><dd>{plantTotal === 0 ? 'E-postayla gönderilir' : shipping === 0 ? 'Ücretsiz' : tl(shipping)}</dd></div>
               <div className="flex justify-between border-t border-moss/15 pt-3 text-base font-medium"><dt>Toplam</dt><dd>{tl(subtotal + shipping)}</dd></div>
             </dl>
+            {plantTotal > 0 && (
+              <fieldset className="mt-6 text-sm">
+                <legend className="text-ink/70">Teslimat</legend>
+                <div className="mt-2 space-y-2">
+                  {[['kargo', 'Kargo', 'Türkiye’nin her yerine, 1–3 iş günü'], ['bursa', 'Bursa içi aynı gün', `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verilen siparişler aynı gün, kendi ekibimizle`]].map(([id, t, d]) => (
+                    <label key={id} className={`flex cursor-pointer gap-3 rounded-md border p-3 transition-colors ${delivery === id ? 'border-moss bg-cream ring-1 ring-moss' : 'border-moss/20 hover:border-moss/50'}`}>
+                      <input type="radio" name="teslimat" value={id} checked={delivery === id} onChange={() => setDelivery(id)} className="mt-1 accent-moss" />
+                      <span><span className="block font-medium">{t}</span><span className="block text-xs text-ink/60">{d}</span></span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <form className="mt-6 text-sm" onSubmit={(e) => { e.preventDefault(); setCodeInfo(true) }}>
               <label htmlFor="hediye-kodu" className="text-ink/70">Hediye kodu</label>
               <div className="mt-2 flex gap-2">

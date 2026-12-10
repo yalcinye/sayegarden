@@ -15,7 +15,7 @@ export function toProduct(row) {
     light: row.light, water: row.water, blurb: row.blurb, about: row.about, bio: row.bio, lightInfo: row.light_info, badge: row.badge, 
     // Her bitki hediye edilebilir: hepsi Hediyelik bölümünde de görünür.
     categories: [...new Set([...(row.categories || []), 'hediye'])],
-    rating: Number(row.rating), reviews: row.reviews, active: row.active,
+    active: row.active,
     image: cover, gallery: gallery.length ? gallery : [cover], photoCredit: temp?.credit,
   }
 }

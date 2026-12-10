@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useProducts } from './products.jsx'
-import { standPrice, stonePrice, extrasPrice } from './data/products.js'
+import { standPrice, stonePrice, extrasPrice, REPOT_PRICE } from './data/products.js'
 
 const CartContext = createContext(null)
 const KEY = 'saye-garden-cart'
@@ -32,14 +32,26 @@ export function CartProvider({ children }) {
     setItems((prev) => [...prev, { key: `hediye:${Date.now()}`, gift, qty: 1 }])
     setOpen(true)
   }
+  // Saksı değişim paketi; boşalan saksı için isteğe bağlı yeni bitkiyle.
+  const addRepot = (repot) => {
+    setItems((prev) => [...prev, { key: `saksi:${Date.now()}`, repot, qty: 1 }])
+    setOpen(true)
+  }
   const setQty = (key, qty) =>
     setItems((prev) => (qty <= 0 ? prev.filter((i) => i.key !== key) : prev.map((i) => (i.key === key ? { ...i, qty } : i))))
   const remove = (key) => setItems((prev) => prev.filter((i) => i.key !== key))
   const clear = () => setItems([])
 
   const detailed = useMemo(
-    () => items.map((i) => (i.gift ? i : { ...i, product: products.find((p) => p.id === i.id) })).filter((i) => i.gift || i.product)
-      .map((i) => ({ ...i, unitPrice: i.gift ? i.gift.value : i.product.price + standPrice(i.stand, i.product.size) + stonePrice(i.stone) + extrasPrice(i.extras) })),
+    () => items.map((i) => {
+      if (i.gift) return { ...i, unitPrice: i.gift.value }
+      if (i.repot) {
+        const plant = i.repot.plantId ? products.find((p) => p.id === i.repot.plantId) : null
+        return { ...i, plant, unitPrice: REPOT_PRICE + (plant?.price || 0) }
+      }
+      const product = products.find((p) => p.id === i.id)
+      return product && { ...i, product, unitPrice: product.price + standPrice(i.stand, product.size) + stonePrice(i.stone) + extrasPrice(i.extras) }
+    }).filter(Boolean),
     [items, products]
   )
   const count = detailed.reduce((s, i) => s + i.qty, 0)
@@ -49,7 +61,7 @@ export function CartProvider({ children }) {
   const shipping = plantTotal === 0 || plantTotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE
 
   return (
-    <CartContext.Provider value={{ items: detailed, add, addGift, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
+    <CartContext.Provider value={{ items: detailed, add, addGift, addRepot, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
       {children}
     </CartContext.Provider>
   )

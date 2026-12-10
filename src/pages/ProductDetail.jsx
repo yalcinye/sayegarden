@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes } from '../data/products.js'
+import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes, SAME_DAY_CUTOFF } from '../data/products.js'
+import RoomView from '../components/RoomView.jsx'
 import { useProducts } from '../products.jsx'
 import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
-import Stars from '../components/Stars.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Leaf, Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
@@ -112,6 +112,7 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
   const [closed, setClosed] = useState([])
+  const [room, setRoom] = useState(false)
   if (!p && !fresh) return <section className="container-x py-24 text-center text-ink/50">Yükleniyor…</section>
   if (!p && failed) return <section className="container-x py-24 text-center"><p className="font-serif text-2xl">Bu sayfayı şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></section>
   if (!p) return <NotFound />
@@ -125,12 +126,19 @@ export default function ProductDetail() {
 
   return (
     <>
+      {room && <RoomView product={p} pot={pot} onClose={() => setRoom(false)} />}
       <BuyBar target={buy} name={p.name} price={unitPrice * qty} onAdd={addToCart} />
       <section className="container-x py-8 lg:py-10">
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{p.name}</span></nav>
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-24 md:self-start">
-            <img key={active} src={p.gallery[active]} alt={p.name} className="animate-[pagein_0.4s_ease] aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
+            <div className="relative">
+              <img key={active} src={p.gallery[active]} alt={p.name} className="animate-[pagein_0.4s_ease] aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
+              <button onClick={() => setRoom(true)} className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-cream/95 px-4 py-2.5 font-ui text-sm font-medium text-moss shadow-lg shadow-black/15 backdrop-blur transition hover:bg-white">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3zM9 20v-6h6v6" /></svg>
+                Odanızda görün
+              </button>
+            </div>
             <div className={`mt-3 grid grid-cols-3 gap-3 ${p.gallery.length > 1 ? '' : 'hidden'}`}>
               {p.gallery.map((g, i) => (
                 <button key={g} onClick={() => setActive(i)} className={`overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-cream ${i === active ? 'ring-moss' : 'ring-transparent'}`} aria-label={`Görsel ${i + 1}`}>
@@ -145,7 +153,7 @@ export default function ProductDetail() {
             {p.badge && <span className="rounded bg-mint px-2.5 py-1 font-ui text-xs text-moss-dark">{p.badge}</span>}
             <h1 className="h-display mt-3 text-5xl sm:text-6xl">{p.name}</h1>
             <p className="mt-2 font-serif text-xl italic text-ink/65">{p.latin}</p>
-            <div className="mt-3 flex items-center gap-4">{p.reviews > 0 && <Stars rating={p.rating} reviews={p.reviews} />}<span className="text-xs text-ink/50">{p.categories.map((c) => categories.find((x) => x.id === c)?.name).join(' · ')}</span></div>
+            <div className="mt-3 flex items-center gap-4"><span className="text-xs text-ink/50">{p.categories.map((c) => categories.find((x) => x.id === c)?.name).join(' · ')}</span></div>
             <p className="mt-5 text-2xl">{tl(p.price)}</p>
             <p className="mt-4 font-ui leading-relaxed text-ink/75">{p.blurb} Kendi kendini sulayan saksısında, toprağı ve bakım kartıyla hazır gelir.</p>
 
@@ -217,6 +225,7 @@ export default function ProductDetail() {
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>
+              <li className="flex items-center gap-2"><Truck width={18} height={18} /> Bursa içi aynı gün teslimat <span className="text-ink/50">(hafta içi {SAME_DAY_CUTOFF}’e kadar)</span></li>
               <li className="flex items-center gap-2"><Shield width={18} height={18} /> 30 gün sağlıklı bitki garantisi</li>
             </ul>
 
