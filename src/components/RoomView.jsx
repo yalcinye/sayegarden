@@ -452,7 +452,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
           <div className="relative mx-3 min-h-[260px] flex-1 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#2A3A2E,#151D17_70%)] sm:mx-6 lg:mr-0">
             <Viewer3D product={product} pot={pot} onAr={setAr} onStatus={onArStatus} />
             <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/40 px-3 py-1.5 font-ui text-[11px] tracking-wide text-cream/85 backdrop-blur">3B · gerçek boy {cm(plantHeightCm(product))}</span>
-            <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap font-ui text-[11px] text-cream/45">Çevirmek için sürükleyin</span>
+            <span className="pointer-events-none absolute right-3 top-3.5 whitespace-nowrap font-ui text-[11px] text-cream/45">Çevirmek için sürükleyin</span>
           </div>
 
           <div className="space-y-5 overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:w-[400px] lg:pt-2">
