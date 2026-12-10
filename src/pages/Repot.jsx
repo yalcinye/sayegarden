@@ -42,17 +42,17 @@ export default function Repot() {
   return (
     <>
       <section className="bg-sand">
-        <div className="container-x grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
-          <div>
+        <div className="container-x grid grid-cols-1 items-center gap-10 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+          <div className="min-w-0">
             <p className="font-ui text-xs uppercase tracking-[0.2em] text-clay">Saksı Değişim Paketi</p>
             <h1 className="h-display mt-4 text-5xl sm:text-6xl lg:text-7xl">Büyüyünce büyütelim.</h1>
             <p className="mt-5 max-w-lg font-ui leading-relaxed text-ink/75">Bitkiniz saksısına sığmaz olduysa bu iyi haber: iyi bakılmış demektir. Bir boy büyük Saye saksısını, taze toprağını ve besinini tek kutuda gönderiyoruz; saksı değiştirmek on dakikanızı alır.</p>
             <a href="#paket" className="btn-primary mt-8">Paketi oluşturun</a>
           </div>
-          <div className="flex items-end justify-center gap-2 sm:gap-6" aria-hidden="true">
-            <PlantArt product={{ ...sample, size: 'Orta' }} potColor={potHex} className="h-52 w-auto sm:h-64" />
+          <div className="flex min-w-0 items-end justify-center gap-2 sm:gap-6" aria-hidden="true">
+            <PlantArt product={{ ...sample, size: 'Orta' }} potColor={potHex} className="h-40 w-auto sm:h-64" />
             <svg width="44" height="20" viewBox="0 0 44 20" className="mb-16 shrink-0 text-moss/50"><path d="M2 10h38M32 3l8 7-8 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <PlantArt product={{ ...sample, size: 'Büyük' }} potColor={potHex} className="h-72 w-auto sm:h-96" />
+            <PlantArt product={{ ...sample, size: 'Büyük' }} potColor={potHex} className="h-60 w-auto sm:h-96" />
           </div>
         </div>
       </section>
