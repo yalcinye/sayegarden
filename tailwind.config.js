@@ -13,7 +13,7 @@ export default {
         star: '#B08D57',
         ink: '#262B26',
       },
-      borderRadius: { DEFAULT: '2px', md: '3px', lg: '4px' },
+      borderRadius: { DEFAULT: '10px', md: '12px', lg: '16px', xl: '20px', '2xl': '24px' },
       keyframes: {
         pagein: { from: { opacity: 0 }, to: { opacity: 1 } },
         fade: { from: { opacity: 0, transform: 'translateY(4px)' }, to: { opacity: 1, transform: 'none' } },

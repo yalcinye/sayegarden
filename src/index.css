@@ -8,7 +8,7 @@
 
 @layer components {
   .container-x { @apply mx-auto max-w-7xl px-5 sm:px-6 lg:px-8; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded px-7 py-3.5 font-ui text-sm font-medium tracking-wide transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-cream; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 font-ui text-sm font-medium tracking-wide transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-cream; }
   .btn-primary { @apply btn bg-moss text-cream hover:bg-moss-dark; }
   .btn-accent { @apply btn bg-moss text-cream hover:bg-moss-dark; }
   .btn-ghost { @apply btn border border-ink/25 text-ink hover:border-ink; }
@@ -26,3 +26,8 @@
 @keyframes wa-ring { 0% { transform: scale(1); opacity: .5 } 80%, 100% { transform: scale(1.75); opacity: 0 } }
 .wa-pulse { animation: wa-pulse 1.8s ease-in-out infinite }
 .wa-ring { animation: wa-ring 1.8s ease-out infinite }
+
+/* Üst duyuru şeridi: durmadan sola kayar. */
+@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.marquee { animation: marquee 45s linear infinite }
+.marquee:hover { animation-play-state: paused }
