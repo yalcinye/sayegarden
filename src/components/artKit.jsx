@@ -41,17 +41,30 @@ export function PotDefs({ id, pot }) {
   )
 }
 
-// Saksı gövdesi (üst kenar y=0'da). rx: ağız yarıçapı, ry: ağız elipsinin derinliği, h: yükseklik.
+// Saye saksısı: düz silindir gövde, alt üçte birde basamak (su haznesi), içte bej iç saksı
+// ve arka solda su doldurma çentiği. Üst kenar y=0'da. rx: ağız yarıçapı, ry: elips derinliği, h: yükseklik.
+export const LINER = '#CDB497'
+export const soil = (rx, ry) => ({ cy: ry * 0.3, rx: rx - 3.6, ry: ry - 1.6 })
+
 export function PotBody({ id, pot, rx = 19, ry = 3.6, h = 32 }) {
-  const l = 40 - rx, r = 40 + rx, b = h
+  const l = 40 - rx, r = 40 + rx, step = h * 0.64, k = 0.9
+  const so = soil(rx, ry)
   return (
     <>
-      <path d={`M${l} 0L${l + 3.2} ${b - 3}Q${l + 3.5} ${b} ${l + 6.5} ${b}H${r - 6.5}Q${r - 3.5} ${b} ${r - 3.2} ${b - 3}L${r} 0Z`} fill={`url(#${id}pot)`} />
-      {/* su haznesi çizgisi */}
-      <path d={`M${l + 2.6} ${b - 8}Q40 ${b - 8 + ry * 0.55} ${r - 2.6} ${b - 8}`} fill="none" stroke="#000" strokeOpacity=".09" strokeWidth=".6" />
-      <path d={`M${l + 3.2} ${b - 3}Q${l + 3.5} ${b} ${l + 6.5} ${b}H${r - 6.5}Q${r - 3.5} ${b} ${r - 3.2} ${b - 3}`} fill="none" stroke="#000" strokeOpacity=".12" strokeWidth=".5" />
-      <ellipse cx="40" cy="0" rx={rx} ry={ry} fill={shade(pot, 0.1)} stroke={shade(pot, -0.28)} strokeWidth=".45" />
-      <ellipse cx="40" cy={ry * 0.08} rx={rx - 2} ry={ry - 0.9} fill={`url(#${id}soil)`} />
+      {/* alt bölüm (hazne), biraz içeride */}
+      <path d={`M${l + k} ${step - 1}V${h - 1.8}A${rx - k} ${ry} 0 0 0 ${r - k} ${h - 1.8}V${step - 1}Z`} fill={`url(#${id}pot)`} />
+      <path d={`M${l + k} ${h - 6}V${h - 1.8}A${rx - k} ${ry} 0 0 0 ${r - k} ${h - 1.8}V${h - 6}A${rx - k} ${ry} 0 0 1 ${l + k} ${h - 6}Z`} fill="#000" opacity=".1" />
+      {/* üst bölüm */}
+      <path d={`M${l} 0L${l + 0.25} ${step}A${rx - 0.25} ${ry} 0 0 0 ${r - 0.25} ${step}L${r} 0Z`} fill={`url(#${id}pot)`} />
+      <path d={`M${l + 0.25} ${step + 0.55}A${rx - 0.25} ${ry} 0 0 0 ${r - 0.25} ${step + 0.55}`} fill="none" stroke="#000" strokeOpacity=".22" strokeWidth=".9" />
+      <path d={`M${l + 0.25} ${step - 0.2}A${rx - 0.25} ${ry} 0 0 0 ${r - 0.25} ${step - 0.2}`} fill="none" stroke="#fff" strokeOpacity=".12" strokeWidth=".4" />
+      {/* ağız: dış kenar, koyu iç duvar, bej iç saksı, toprak */}
+      <ellipse cx="40" cy="0" rx={rx} ry={ry} fill={shade(pot, 0.12)} />
+      <ellipse cx="40" cy={ry * 0.06} rx={rx - 0.8} ry={ry - 0.35} fill={shade(pot, -0.42)} />
+      <ellipse cx="40" cy={ry * 0.24} rx={rx - 1.7} ry={ry - 0.75} fill={LINER} stroke={shade(LINER, -0.25)} strokeWidth=".3" />
+      <ellipse cx={40 - rx * 0.5} cy={-ry * 0.5} rx={rx * 0.17} ry={ry * 0.22} fill={shade(pot, -0.42)} />
+      <ellipse cx="40" cy={so.cy - ry * 0.04} rx={so.rx + 0.7} ry={so.ry + 0.4} fill={shade(LINER, -0.2)} />
+      <ellipse cx="40" cy={so.cy} rx={so.rx} ry={so.ry} fill={`url(#${id}soil)`} />
     </>
   )
 }

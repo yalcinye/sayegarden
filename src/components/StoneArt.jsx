@@ -1,8 +1,9 @@
-import { useSvgId, shade, PotDefs, PotBody, Leaves } from './artKit.jsx'
+import { useSvgId, shade, PotDefs, PotBody, Leaves, soil } from './artKit.jsx'
 
 // Saksı üstü taş seçeneğinin çizimi: hafif yukarıdan bakış, ışıklı-gölgeli tek tek çakıllar.
 // stone: taş rengi (yoksa toprak görünür), pot: saksı rengi.
-const RX = 22, RY = 8, TOP = 34
+const RX = 23, RY = 8.5, TOP = 30
+const S = soil(RX, RY), SY = TOP + S.cy // toprak yüzeyi (iç saksının içi)
 
 // Sabit (her açılışta aynı) çakıl yerleşimi; arkadakiler önce çizilir.
 const PEBBLES = (() => {
@@ -10,10 +11,10 @@ const PEBBLES = (() => {
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
   const out = []
   for (let k = 0; k < 900 && out.length < 34; k++) {
-    const x = 40 + (rnd() * 2 - 1) * (RX - 2.5)
-    const y = TOP + (rnd() * 2 - 1) * (RY - 1.6)
-    const r = 2 + rnd() * 1.5
-    if (((x - 40) / (RX - 2.6)) ** 2 + ((y - TOP) / (RY - 1.7)) ** 2 > 1) continue
+    const x = 40 + (rnd() * 2 - 1) * S.rx
+    const y = SY + (rnd() * 2 - 1) * S.ry
+    const r = 1.9 + rnd() * 1.4
+    if (((x - 40) / (S.rx - 0.4)) ** 2 + ((y - SY) / (S.ry - 0.2)) ** 2 > 1) continue
     if (out.some((p) => ((p.x - x) / (p.r + r)) ** 2 + ((p.y - y) / ((p.r + r) * 0.6)) ** 2 < 0.55)) continue
     out.push({ x, y, r, rot: rnd() * 40 - 20, t: Math.floor(rnd() * 3), pores: rnd() })
   }
@@ -29,7 +30,7 @@ export default function StoneArt({ stone, pot, className = 'mx-auto h-16 w-auto'
     <svg viewBox="0 0 80 84" className={className} aria-hidden="true">
       <defs>
         <PotDefs id={id} pot={pot} />
-        <clipPath id={`${id}in`}><ellipse cx="40" cy={TOP + 0.5} rx={RX - 2} ry={RY - 0.9} /></clipPath>
+        <clipPath id={`${id}in`}><ellipse cx="40" cy={SY} rx={S.rx} ry={S.ry} /></clipPath>
         {stone && TONES.map((t, i) => (
           <radialGradient key={i} id={`${id}p${i}`} cx=".36" cy=".3" r=".75">
             <stop offset="0" stopColor={shade(stone, 0.5 + t)} />
@@ -40,7 +41,7 @@ export default function StoneArt({ stone, pot, className = 'mx-auto h-16 w-auto'
       </defs>
       <ellipse cx="40" cy="80" rx="22" ry="3.2" fill={`url(#${id}floor)`} />
       <g transform={`translate(0 ${TOP})`}>
-        <PotBody id={id} pot={pot} rx={RX} ry={RY} h={42} />
+        <PotBody id={id} pot={pot} rx={RX} ry={RY} h={40} />
       </g>
       <g clipPath={`url(#${id}in)`}>
         {stone
@@ -59,9 +60,9 @@ export default function StoneArt({ stone, pot, className = 'mx-auto h-16 w-auto'
           ))
           : SPECKS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={0.35 + (i % 3) * 0.15} fill="#6B4E3A" opacity=".55" />)}
         {/* ağzın iç kenarına düşen gölge */}
-        <ellipse cx="40" cy={TOP - 1.2} rx={RX - 1.2} ry={RY - 1.2} fill="none" stroke="#000" strokeOpacity=".28" strokeWidth="1.6" />
+        <ellipse cx="40" cy={SY - 1} rx={S.rx + 0.3} ry={S.ry} fill="none" stroke="#000" strokeOpacity=".3" strokeWidth="1.4" />
       </g>
-      <Leaves id={id} y={TOP - 0.5} s={0.6} />
+      <Leaves id={id} y={SY - 0.5} s={0.6} />
     </svg>
   )
 }
