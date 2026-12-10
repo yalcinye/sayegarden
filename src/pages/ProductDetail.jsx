@@ -74,7 +74,7 @@ function buildSections(p) {
       body: (
         <ul className="space-y-3">
           <Bullet icon={Box}>{p.name} (dikilmiş, sulanmış)</Bullet>
-          <Bullet icon={Box}>Su seviyesi göstergeli, kendi kendini sulayan saksı</Bullet>
+          <Bullet icon={Box}>Su hazneli, kendi kendini sulayan saksı (seçtiğiniz renkte)</Bullet>
           <Bullet icon={Box}>Bitkiye özel bakım kartı</Bullet>
         </ul>
       ),
