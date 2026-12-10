@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import PlantArt, { plantHeightCm } from './PlantArt.jsx'
@@ -7,11 +7,15 @@ import { useProducts } from '../products.jsx'
 import { useCart } from '../cart.jsx'
 import { plantName } from '../lib/plants.js'
 
-// "Odanızda görün": odanın fotoğrafına bitki, GERÇEK BOYUYLA yerleştirilir.
-// Ölçek perspektiften gelir: yerdeki bir noktanın görüntüdeki yeri, kameraya uzaklığını verir.
-//   bitkinin piksel boyu = (bitki boyu / kamera yüksekliği) × (taban çizgisi − göz hizası çizgisi)
-// Böylece bitkiyi odanın gerisine çektikçe kendiliğinden küçülür, öne çektikçe büyür.
-// Fotoğraf yalnızca tarayıcıda işlenir; hiçbir yere yüklenmez.
+// "Odanızda görün"
+// 1) Canlı AR: bitkinin 3B modeli, telefon kamerasında zemine GERÇEK BOYUYLA konur (Android: WebXR, iPhone: AR Quick Look).
+//    Ölçek sabittir; müşteri büyütüp küçültemez, etrafında dolaşabilir.
+// 2) Fotoğraf: odanın fotoğrafına aynı 3B bitkinin görüntüsü konur. Boy perspektiften hesaplanır:
+//    bitkinin piksel boyu = (bitki boyu / kamera yüksekliği) × (taban çizgisi − göz hizası çizgisi)
+// Fotoğraflar yalnızca tarayıcıda işlenir; hiçbir yere yüklenmez.
+
+const load3d = () => import('../lib/plant3d.js')
+const loadViewer = () => import('@google/model-viewer')
 
 const sample = () => {
   const narrow = typeof window !== 'undefined' && window.innerWidth < 640
@@ -21,19 +25,21 @@ const sample = () => {
   }
 }
 const CAM_HEIGHTS = [[100, 'Oturarak'], [120, 'Bel'], [140, 'Göğüs'], [160, 'Göz']]
-const POT_BOTTOM = 986 // PlantArt'ta saksının alt kenarı (1000 birimlik çizimde)
 
 const Icon = ({ d, size = 20, ...p }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}><path d={d} /></svg>
 )
 const I = {
   close: 'M6 6l12 12M18 6L6 18', camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z', image: 'M4 5h16v14H4zM4 15l4-4 5 5M14 13l2-2 4 4M15 9h.01',
-  flip: 'M12 3v18M8 7L3 12l5 5M16 7l5 5-5 5', plus: 'M12 5v14M5 12h14', trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', save: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  rotate: 'M20 12a8 8 0 11-2.3-5.6M20 4v5h-5', plus: 'M12 5v14M5 12h14', trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', save: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   bag: 'M6 8h12l-1 12H7zM9 8a3 3 0 016 0', ruler: 'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2', back: 'M15 18l-6-6 6-6',
+  ar: 'M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5', room: 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6',
 }
 const minBase = (sc) => Math.max(sc.floor || 0, sc.horizon + 0.04)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const cm = (n) => (n >= 100 ? `${(n / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} m` : `${n} cm`)
+const potHex = (id) => potColors.find((c) => c.id === id)?.hex ?? potColors[0].hex
+const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
 function loadImage(src) {
   return new Promise((ok, no) => {
@@ -43,6 +49,26 @@ function loadImage(src) {
     i.onerror = no
     i.src = src
   })
+}
+
+// 3B modelden üretilen görüntüler (fotoğraf modu) — aynı bitki/renk/açı bir kez çizilir.
+const spriteCache = new Map()
+function sprite(product, pot, az) {
+  const key = `${product.id}|${product.size}|${pot}|${az}`
+  if (!spriteCache.has(key)) {
+    spriteCache.set(key, load3d().then(({ renderSprite }) => {
+      const s = renderSprite(product, potHex(pot), az, 1000)
+      return { url: s.canvas.toDataURL('image/png'), w: s.canvas.width, h: s.canvas.height, footY: s.footY, footX: s.footX, topY: s.topY }
+    }))
+  }
+  return spriteCache.get(key)
+}
+// AR için 3B dosya (GLB) — bitki/renk başına bir kez.
+const glbCache = new Map()
+function glbUrl(product, pot) {
+  const key = `${product.id}|${product.size}|${pot}`
+  if (!glbCache.has(key)) glbCache.set(key, load3d().then(({ plantGLB }) => plantGLB(product, potHex(pot))).then((b) => URL.createObjectURL(b)))
+  return glbCache.get(key)
 }
 
 // Fotoğrafın ışığı: bölge bölge parlaklık ve sıcaklık. Bitkiler buna göre tonlanır.
@@ -72,61 +98,118 @@ function toneAt(map, x, y) {
     const c = map.cells[cy * 16 + cx]; l += c.l; w += c.warm; n++
   }
   l /= n; w /= n
-  return { b: clamp(0.62 + l * 0.62, 0.68, 1.1), w: clamp(w * 0.9, 0, 0.22) }
+  return { b: clamp(0.66 + l * 0.55, 0.7, 1.08), w: clamp(w * 0.8, 0, 0.2) }
 }
-const filterOf = (t) => `brightness(${t.b.toFixed(3)}) sepia(${t.w.toFixed(3)}) saturate(${(0.92 + t.b * 0.08).toFixed(3)})`
+const filterOf = (t) => `brightness(${t.b.toFixed(3)}) sepia(${t.w.toFixed(3)})`
 
-// Tek bir bitki: boyu perspektiften hesaplanır, gölgesi yere düşer.
-function Placed({ item, box, horizon, camH, selected, light, onDown, artRef }) {
-  const art = useRef(null)
-  const [top, setTop] = useState(200)
-  useLayoutEffect(() => {
-    const g = art.current?.querySelector('[data-plant]')
-    if (!g) return
-    const bb = g.getBBox()
-    const k = item.product.size === 'Büyük' ? 1 : 0.76
-    setTop(Math.min(762, 772 + bb.y * k))
-  }, [item.product])
+// Yerleşimin ölçüleri: sahnedeki piksel kutusu.
+function layout(item, sp, box, scene) {
   const h = plantHeightCm(item.product)
-  const px = Math.max(8, (h / camH) * (item.base - horizon) * box.h)
-  const u = px / (POT_BOTTOM - top)
-  const W = 600 * u, H = 1000 * u
-  const left = item.x * box.w - W / 2, topPx = item.base * box.h - POT_BOTTOM * u
-  const tone = toneAt(light, item.x, item.base)
-  const flip = item.flip ? 'scaleX(-1)' : ''
-  const setRef = (el) => { art.current = el; artRef(item.uid, el, { left, top: topPx, W, H, tone }) }
+  const px = Math.max(8, (h / scene.camH) * (item.base - scene.horizon) * box.h)
+  const H = px / (sp.footY - sp.topY)
+  const W = H * (sp.w / sp.h)
+  const pw = ((2 * (item.product.size === 'Büyük' ? 17 : 13)) / h) * px // saksı genişliği (piksel)
+  return { h, px, W, H, pw, left: item.x * box.w - sp.footX * W, top: item.base * box.h - sp.footY * H }
+}
+
+function Placed({ item, sp, box, scene, selected, onDown }) {
+  const L = layout(item, sp, box, scene)
+  const tone = toneAt(scene.light, item.x, item.base)
+  const lightFrom = scene.light?.lightFrom ?? 1
   return (
     <>
-      {/* yere düşen gölge */}
-      <div className="pointer-events-none absolute" style={{ left, top: topPx, width: W, height: H, transformOrigin: `50% ${(POT_BOTTOM / 10).toFixed(1)}%`, transform: `scaleY(.28) skewX(${(light?.lightFrom ?? 1) * -38}deg) ${flip}`, filter: 'brightness(0) blur(6px)', opacity: 0.22 }}>
-        <PlantArt product={item.product} potColor="#000" className="h-full w-full" />
-      </div>
-      <div className="pointer-events-none absolute" style={{ left, top: topPx, width: W, height: H, transform: flip, filter: filterOf(tone) }}>
-        <PlantArt ref={setRef} product={item.product} potColor={potColors.find((c) => c.id === item.pot)?.hex} className="h-full w-full" />
-      </div>
-      <div
-        data-handle
-        className="absolute cursor-grab touch-none active:cursor-grabbing"
-        style={{ left: left + W * 0.22, top: item.base * box.h - px, width: W * 0.56, height: px }}
-        onPointerDown={(e) => onDown(e, item.uid)}
-      />
+      {/* temas gölgesi ve yere düşen gölge */}
+      <div className="pointer-events-none absolute rounded-[50%]" style={{ left: item.x * box.w - L.pw * 0.95, top: item.base * box.h - L.pw * 0.2, width: L.pw * 1.9, height: L.pw * 0.4, background: 'radial-gradient(closest-side, rgba(0,0,0,.45), rgba(0,0,0,0))' }} />
+      <img src={sp.url} alt="" className="pointer-events-none absolute max-w-none" style={{ left: L.left, top: L.top, width: L.W, height: L.H, transformOrigin: `${sp.footX * 100}% ${sp.footY * 100}%`, transform: `scaleY(.26) skewX(${lightFrom * -40}deg)`, filter: 'brightness(0) blur(5px)', opacity: 0.2 }} />
+      <img src={sp.url} alt={plantName(item.product)} className="pointer-events-none absolute max-w-none" style={{ left: L.left, top: L.top, width: L.W, height: L.H, filter: filterOf(tone) }} />
+      <div data-handle className="absolute cursor-grab touch-none active:cursor-grabbing" style={{ left: item.x * box.w - Math.max(L.pw * 0.8, L.W * 0.22), top: item.base * box.h - L.px, width: Math.max(L.pw * 1.6, L.W * 0.44), height: L.px + L.pw * 0.2 }} onPointerDown={(e) => onDown(e, item.uid)} />
       {selected && (
-        <div className="pointer-events-none absolute rounded-[50%] border-2 border-dashed border-white/70" style={{ left: item.x * box.w - W * 0.27, top: item.base * box.h - W * 0.05, width: W * 0.54, height: W * 0.1 }} />
-      )}
-      {selected && (
-        <div className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 font-ui text-[11px] text-white backdrop-blur" style={{ left: item.x * box.w, top: Math.max(4, item.base * box.h - px - 30) }}>
-          {plantName(item.product)} · {cm(h)}
-        </div>
+        <>
+          <div className="pointer-events-none absolute rounded-[50%] border-2 border-dashed border-white/75" style={{ left: item.x * box.w - L.pw * 0.85, top: item.base * box.h - L.pw * 0.17, width: L.pw * 1.7, height: L.pw * 0.34 }} />
+          <div className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 font-ui text-[11px] text-white backdrop-blur" style={{ left: item.x * box.w, top: Math.max(4, item.base * box.h - L.px - 30) }}>
+            {plantName(item.product)} · {cm(L.h)}
+          </div>
+        </>
       )}
     </>
   )
 }
 
+// --- 3B görüntüleyici + canlı AR -------------------------------------------------
+function Viewer3D({ product, pot, onAr, onStatus }) {
+  const mv = useRef(null)
+  const [src, setSrc] = useState(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let live = true
+    Promise.all([glbUrl(product, pot), loadViewer()]).then(([u]) => live && setSrc(u)).catch(() => live && onStatus('error'))
+    return () => { live = false }
+  }, [product, pot, onStatus])
+  useEffect(() => {
+    const el = mv.current
+    if (!el || !src) return
+    const onLoad = () => { setReady(true); onAr(Boolean(el.canActivateAR)) }
+    const onArStatus = (e) => onStatus(e.detail?.status)
+    el.addEventListener('load', onLoad)
+    el.addEventListener('ar-status', onArStatus)
+    if (el.loaded) onLoad()
+    return () => { el.removeEventListener('load', onLoad); el.removeEventListener('ar-status', onArStatus) }
+  }, [src, onAr, onStatus])
+  return (
+    <div className="relative h-full w-full">
+      {src && (
+        <model-viewer
+          ref={mv}
+          id="saye-3d"
+          src={src}
+          alt={`${product.name}, Saye saksısında 3B model`}
+          ar=""
+          ar-modes="webxr quick-look"
+          ar-scale="fixed"
+          ar-placement="floor"
+          camera-controls=""
+          auto-rotate=""
+          auto-rotate-delay="1500"
+          rotation-per-second="18deg"
+          interaction-prompt="none"
+          camera-orbit="20deg 78deg auto"
+          shadow-intensity="1.1"
+          shadow-softness="0.9"
+          environment-image="neutral"
+          exposure="0.95"
+          touch-action="pan-y"
+          style={{ width: '100%', height: '100%', background: 'transparent', '--poster-color': 'transparent' }}
+        >
+          <span slot="ar-button" />
+        </model-viewer>
+      )}
+      {!ready && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <PlantArt product={product} potColor={potHex(pot)} className="h-3/4 w-auto opacity-30" />
+          <p className="absolute bottom-6 font-ui text-xs text-cream/60">3B model hazırlanıyor…</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Qr({ url }) {
+  const [src, setSrc] = useState('')
+  useEffect(() => {
+    import('qrcode').then((q) => q.toDataURL(url, { margin: 1, width: 360, color: { dark: '#1C3326', light: '#FFFFFF' } })).then(setSrc).catch(() => {})
+  }, [url])
+  return src ? <img src={src} alt="Telefonunuzla okutun" className="h-28 w-28 shrink-0 rounded-lg bg-white p-1.5" /> : <div className="h-28 w-28 shrink-0 rounded-lg bg-cream/10" />
+}
+
 export default function RoomView({ product, pot: initialPot, onClose }) {
   const { products } = useProducts()
   const { add } = useCart()
-  const [scene, setScene] = useState(null) // { src, img, horizon, camH, light }
+  const [pot, setPot] = useState(initialPot || potColors[0].id)
+  const [ar, setAr] = useState(null) // null: bilinmiyor, true/false
+  const [arNote, setArNote] = useState('')
+  const [scene, setScene] = useState(null) // { src, img, horizon, camH, floor, light }
   const [items, setItems] = useState([])
+  const [sprites, setSprites] = useState({})
   const [sel, setSel] = useState(null)
   const [box, setBox] = useState(null)
   const [mode, setMode] = useState('start') // start | edit | pick | measure
@@ -137,9 +220,9 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
   const wrap = useRef(null)
   const stage = useRef(null)
   const drag = useRef(null)
-  const arts = useRef({})
   const fileInput = useRef(null)
   const nextId = useRef(1)
+  const touch = useMemo(isTouch, [])
 
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -149,6 +232,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
   }, [onClose])
 
+  // Fotoğraf sahnesini ekrana sığdır
   useEffect(() => {
     if (!scene?.img || !wrap.current) return
     const fit = () => {
@@ -164,19 +248,41 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     return () => ro.disconnect()
   }, [scene?.img, mode])
 
+  // Yerleştirilen her bitkinin görüntüsü (renk ya da açı değişince yeniden)
+  useEffect(() => {
+    let live = true
+    items.forEach((it) => {
+      const key = `${it.uid}|${it.pot}|${it.az}`
+      if (sprites[it.uid]?.key === key) return
+      sprite(it.product, it.pot, it.az).then((sp) => live && setSprites((s) => ({ ...s, [it.uid]: { ...sp, key } })))
+    })
+    return () => { live = false }
+  }, [items, sprites])
+
   useEffect(() => {
     if (!hint || mode !== 'edit') return
     const t = setTimeout(() => setHint(false), 6000)
     return () => clearTimeout(t)
   }, [hint, mode])
 
-  const newItem = (p, x, base, pot) => ({ uid: nextId.current++, product: p, pot: pot || potColors[0].id, x, base, flip: false })
+  const onArStatus = useCallback((s) => {
+    if (s === 'failed') setArNote('Canlı görüntü bu cihazda açılamadı. Fotoğrafınızda deneyebilirsiniz.')
+    if (s === 'error') setAr(false)
+  }, [])
+  const startAr = () => {
+    setArNote('')
+    const el = document.getElementById('saye-3d')
+    if (el?.canActivateAR) el.activateAR()
+    else setArNote('Canlı görüntü bu cihazda desteklenmiyor. Fotoğrafınızda deneyebilirsiniz.')
+  }
+
+  const newItem = (p, x, base, potId) => ({ uid: nextId.current++, product: p, pot: potId || pot, x, base, az: 0 })
 
   const open = useCallback(async (src, horizon = 0.5, camH = 140, at = [0.5, 0.86], floor = 0) => {
     setBusy(true); setNote('')
     try {
       const img = await loadImage(src)
-      const it = newItem(product, at[0], at[1], initialPot)
+      const it = newItem(product, at[0], at[1], pot)
       setScene({ src, img, horizon, camH, floor, light: lightMap(img) })
       setItems([it]); setSel(it.uid); setHint(true); setAdded(false); setMode('edit')
     } catch {
@@ -184,7 +290,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     } finally {
       setBusy(false)
     }
-  }, [product, initialPot])
+  }, [product, pot]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (e) => {
     const file = e.target.files?.[0]
@@ -214,7 +320,6 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     }
     el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; drag.current = null }
   }
-  // Boş bir yere dokununca seçili bitki oraya gider.
   const onStageTap = (e) => {
     if (mode !== 'edit' || !sel || e.target.closest('[data-handle]')) return
     const [x, y] = toLocal(e)
@@ -245,8 +350,8 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     const rest = items.filter((i) => i.uid !== sel)
     setItems(rest); setSel(rest[rest.length - 1]?.uid ?? null)
   }
-  const addAll = () => {
-    items.forEach((i) => add(i.product.id, i.pot, 1))
+  const addAll = (list) => {
+    list.forEach((i) => add(i.product.id, i.pot, 1))
     setAdded(true)
   }
 
@@ -264,31 +369,30 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
       const ctx = c.getContext('2d')
       ctx.drawImage(img, 0, 0, cw, ch)
       const filters = 'filter' in ctx
+      const lightFrom = scene.light?.lightFrom ?? 1
       for (const it of [...items].sort((a, b) => a.base - b.base)) {
-        const a = arts.current[it.uid]
-        if (!a?.el) continue
-        const svg = a.el.cloneNode(true)
-        svg.setAttribute('width', String(Math.round(a.W * s)))
-        svg.setAttribute('height', String(Math.round(a.H * s)))
-        const pic = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)))
-        const L = a.left * s, T = a.top * s, W = a.W * s, H = a.H * s
-        const foot = H * (POT_BOTTOM / 1000)
+        const sp = sprites[it.uid]
+        if (!sp) continue
+        const pic = await loadImage(sp.url)
+        const L = layout(it, sp, box, scene)
+        const X = L.left * s, Y = L.top * s, W = L.W * s, H = L.H * s
+        const fx = X + sp.footX * W, fy = Y + sp.footY * H
+        // temas gölgesi
+        const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, L.pw * s * 0.95)
+        g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.save(); ctx.translate(fx, fy); ctx.scale(1, 0.21); ctx.translate(-fx, -fy); ctx.fillStyle = g; ctx.fillRect(fx - L.pw * s, fy - L.pw * s, L.pw * s * 2, L.pw * s * 2); ctx.restore()
         if (filters) {
           ctx.save()
-          ctx.globalAlpha = 0.22
-          ctx.filter = `brightness(0) blur(${Math.round(6 * s)}px)`
-          ctx.translate(L + W / 2, T + foot)
-          ctx.transform(1, 0, 0, 0.28, 0, 0)
-          ctx.transform(1, 0, Math.tan(((scene.light?.lightFrom ?? 1) * -38 * Math.PI) / 180), 1, 0, 0)
-          if (it.flip) ctx.scale(-1, 1)
-          ctx.drawImage(pic, -W / 2, -foot, W, H)
+          ctx.globalAlpha = 0.2
+          ctx.filter = `brightness(0) blur(${Math.max(1, Math.round(5 * s))}px)`
+          ctx.translate(fx, fy)
+          ctx.transform(1, 0, Math.tan((lightFrom * -40 * Math.PI) / 180) * 0.26, 0.26, 0, 0)
+          ctx.drawImage(pic, -sp.footX * W, -sp.footY * H, W, H)
           ctx.restore()
         }
         ctx.save()
-        if (filters) ctx.filter = filterOf(a.tone)
-        ctx.translate(L + W / 2, T)
-        if (it.flip) ctx.scale(-1, 1)
-        ctx.drawImage(pic, -W / 2, 0, W, H)
+        if (filters) ctx.filter = filterOf(toneAt(scene.light, it.x, it.base))
+        ctx.drawImage(pic, X, Y, W, H)
         ctx.restore()
       }
       ctx.font = `${Math.round(cw / 55)}px "DM Sans", sans-serif`
@@ -312,11 +416,19 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     } finally {
       setBusy(false)
     }
-  }, [scene, box, items])
+  }, [scene, box, items, sprites])
 
   const btn = 'inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-full font-ui text-sm font-medium transition-colors disabled:opacity-60'
   const sorted = useMemo(() => [...items].sort((a, b) => a.base - b.base), [items])
-  const setArt = useCallback((uid, el, m) => { if (el) arts.current[uid] = { el, ...m } }, [])
+  const qrUrl = typeof window !== 'undefined' ? `${location.origin}${location.pathname}?oda=1` : ''
+  const swatches = (value, onChange) => (
+    <div className="flex items-center gap-2" role="group" aria-label="Saksı rengi">
+      {potColors.map((c) => (
+        <button key={c.id} onClick={() => onChange(c.id)} aria-label={`${c.name} saksı`} aria-pressed={value === c.id} title={c.name} className={`h-8 w-8 rounded-full border border-white/20 ring-2 ring-offset-2 ring-offset-[#101611] transition ${value === c.id ? 'ring-cream' : 'ring-transparent'}`} style={{ background: c.hex }} />
+      ))}
+    </div>
+  )
+  const tile = 'flex flex-col items-center gap-1.5 rounded-xl bg-cream/[0.06] px-2 py-3 font-ui text-xs ring-1 ring-cream/10 transition hover:bg-cream/10 disabled:opacity-60'
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex flex-col bg-[#101611] text-cream" role="dialog" aria-modal="true" aria-label="Odanızda görün">
@@ -324,35 +436,70 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
 
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2">
-          {(mode === 'pick' || mode === 'measure') && (
-            <button onClick={() => setMode('edit')} aria-label="Geri" className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full hover:bg-cream/10"><Icon d={I.back} /></button>
+          {mode !== 'start' && (
+            <button onClick={() => setMode(mode === 'edit' ? 'start' : 'edit')} aria-label="Geri" className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-cream/10"><Icon d={I.back} /></button>
           )}
           <div className="min-w-0">
             <p className="font-serif text-2xl leading-tight">{mode === 'pick' ? 'Bitki ekle' : mode === 'measure' ? 'Ölçüyü ayarla' : 'Odanızda görün'}</p>
-            <p className="truncate font-ui text-xs text-cream/55">{mode === 'edit' && selected ? `${selected.product.name} · gerçek boyuyla` : product.name}</p>
+            <p className="truncate font-ui text-xs text-cream/55">{mode === 'edit' && selected ? `${selected.product.name} · gerçek boyuyla` : `${product.name} · yaklaşık ${cm(plantHeightCm(product))}`}</p>
           </div>
         </div>
         <button onClick={onClose} aria-label="Kapat" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.close} /></button>
       </div>
 
       {mode === 'start' && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-7 overflow-y-auto px-6 pb-10 text-center">
-          <div className="relative">
-            <div className="absolute inset-x-10 bottom-1 h-5 rounded-[50%] bg-black/60 blur-md" />
-            <PlantArt product={product} potColor={potColors.find((c) => c.id === initialPot)?.hex} className="relative h-56 w-auto sm:h-72" />
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div className="relative mx-3 min-h-[260px] flex-1 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#2A3A2E,#151D17_70%)] sm:mx-6 lg:mr-0">
+            <Viewer3D product={product} pot={pot} onAr={setAr} onStatus={onArStatus} />
+            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/40 px-3 py-1.5 font-ui text-[11px] tracking-wide text-cream/85 backdrop-blur">3B · gerçek boy {cm(plantHeightCm(product))}</span>
+            <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap font-ui text-[11px] text-cream/45">Çevirmek için sürükleyin</span>
           </div>
-          <div className="max-w-md">
-            <p className="font-ui text-xs tracking-[0.12em] text-[#C3CFBC]">GERÇEK BOYUYLA · yaklaşık {cm(plantHeightCm(product))}</p>
-            <h2 className="mt-3 font-serif text-4xl leading-tight">Bitkiniz evinizde nasıl duracak?</h2>
-            <p className="mt-3 font-ui text-sm leading-relaxed text-cream/70">Köşenizin fotoğrafını çekin, bitkiyi yere yerleştirin. Odanın gerisine çektikçe küçülür, öne aldıkça büyür; tıpkı gerçeği gibi.</p>
+
+          <div className="space-y-5 overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:w-[400px] lg:pt-2">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-ui text-xs text-cream/60">Saksı rengi · <span className="text-cream">{potColors.find((c) => c.id === pot)?.name}</span></p>
+              {swatches(pot, setPot)}
+            </div>
+
+            {ar !== false && (touch || ar) ? (
+              <div>
+                <button onClick={startAr} disabled={ar === null} className={`${btn} w-full bg-cream px-5 py-4 text-base text-moss hover:bg-white`}>
+                  <Icon d={I.ar} size={22} /> {ar === null ? 'Hazırlanıyor…' : 'Odanızda canlı görün'}
+                </button>
+                <p className="mt-2 text-center font-ui text-xs leading-relaxed text-cream/55">Kamerayı zemine doğrultun; bitki gerçek boyuyla yere konur. Etrafında dolaşıp her açıdan bakabilirsiniz.</p>
+              </div>
+            ) : !touch ? (
+              <div className="flex items-center gap-4 rounded-2xl bg-cream/[0.06] p-4 ring-1 ring-cream/10">
+                <Qr url={qrUrl} />
+                <div>
+                  <p className="font-serif text-xl leading-tight">Telefonunuzla okutun</p>
+                  <p className="mt-1 font-ui text-xs leading-relaxed text-cream/60">Bitkiyi telefon kameranızla odanıza, gerçek boyuyla canlı yerleştirin.</p>
+                </div>
+              </div>
+            ) : (
+              <p className="rounded-xl bg-cream/[0.06] px-4 py-3 font-ui text-xs leading-relaxed text-cream/65 ring-1 ring-cream/10">Canlı kamera görüntüsü bu tarayıcıda açılamıyor. Sayfayı Android’de <b className="text-cream">Chrome</b>, iPhone’da <b className="text-cream">Safari</b> ile açarsanız bitkiyi odanızda canlı görebilirsiniz.</p>
+            )}
+            {arNote && <p role="alert" className="font-ui text-xs text-[#E8B98F]">{arNote}</p>}
+
+            <div>
+              <p className="font-ui text-xs text-cream/60">{ar ? 'ya da odanızın fotoğrafında deneyin' : 'Odanızın fotoğrafında deneyin'}</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                <CameraButton onShot={(src, horizon) => open(src, horizon, 140)} onFallback={() => fileInput.current.click()} className={tile} />
+                <button onClick={() => fileInput.current.click()} className={tile}><Icon d={I.image} /> Galeriden</button>
+                <button onClick={() => { const s = sample(); open(s.src, s.horizon, s.camH, s.at, s.floor) }} disabled={busy} className={tile}><Icon d={I.room} /> {busy ? 'Açılıyor…' : 'Örnek oda'}</button>
+              </div>
+              {note && <p role="alert" className="mt-2 font-ui text-xs text-[#E8B98F]">{note}</p>}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-cream/10 pt-4">
+              <p className="font-ui text-[11px] leading-relaxed text-cream/40">Fotoğraf ve kamera görüntünüz yalnızca bu cihazda kalır.</p>
+              {added ? (
+                <Link to="/sepet" onClick={onClose} className={`${btn} shrink-0 bg-[#C3CFBC] px-4 py-2.5 text-moss`}>Sepete git</Link>
+              ) : (
+                <button onClick={() => addAll([{ product, pot }])} className={`${btn} shrink-0 border border-cream/25 px-4 py-2.5 hover:bg-cream/10`}><Icon d={I.bag} size={18} /> Sepete ekle</button>
+              )}
+            </div>
           </div>
-          <div className="flex w-full max-w-sm flex-col gap-3">
-            <CameraButton onShot={(src, horizon) => open(src, horizon, 140)} onFallback={() => fileInput.current.click()} className={`${btn} bg-cream px-5 py-3.5 text-moss hover:bg-white`} />
-            <button onClick={() => fileInput.current.click()} className={`${btn} border border-cream/25 px-5 py-3.5 hover:bg-cream/10`}><Icon d={I.image} /> Galeriden seç</button>
-            <button onClick={() => { const s = sample(); open(s.src, s.horizon, s.camH, s.at, s.floor) }} disabled={busy} className="mt-1 font-ui text-sm text-cream/70 underline-offset-4 hover:text-cream hover:underline">{busy ? 'Açılıyor…' : 'Örnek odada dene'}</button>
-          </div>
-          {note && <p role="alert" className="font-ui text-sm text-[#E8B98F]">{note}</p>}
-          <p className="max-w-xs font-ui text-xs text-cream/40">Fotoğrafınız yalnızca bu cihazda kalır, hiçbir yere yüklenmez.</p>
         </div>
       )}
 
@@ -361,8 +508,8 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
           {box && (
             <div ref={stage} className="absolute left-1/2 top-1/2 touch-none select-none overflow-hidden rounded-xl" style={{ width: box.w, height: box.h, transform: 'translate(-50%, -50%)' }} onPointerDown={onStageTap}>
               <img src={scene.src} alt="Odanızın fotoğrafı" className="pointer-events-none h-full w-full" draggable="false" />
-              {sorted.map((it) => (
-                <Placed key={it.uid} item={it} box={box} horizon={scene.horizon} camH={scene.camH} light={scene.light} selected={mode === 'edit' && it.uid === sel} onDown={onDown} artRef={setArt} />
+              {sorted.map((it) => sprites[it.uid] && (
+                <Placed key={it.uid} item={it} sp={sprites[it.uid]} box={box} scene={scene} selected={mode === 'edit' && it.uid === sel} onDown={onDown} />
               ))}
               {mode === 'measure' && (
                 <div className="absolute inset-x-0 z-10 -translate-y-1/2 cursor-ns-resize py-4" style={{ top: scene.horizon * box.h }} onPointerDown={onHorizonDown}>
@@ -381,13 +528,9 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
       {mode === 'edit' && selected && (
         <div className="space-y-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-            <div className="flex items-center gap-2" role="group" aria-label="Saksı rengi">
-              {potColors.map((c) => (
-                <button key={c.id} onClick={() => update({ pot: c.id })} aria-label={`${c.name} saksı`} aria-pressed={selected.pot === c.id} className={`h-8 w-8 rounded-full border border-white/20 ring-2 ring-offset-2 ring-offset-[#101611] ${selected.pot === c.id ? 'ring-cream' : 'ring-transparent'}`} style={{ background: c.hex }} />
-              ))}
-            </div>
+            {swatches(selected.pot, (id) => update({ pot: id }))}
             <div className="flex items-center gap-1.5">
-              <button onClick={() => update({ flip: !selected.flip })} aria-label="Aynala" title="Aynala" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.flip} /></button>
+              <button onClick={() => update({ az: (selected.az + 45) % 360 })} aria-label="Döndür" title="Döndür" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.rotate} /></button>
               <button onClick={() => setMode('measure')} aria-label="Ölçüyü ayarla" title="Ölçüyü ayarla" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.ruler} /></button>
               {items.length > 1 && <button onClick={remove} aria-label="Bu bitkiyi kaldır" title="Kaldır" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.trash} /></button>}
             </div>
@@ -398,7 +541,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
             {added ? (
               <Link to="/sepet" onClick={onClose} className={`${btn} bg-[#C3CFBC] px-4 py-3 text-moss`}>Eklendi · Sepete git</Link>
             ) : (
-              <button onClick={addAll} className={`${btn} bg-cream px-3 py-3 text-moss hover:bg-white`}><Icon d={I.bag} size={18} /> Sepete ekle{items.length > 1 ? ` (${items.length})` : ''}</button>
+              <button onClick={() => addAll(items)} className={`${btn} bg-cream px-3 py-3 text-moss hover:bg-white`}><Icon d={I.bag} size={18} /> Sepete ekle{items.length > 1 ? ` (${items.length})` : ''}</button>
             )}
           </div>
           {note && <p role="alert" className="text-center font-ui text-xs text-[#E8B98F]">{note}</p>}
@@ -494,7 +637,7 @@ function CameraButton({ onShot, onFallback, className }) {
 
   return (
     <>
-      <button onClick={start} className={className}><Icon d={I.camera} /> Kamerayı aç</button>
+      <button onClick={start} className={className}><Icon d={I.camera} /> Fotoğraf çek</button>
       {on && createPortal(
         <div className="fixed inset-0 z-[80] flex flex-col bg-black">
           <video ref={video} playsInline muted className="min-h-0 flex-1 object-cover" />

@@ -5,7 +5,7 @@ import { plantName } from '../lib/plants.js'
 // Çizim 600×1000'lik bir alanda: saksının tabanı alt kenarda, bitki yukarı doğru büyür.
 
 // Aynı bitki her açılışta aynı görünsün diye sabit tohumlu rastgele sayı.
-function rng(seed) {
+export function rng(seed) {
   let a = 0
   for (const ch of seed) a = (Math.imul(a ^ ch.charCodeAt(0), 2654435761) >>> 0)
   return () => {
@@ -18,7 +18,7 @@ function rng(seed) {
 }
 const f = (n) => Math.round(n * 10) / 10
 const rad = (d) => (d * Math.PI) / 180
-const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')
+export const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')
 
 // Yaprak biçimleri: tabanı (0,0), ucu (0,-100). Sağ yarı verilir, sol yarı aynalanır.
 function sym(start, segs) {
@@ -40,7 +40,7 @@ const SHAPES = {
   fiddle: (w) => { const W = w * 100; return sym([0, 0], [[0.2 * W, -6, 0.12 * W, -38, 0.36 * W, -60], [0.6 * W, -80, 0.32 * W, -106, 0, -100]]) },
 }
 const shapeCache = {}
-const shape = (name, w) => (shapeCache[`${name}${w}`] ??= SHAPES[name](w))
+export const shape = (name, w) => (shapeCache[`${name}${w}`] ??= SHAPES[name](w))
 
 // Hangi bitki? Latince adı ya da Türkçe adından bulunur.
 export function plantKind(p) {
@@ -66,13 +66,13 @@ const HEIGHTS = {
   lyrata: [100, 160], pachira: [90, 140],
 }
 export const plantHeightCm = (p) => HEIGHTS[plantKind(p)][p?.size === 'Büyük' ? 1 : 0]
-const GLOSS = { zamia: 1, compacta: 1, lyrata: 0.9, alocasia: 0.8, pothos: 0.7, monstera: 0.7, peace: 0.6 }
+export const GLOSS = { zamia: 1, compacta: 1, lyrata: 0.9, alocasia: 0.8, pothos: 0.7, monstera: 0.7, peace: 0.6 }
 
-const PAL = {
+export const PAL = {
   deep: ['#1E3D27', '#3B6942'], green: ['#2A5A34', '#4F8A48'], fresh: ['#3F7A36', '#7DAE52'], palm: ['#5A8A35', '#A3C25C'],
   sword: ['#243F2C', '#4C7451'], glossy: ['#163420', '#3A6A3E'], gold: ['#4C8A3C', '#8DB858'],
 }
-const KIND_PAL = {
+export const KIND_PAL = {
   monstera: 'green', sansevieria: 'sword', zamia: 'glossy', schefflera: 'green', areca: 'palm', peace: 'deep', yucca: 'fresh',
   marginata: 'deep', compacta: 'glossy', pothos: 'gold', strelitzia: 'green', alocasia: 'deep', lyrata: 'green', pachira: 'fresh',
 }

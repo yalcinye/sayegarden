@@ -112,7 +112,7 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
   const [closed, setClosed] = useState([])
-  const [room, setRoom] = useState(false)
+  const [room, setRoom] = useState(() => new URLSearchParams(window.location.search).get('oda') === '1')
   if (!p && !fresh) return <section className="container-x py-24 text-center text-ink/50">Yükleniyor…</section>
   if (!p && failed) return <section className="container-x py-24 text-center"><p className="font-serif text-2xl">Bu sayfayı şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></section>
   if (!p) return <NotFound />
@@ -135,8 +135,8 @@ export default function ProductDetail() {
             <div className="relative">
               <img key={active} src={p.gallery[active]} alt={p.name} className="animate-[pagein_0.4s_ease] aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
               <button onClick={() => setRoom(true)} className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-cream/95 px-4 py-2.5 font-ui text-sm font-medium text-moss shadow-lg shadow-black/15 backdrop-blur transition hover:bg-white">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3zM9 20v-6h6v6" /></svg>
-                Odanızda görün
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg>
+                Odanızda görün <span className="rounded-full bg-moss px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-cream">3B</span>
               </button>
             </div>
             <div className={`mt-3 grid grid-cols-3 gap-3 ${p.gallery.length > 1 ? '' : 'hidden'}`}>
