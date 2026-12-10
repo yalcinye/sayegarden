@@ -100,6 +100,7 @@ export const potColors = [
   { id: 'kil', name: 'Kil', hex: '#C2683F' },
   { id: 'gece', name: 'Gece', hex: '#2B2D2A' },
   { id: 'adacayi', name: 'Adaçayı', hex: '#9DAE94' },
+  { id: 'bazalt', name: 'Bazalt Gri', hex: '#5A5D60' },
 ]
 
 // Tüm ürünlerde seçilebilen ahşap standlar. Fiyatlar geçicidir (₺).

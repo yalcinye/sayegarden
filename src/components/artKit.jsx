@@ -33,6 +33,7 @@ export function PotDefs({ id, pot }) {
         <stop offset="0" stopColor="#223B24" />
         <stop offset="1" stopColor="#4D7A4A" />
       </linearGradient>
+      <LeafDefs id={id} />
       <radialGradient id={`${id}floor`}>
         <stop offset="0" stopColor="#2B211C" stopOpacity=".32" />
         <stop offset="1" stopColor="#2B211C" stopOpacity="0" />
@@ -69,23 +70,44 @@ export function PotBody({ id, pot, rx = 19, ry = 3.6, h = 32 }) {
   )
 }
 
+// Deve tabanı (Monstera) yaprağı, yerel koordinatta: sap (0,0)'dan yukarı, yaprak ayası sapın ucunda.
+// Kenardan orta damara uzanan yırtıklar ve damar yanındaki delikler maskeyle oyulur.
+const BLADE = 'M0 0C-4 3-12 0-12-9C-12-17-5-21.5 1-22C6-21.5 12.5-17 12-9C11.5 0 4 3 0 0Z'
+const SLITS = [[-11.8, -4, -3.4, -5.5], [-12.2, -10.5, -3.2, -11.2], [-10.4, -16.5, -2.8, -16.2], [11.6, -3.6, 3.4, -5.2], [12.3, -10.2, 3.3, -11], [10.6, -16.4, 3, -16]]
+const HOLES = [[-2.6, -8.2, 1, 0.6], [2.8, -13.6, 0.9, 0.55], [-2.4, -19.4, 0.7, 0.45]]
+
+// [açı, ölçek, sap uzunluğu, ton, ayanın sapa göre eğimi]
 const LEAVES = [
-  [-78, 14, 6.5, 'B'], [76, 15, 6.5, 'B'], [-56, 18, 7.5, 'B'], [54, 17, 7.5, 'A'], [-32, 21, 8.5, 'A'], [34, 20, 8, 'B'],
-  [-12, 23, 8.5, 'A'], [14, 22, 8, 'A'], [0, 17, 7, 'B'],
+  [-58, 0.6, 15, 'B', -18], [56, 0.58, 14, 'B', 20], [-26, 0.78, 17, 'A', -10], [28, 0.72, 16, 'A', 12], [-4, 0.62, 21, 'B', 4],
 ]
 
-// Saksıdan çıkan yapraklı bitki; (x, y) gövde dibi.
-export function Leaves({ id, x = 40, y = 0, s = 1 }) {
+export function LeafDefs({ id }) {
+  return (
+    <mask id={`${id}slit`} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-16" y="-26" width="32" height="32">
+      <rect x="-16" y="-26" width="32" height="32" fill="#fff" />
+      {SLITS.map(([x1, y1, x2, y2], i) => <path key={i} d={`M${x1 * 1.15} ${y1 + (x1 < 0 ? -0.4 : -0.3)}L${x2} ${y2}`} stroke="#000" strokeWidth="1.25" strokeLinecap="round" />)}
+      {HOLES.map(([x, y, rx, ry], i) => <ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(-20 ${x} ${y})`} fill="#000" />)}
+    </mask>
+  )
+}
+
+// Saksıdan çıkan deve tabanı; (x, y) gövde dibi, s ölçek, lift: sapları uzatır (taş görünsün diye).
+export function Leaves({ id, x = 40, y = 0, s = 1, lift = 0 }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {LEAVES.map(([a, len, w, t], i) => (
-        <g key={i} transform={`rotate(${a})`}>
-          <path d={`M0 0V${-len * 0.35}`} stroke="#355A34" strokeWidth=".9" />
-          <path d={`M0 ${-len * 0.25}C${w * 0.75} ${-len * 0.45} ${w * 0.55} ${-len * 0.9} 0 ${-len}C${-w * 0.55} ${-len * 0.9} ${-w * 0.75} ${-len * 0.45} 0 ${-len * 0.25}Z`} fill={`url(#${id}leaf${t})`} />
-          <path d={`M0 ${-len * 0.27}Q${w * 0.06} ${-len * 0.6} 0 ${-len * 0.95}`} fill="none" stroke="#B9D3A6" strokeOpacity=".5" strokeWidth=".4" />
-          <path d={`M0 ${-len * 0.25}C${w * 0.75} ${-len * 0.45} ${w * 0.55} ${-len * 0.9} 0 ${-len}`} fill="none" stroke="#000" strokeOpacity=".12" strokeWidth=".35" />
-        </g>
-      ))}
+      {LEAVES.map(([a, k, stem, t, tilt], i) => {
+        const L = stem + lift
+        return (
+          <g key={i} transform={`rotate(${a})`}>
+            <path d={`M0 0Q${tilt * 0.08} ${-L * 0.6} 0 ${-L}`} fill="none" stroke="#3E6A3A" strokeWidth={1.1} strokeLinecap="round" />
+            <g transform={`translate(0 ${-L}) rotate(${tilt}) scale(${k})`}>
+              <path d={BLADE} fill={`url(#${id}leaf${t})`} mask={`url(#${id}slit)`} />
+              <path d="M0 0Q0.6-11 1-21" fill="none" stroke="#C9DDB5" strokeOpacity=".55" strokeWidth=".55" />
+              {SLITS.map(([x1, y1, x2, y2], j) => <path key={j} d={`M${x2 * 0.6} ${y2 + 0.9}L${x2 * 0.15} ${y2 + 2.4}`} stroke="#C9DDB5" strokeOpacity=".25" strokeWidth=".35" />)}
+            </g>
+          </g>
+        )
+      })}
     </g>
   )
 }

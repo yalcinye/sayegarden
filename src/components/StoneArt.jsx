@@ -62,7 +62,7 @@ export default function StoneArt({ stone, pot, className = 'mx-auto h-16 w-auto'
         {/* ağzın iç kenarına düşen gölge */}
         <ellipse cx="40" cy={SY - 1} rx={S.rx + 0.3} ry={S.ry} fill="none" stroke="#000" strokeOpacity=".3" strokeWidth="1.4" />
       </g>
-      <Leaves id={id} y={SY - 0.5} s={0.6} />
+      <Leaves id={id} y={SY - 0.5} s={0.55} lift={14} />
     </svg>
   )
 }
