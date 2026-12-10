@@ -1,20 +1,67 @@
-// Saksı üstü taş seçeneğinin küçük çizimi. stone: taş rengi (yoksa toprak görünür), pot: saksı rengi.
-const PEBBLES = [
-  [24, 23, 3.2], [30, 21.5, 2.8], [36, 23.5, 3.4], [43, 21.8, 3], [49, 23.2, 3.3], [55, 21.6, 2.7],
-  [27, 25.6, 2.6], [33, 26, 3], [40, 25.4, 2.8], [46, 26.2, 3.1], [52, 25.6, 2.6], [58, 24, 2.3], [21, 24.6, 2.2],
-]
+import { useSvgId, shade, PotDefs, PotBody, Leaves } from './artKit.jsx'
+
+// Saksı üstü taş seçeneğinin çizimi: hafif yukarıdan bakış, ışıklı-gölgeli tek tek çakıllar.
+// stone: taş rengi (yoksa toprak görünür), pot: saksı rengi.
+const RX = 22, RY = 8, TOP = 34
+
+// Sabit (her açılışta aynı) çakıl yerleşimi; arkadakiler önce çizilir.
+const PEBBLES = (() => {
+  let seed = 7
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const out = []
+  for (let k = 0; k < 900 && out.length < 34; k++) {
+    const x = 40 + (rnd() * 2 - 1) * (RX - 2.5)
+    const y = TOP + (rnd() * 2 - 1) * (RY - 1.6)
+    const r = 2 + rnd() * 1.5
+    if (((x - 40) / (RX - 2.6)) ** 2 + ((y - TOP) / (RY - 1.7)) ** 2 > 1) continue
+    if (out.some((p) => ((p.x - x) / (p.r + r)) ** 2 + ((p.y - y) / ((p.r + r) * 0.6)) ** 2 < 0.55)) continue
+    out.push({ x, y, r, rot: rnd() * 40 - 20, t: Math.floor(rnd() * 3), pores: rnd() })
+  }
+  return out.sort((a, b) => a.y - b.y)
+})()
+const SPECKS = PEBBLES.map((p, i) => [p.x + (i % 3) - 1, p.y + ((i * 7) % 3) - 1])
+const TONES = [0, 0.1, -0.1]
 
 export default function StoneArt({ stone, pot, className = 'mx-auto h-16 w-auto' }) {
+  const id = useSvgId()
+  const porous = stone && parseInt(stone.slice(1, 3), 16) > parseInt(stone.slice(5, 7), 16) + 40 // pomza
   return (
     <svg viewBox="0 0 80 84" className={className} aria-hidden="true">
-      <ellipse cx="40" cy="79" rx="27" ry="2.5" fill="#41342D" opacity=".12" />
-      <path d="M40 30C29 22 29 9 40 2 51 9 51 22 40 30ZM38 31C25 30 18 22 18 12 30 12 37 20 38 31ZM42 31C55 30 62 22 62 12 50 12 43 20 42 31Z" fill="#456645" />
-      <path d="M18 24H62L58 72Q57.6 76 53.6 76H26.4Q22.4 76 22 72Z" fill={pot} stroke="#41342D" strokeOpacity=".15" />
-      <ellipse cx="40" cy="24" rx="22" ry="4.5" fill={pot} stroke="#41342D" strokeOpacity=".15" />
-      <ellipse cx="40" cy="24.4" rx="19.5" ry="3.4" fill="#4A3224" />
-      {stone && PEBBLES.map(([x, y, r], i) => (
-        <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.68} fill={stone} stroke="#000" strokeOpacity=".18" strokeWidth=".5" />
-      ))}
+      <defs>
+        <PotDefs id={id} pot={pot} />
+        <clipPath id={`${id}in`}><ellipse cx="40" cy={TOP + 0.5} rx={RX - 2} ry={RY - 0.9} /></clipPath>
+        {stone && TONES.map((t, i) => (
+          <radialGradient key={i} id={`${id}p${i}`} cx=".36" cy=".3" r=".75">
+            <stop offset="0" stopColor={shade(stone, 0.5 + t)} />
+            <stop offset=".5" stopColor={t < 0 ? shade(stone, t) : shade(stone, t * 0.5)} />
+            <stop offset="1" stopColor={shade(stone, -0.42)} />
+          </radialGradient>
+        ))}
+      </defs>
+      <ellipse cx="40" cy="80" rx="22" ry="3.2" fill={`url(#${id}floor)`} />
+      <g transform={`translate(0 ${TOP})`}>
+        <PotBody id={id} pot={pot} rx={RX} ry={RY} h={42} />
+      </g>
+      <g clipPath={`url(#${id}in)`}>
+        {stone
+          ? PEBBLES.map((p, i) => (
+            <g key={i} transform={`rotate(${p.rot} ${p.x} ${p.y})`}>
+              <ellipse cx={p.x + 0.3} cy={p.y + 0.8} rx={p.r} ry={p.r * 0.62} fill="#000" opacity=".35" />
+              <ellipse cx={p.x} cy={p.y} rx={p.r} ry={p.r * 0.62} fill={`url(#${id}p${p.t})`} />
+              {porous && p.pores > 0.25 && (
+                <g fill={shade(stone, -0.5)} opacity=".55">
+                  <circle cx={p.x - p.r * 0.3} cy={p.y + p.r * 0.1} r=".28" />
+                  <circle cx={p.x + p.r * 0.35} cy={p.y - p.r * 0.12} r=".22" />
+                  <circle cx={p.x + p.r * 0.05} cy={p.y + p.r * 0.3} r=".2" />
+                </g>
+              )}
+            </g>
+          ))
+          : SPECKS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={0.35 + (i % 3) * 0.15} fill="#6B4E3A" opacity=".55" />)}
+        {/* ağzın iç kenarına düşen gölge */}
+        <ellipse cx="40" cy={TOP - 1.2} rx={RX - 1.2} ry={RY - 1.2} fill="none" stroke="#000" strokeOpacity=".28" strokeWidth="1.6" />
+      </g>
+      <Leaves id={id} y={TOP - 0.5} s={0.6} />
     </svg>
   )
 }
