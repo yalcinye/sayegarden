@@ -14,6 +14,7 @@ const links = [
   { to: '/hediye-karti', label: 'Hediye Kartı' },
   { to: '/saksi-degisimi', label: 'Saksı Değişimi' },
   { to: '/bakim', label: 'Bakım Kütüphanesi' },
+  { to: '/blog', label: 'Blog' },
   { to: '/hakkimizda', label: 'Hakkımızda' },
   { to: '/sss', label: 'Sıkça Sorulanlar' },
 ]
@@ -30,6 +31,7 @@ const cats = [
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
   { to: '/saksi-degisimi', label: 'Saksı Değişimi' },
   { to: '/bakim', label: 'Bakım Rehberi' },
+  { to: '/blog', label: 'Blog' },
 ]
 
 export default function Header() {
@@ -80,7 +82,7 @@ export default function Header() {
         <nav aria-label="Kategoriler" className="border-t border-ink/5">
           <ul className="no-scrollbar container-x flex gap-1.5 overflow-x-auto py-2 justify-[safe_center] lg:gap-2">
             {cats.map((c) => {
-              const on = pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to
+              const on = pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to || (['/bakim', '/blog'].includes(c.to) && pathname.startsWith(`${c.to}/`))
               return (
                 <li key={c.to} className="shrink-0">
                   <Link to={c.to} className={`block whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-4 lg:text-base ${on ? 'bg-moss text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.label}</Link>
