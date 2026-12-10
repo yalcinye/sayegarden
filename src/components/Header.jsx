@@ -48,6 +48,7 @@ export default function Header() {
 
   return (
     <>
+    <header className="sticky top-0 z-30">
       <div className="overflow-hidden bg-moss py-2.5 font-ui text-xs leading-5 tracking-wide text-cream sm:text-[13px]" aria-label="Duyurular">
         <div className="marquee flex w-max">
           {[0, 1].map((k) => (
@@ -61,7 +62,6 @@ export default function Header() {
           ))}
         </div>
       </div>
-    <header className="sticky top-0 z-30">
       <div className="border-b border-ink/10 bg-cream/95 backdrop-blur">
         <div className="container-x grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
           <div className="flex items-center gap-6">

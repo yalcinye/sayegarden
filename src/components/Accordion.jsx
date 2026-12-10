@@ -34,7 +34,7 @@ export default function Accordion({ items, open: controlled, onToggle }) {
   return (
     <div className="border-t border-ink/15">
       {items.map((f, n) => (
-        <div key={f.q} id={f.id} className="scroll-mt-28 border-b border-ink/15">
+        <div key={f.q} id={f.id} className="scroll-mt-44 border-b border-ink/15">
           <h3 className="!font-ui">
             <button onClick={() => toggle(n)} className="flex w-full items-center justify-between gap-4 py-5 text-left" aria-expanded={open === n}>
               <span>{f.q}</span>

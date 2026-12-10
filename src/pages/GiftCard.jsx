@@ -31,7 +31,7 @@ export default function GiftCard() {
   return (
     <>
       <section className="container-x grid gap-10 py-10 md:grid-cols-2 lg:gap-20 lg:py-16">
-        <div className="md:sticky md:top-28 md:self-start">
+        <div className="md:sticky md:top-48 md:self-start">
           <GiftCardArt design={design} value={value} to={form.to} />
         </div>
         <form onSubmit={submit}>

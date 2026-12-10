@@ -63,14 +63,14 @@ export default function Faq() {
       </section>
 
       <div className="container-x grid gap-x-16 pb-20 md:grid-cols-[200px_1fr] lg:gap-x-24">
-        <nav aria-label="Konular" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-8 font-ui text-sm md:sticky md:top-28 md:mx-0 md:flex-col md:gap-0 md:self-start md:px-0">
+        <nav aria-label="Konular" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-8 font-ui text-sm md:sticky md:top-48 md:mx-0 md:flex-col md:gap-0 md:self-start md:px-0">
           {shown.map((g) => <a key={g.id} href={`#${g.id}`} className="shrink-0 rounded-full bg-sand px-4 py-1.5 text-ink/80 hover:text-moss md:bg-transparent md:px-0 md:py-2 md:hover:underline">{g.title}</a>)}
         </nav>
         <div className="max-w-3xl">
           {shown.length === 0 ? (
             <p className="py-10 font-serif text-2xl text-ink/70">Bu aramaya uyan bir soru bulamadık.</p>
           ) : shown.map((g) => (
-            <section key={g.id} id={g.id} className="scroll-mt-28 pb-12 first:-mt-1">
+            <section key={g.id} id={g.id} className="scroll-mt-44 pb-12 first:-mt-1">
               <h2 className="mb-5 text-3xl sm:text-4xl">{g.title}</h2>
               <Accordion
                 items={g.items}

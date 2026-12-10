@@ -209,7 +209,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="nasil" className="container-x scroll-mt-16 py-16 lg:py-28">
+      <section id="nasil" className="container-x scroll-mt-44 py-16 lg:py-28">
         <h2 className="section-title max-w-xl">Sulamayı saksıya bırakın</h2>
         <div className="mt-10 grid gap-12 md:grid-cols-3 md:gap-6">
           {steps.map(([title, text, media], n) => (
@@ -222,7 +222,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="kutu" className="container-x scroll-mt-16 pb-16 lg:pb-28">
+      <section id="kutu" className="container-x scroll-mt-44 pb-16 lg:pb-28">
         <Reveal className="grid items-center gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           <div>
             <h2 className="section-title">Kapınıza özenle gelir</h2>

@@ -71,7 +71,7 @@ export default function Repot() {
         <p className="mt-8 font-ui text-sm text-ink/60">Bu işaretlerden ikisi varsa saksı değiştirme zamanı gelmiştir. Kendi kendini sulayan saksıdaki bitkiler genellikle 1,5–2 yılda bir boy büyük saksıya geçer.</p>
       </section>
 
-      <section id="paket" className="scroll-mt-20 bg-sand/60">
+      <section id="paket" className="scroll-mt-44 bg-sand/60">
         <div className="container-x grid gap-12 py-16 lg:grid-cols-[1fr_1.1fr] lg:py-24">
           <div>
             <h2 className="section-title">Pakette neler var?</h2>

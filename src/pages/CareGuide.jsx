@@ -26,7 +26,7 @@ const newHome = ['Yeni eve gelince ne olur?', 'Yol ve yer değişikliği yüzün
 
 function Section({ id, icon: I, title, children }) {
   return (
-    <section id={id} className="scroll-mt-24 border-t border-ink/15 py-10 lg:py-12">
+    <section id={id} className="scroll-mt-44 border-t border-ink/15 py-10 lg:py-12">
       <h2 className="flex items-center gap-4 text-3xl sm:text-4xl"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mint text-moss"><I strokeWidth={1.4} /></span>{title}</h2>
       <div className="mt-5 space-y-4 font-ui leading-relaxed text-ink/80">{children}</div>
     </section>
@@ -109,7 +109,7 @@ export default function CareGuide() {
       </section>
 
       <div className="container-x grid gap-x-16 md:grid-cols-[200px_1fr] lg:gap-x-24">
-        <nav aria-label="Rehber bölümleri" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-8 font-ui text-sm md:sticky md:top-28 md:mx-0 md:flex-col md:gap-0 md:self-start md:px-0 md:pt-8">
+        <nav aria-label="Rehber bölümleri" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-8 font-ui text-sm md:sticky md:top-48 md:mx-0 md:flex-col md:gap-0 md:self-start md:px-0 md:pt-8">
           {sections.map((s) => <a key={s.id} href={`#${s.id}`} className="shrink-0 rounded-full bg-sand px-4 py-1.5 text-ink/80 hover:text-moss md:bg-transparent md:px-0 md:py-2 md:hover:underline">{s.nav}</a>)}
         </nav>
         <div className="max-w-3xl">{sections.map((s) => <Section key={s.id} {...s}>{s.body}</Section>)}</div>
@@ -122,7 +122,7 @@ export default function CareGuide() {
         </Link>
       </section>
 
-      <section id="satin-al" className="scroll-mt-20 bg-sand">
+      <section id="satin-al" className="scroll-mt-44 bg-sand">
         <div className="container-x py-16 lg:py-20">
           <h2 className="section-title">{name} seçenekleri</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">{plant.products.map((p) => <ProductCard key={p.id} product={p} />)}</div>
