@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import PlantArt, { plantHeightCm } from './PlantArt.jsx'
-import { potColors } from '../data/products.js'
+import { potColors, stands, stones, standPrice, stonePrice } from '../data/products.js'
 import { useProducts } from '../products.jsx'
-import { useCart } from '../cart.jsx'
-import { plantName } from '../lib/plants.js'
+import { useCart, tl } from '../cart.jsx'
+import { plantName, guideFor } from '../lib/plants.js'
 
 // "Odanızda görün"
 // 1) Canlı AR: bitkinin 3B modeli, telefon kamerasında zemine GERÇEK BOYUYLA konur (Android: WebXR, iPhone: AR Quick Look).
@@ -33,12 +33,14 @@ const I = {
   close: 'M6 6l12 12M18 6L6 18', camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z', image: 'M4 5h16v14H4zM4 15l4-4 5 5M14 13l2-2 4 4M15 9h.01',
   rotate: 'M20 12a8 8 0 11-2.3-5.6M20 4v5h-5', plus: 'M12 5v14M5 12h14', trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', save: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   bag: 'M6 8h12l-1 12H7zM9 8a3 3 0 016 0', ruler: 'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2', back: 'M15 18l-6-6 6-6',
+  info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8h.01',
   ar: 'M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5', room: 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6',
 }
 const minBase = (sc) => Math.max(sc.floor || 0, sc.horizon + 0.04)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const cm = (n) => (n >= 100 ? `${(n / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} m` : `${n} cm`)
 const potHex = (id) => potColors.find((c) => c.id === id)?.hex ?? potColors[0].hex
+const opts3d = (stand, stone) => ({ stand: stands.find((s) => s.id === stand)?.hex || '', stone: stones.find((s) => s.id === stone)?.hex || '' })
 const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
 function loadImage(src) {
@@ -53,21 +55,21 @@ function loadImage(src) {
 
 // 3B modelden üretilen görüntüler (fotoğraf modu) — aynı bitki/renk/açı bir kez çizilir.
 const spriteCache = new Map()
-function sprite(product, pot, az) {
-  const key = `${product.id}|${product.size}|${pot}|${az}`
+function sprite(product, pot, az, stand = '', stone = '') {
+  const key = `${product.id}|${product.size}|${pot}|${az}|${stand}|${stone}`
   if (!spriteCache.has(key)) {
     spriteCache.set(key, load3d().then(({ renderSprite }) => {
-      const s = renderSprite(product, potHex(pot), az, 1000)
-      return { url: s.canvas.toDataURL('image/png'), w: s.canvas.width, h: s.canvas.height, footY: s.footY, footX: s.footX, topY: s.topY }
+      const s = renderSprite(product, potHex(pot), az, 1000, opts3d(stand, stone))
+      return { url: s.canvas.toDataURL('image/png'), w: s.canvas.width, h: s.canvas.height, footY: s.footY, footX: s.footX, topY: s.topY, heightCm: s.heightCm }
     }))
   }
   return spriteCache.get(key)
 }
-// AR için 3B dosya (GLB) — bitki/renk başına bir kez.
+// 3B dosya (GLB) — bitki ve seçim (saksı, stand, taş) başına bir kez. AR de aynı dosyayı açar.
 const glbCache = new Map()
-function glbUrl(product, pot) {
-  const key = `${product.id}|${product.size}|${pot}`
-  if (!glbCache.has(key)) glbCache.set(key, load3d().then(({ plantGLB }) => plantGLB(product, potHex(pot))).then((b) => URL.createObjectURL(b)))
+function glbUrl(product, { pot, stand, stone }) {
+  const key = `${product.id}|${product.size}|${pot}|${stand}|${stone}`
+  if (!glbCache.has(key)) glbCache.set(key, load3d().then(({ plantGLB }) => plantGLB(product, potHex(pot), opts3d(stand, stone))).then(({ blob, info }) => ({ url: URL.createObjectURL(blob), info })))
   return glbCache.get(key)
 }
 
@@ -104,7 +106,7 @@ const filterOf = (t) => `brightness(${t.b.toFixed(3)}) sepia(${t.w.toFixed(3)})`
 
 // Yerleşimin ölçüleri: sahnedeki piksel kutusu.
 function layout(item, sp, box, scene) {
-  const h = plantHeightCm(item.product)
+  const h = sp.heightCm || plantHeightCm(item.product)
   const px = Math.max(8, (h / scene.camH) * (item.base - scene.horizon) * box.h)
   const H = px / (sp.footY - sp.topY)
   const W = H * (sp.w / sp.h)
@@ -136,59 +138,155 @@ function Placed({ item, sp, box, scene, selected, onDown }) {
 }
 
 // --- 3B görüntüleyici + canlı AR -------------------------------------------------
-function Viewer3D({ product, pot, onAr, onStatus }) {
+// Stüdyo zemininde döner model; ölçü çizgileri, saksıyı tanıtan noktalar ve hazır açılar.
+const VIEWS = {
+  front: { orbit: '18deg 76deg auto', target: 'auto auto auto' },
+  top: { orbit: '30deg 28deg auto', target: 'auto auto auto' },
+}
+const potView = (info) => ({
+  orbit: `28deg 70deg ${Math.max(0.6, (info.potRadiusCm * 5.6) / 100).toFixed(2)}m`,
+  target: `0m ${((info.liftCm + info.potHeightCm * 0.62) / 100).toFixed(3)}m 0m`,
+})
+// Ölçü görünümü: etiketler çerçeveye sığsın diye biraz geriden, tam önden.
+const dimsView = ({ box }) => {
+  const w = box.max[0] - box.min[0], h = box.max[1]
+  return { orbit: `0deg 82deg ${(Math.max(h * 1.25, w) * 2.9).toFixed(2)}m`, target: `${((box.min[0] + box.max[0]) / 2 - 0.04).toFixed(3)}m ${(h * 0.5).toFixed(3)}m 0m` }
+}
+const vec = (a) => a.map((v) => `${v.toFixed(4)}m`).join(' ')
+
+function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStatus }) {
   const mv = useRef(null)
-  const [src, setSrc] = useState(null)
+  const svg = useRef(null)
+  const [model, setModel] = useState(null) // { url, info }
   const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(true)
+  const [spot, setSpot] = useState(null)
   useEffect(() => {
     let live = true
-    Promise.all([glbUrl(product, pot), loadViewer()]).then(([u]) => live && setSrc(u)).catch(() => live && onStatus('error'))
+    setBusy(true)
+    Promise.all([glbUrl(product, cfg), loadViewer()]).then(([m]) => { if (live) setModel(m) }).catch(() => live && onStatus('error'))
     return () => { live = false }
-  }, [product, pot, onStatus])
+  }, [product, cfg, onStatus])
   useEffect(() => {
     const el = mv.current
-    if (!el || !src) return
-    const onLoad = () => { setReady(true); onAr(Boolean(el.canActivateAR)) }
+    if (!el || !model) return
+    const onLoad = () => { setReady(true); setBusy(false); onAr(Boolean(el.canActivateAR)); draw() }
     const onArStatus = (e) => onStatus(e.detail?.status)
     el.addEventListener('load', onLoad)
     el.addEventListener('ar-status', onArStatus)
+    el.addEventListener('camera-change', draw)
     if (el.loaded) onLoad()
-    return () => { el.removeEventListener('load', onLoad); el.removeEventListener('ar-status', onArStatus) }
-  }, [src, onAr, onStatus])
+    return () => { el.removeEventListener('load', onLoad); el.removeEventListener('ar-status', onArStatus); el.removeEventListener('camera-change', draw) }
+  }, [model]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Ölçü çizgileri: model-viewer noktaların ekrandaki yerini verir, çizgiler SVG ile çizilir.
+  const draw = useCallback(() => {
+    const el = mv.current, s = svg.current
+    if (!el || !s) return
+    for (const line of s.querySelectorAll('line')) {
+      const [a, b] = line.dataset.ends.split(',')
+      const A = el.queryHotspot?.(`hotspot-${a}`), B = el.queryHotspot?.(`hotspot-${b}`)
+      if (!A || !B) continue
+      line.setAttribute('x1', A.canvasPosition.x); line.setAttribute('y1', A.canvasPosition.y)
+      line.setAttribute('x2', B.canvasPosition.x); line.setAttribute('y2', B.canvasPosition.y)
+    }
+  }, [])
+  useEffect(() => {
+    const ts = [0, 80, 300, 900].map((d) => setTimeout(draw, d))
+    window.addEventListener('resize', draw)
+    return () => { ts.forEach(clearTimeout); window.removeEventListener('resize', draw) }
+  }, [dims, model, draw])
+
+  // Açı değişimi
+  useEffect(() => {
+    const el = mv.current
+    if (!el || !model || (view === 'free' && !tour)) return
+    const v = view === 'pot' || tour ? potView(model.info) : dims ? dimsView(model.info) : VIEWS[view] || VIEWS.front
+    el.resetTurntableRotation?.(0) // otomatik dönüş modeli çevirir; noktalar modelle birlikte doğru yere gelsin
+    el.cameraTarget = v.target
+    el.cameraOrbit = v.orbit
+    el.fieldOfView = 'auto'
+  }, [view, tour, dims, model])
+  useEffect(() => { if (!tour) setSpot(null) }, [tour])
+
+  const info = model?.info
+  const box = info?.box
+  const g = guideFor(product)
+  const standName = stands.find((s) => s.id === cfg.stand)?.name
+  const stoneName = stones.find((s) => s.id === cfg.stone)?.name
+  const spots = info ? [
+    ['notch', 'Dolum ağzı', 'Suyu buradan dökün; iç saksıyı çıkarmanıza gerek yok. Su, kanaldan alttaki hazneye iner.'],
+    ['liner', 'İç saksı', 'Bitki toprağıyla bu bej iç saksıda durur. Saksı değişiminde bütün olarak çıkar.'],
+    ['water', 'Su haznesi', `Alt bölme suyu saklar, bitki ihtiyacı kadarını köklerinden çeker. ${g?.weeks ? `Bu bitki için yaklaşık ${g.weeks} haftada bir bakmanız yeter.` : 'Haftalarca yetecek su tutar.'}`],
+    info.spots.stone && ['stone', stoneName, 'Toprağın üstünü örter, nemi korur ve saksıyı tamamlar.'],
+    info.spots.stand && ['stand', `${standName} stand`, `Dikmeler saksının basamağına tam oturur; bitkinizi yerden ${Math.round(info.liftCm)} cm yükseltir.`],
+  ].filter(Boolean) : []
+  const width = box ? Math.round((box.max[0] - box.min[0]) * 20) * 5 : 0
+  const potD = info ? Math.round(info.potRadiusCm * 2) : 0
+  const potZ = info ? info.potRadiusCm / 100 + 0.04 : 0
+
   return (
     <div className="relative h-full w-full">
-      {src && (
+      {model && (
         <model-viewer
           ref={mv}
           id="saye-3d"
-          src={src}
+          src={model.url}
           alt={`${product.name}, Saye saksısında 3B model`}
           ar=""
           ar-modes="webxr quick-look"
           ar-scale="fixed"
           ar-placement="floor"
           camera-controls=""
-          auto-rotate=""
-          auto-rotate-delay="1500"
-          rotation-per-second="18deg"
+          auto-rotate={view === 'front' && !tour && !dims ? '' : undefined}
+          auto-rotate-delay="2500"
+          rotation-per-second="14deg"
           interaction-prompt="none"
-          camera-orbit="20deg 78deg auto"
-          shadow-intensity="1.1"
-          shadow-softness="0.9"
+          camera-orbit={VIEWS.front.orbit}
+          min-camera-orbit="auto 18deg auto"
+          max-camera-orbit="auto 92deg 12m"
+          interpolation-decay="90"
+          shadow-intensity="1.25"
+          shadow-softness="0.75"
           environment-image="neutral"
-          exposure="0.95"
+          exposure="1.02"
           touch-action="pan-y"
           style={{ width: '100%', height: '100%', background: 'transparent', '--poster-color': 'transparent' }}
+          onPointerDown={() => view !== 'free' && !tour && setView('free')}
         >
           <span slot="ar-button" />
+          {box && dims && (
+            <>
+              <span slot="hotspot-hb" data-position={vec([box.min[0] - 0.05, 0, 0])} />
+              <span slot="hotspot-ht" data-position={vec([box.min[0] - 0.05, box.max[1], 0])} />
+              <span slot="hotspot-wl" data-position={vec([box.min[0], box.max[1] + 0.05, 0])} />
+              <span slot="hotspot-wr" data-position={vec([box.max[0], box.max[1] + 0.05, 0])} />
+              <span slot="hotspot-pl" data-position={vec([-info.potRadiusCm / 100, 0.002, potZ])} />
+              <span slot="hotspot-pr" data-position={vec([info.potRadiusCm / 100, 0.002, potZ])} />
+              <span slot="hotspot-hlab" data-position={vec([box.min[0] - 0.05, box.max[1] / 2, 0])} className="dim-label">{cm(info.totalCm)}<small>boy</small></span>
+              <span slot="hotspot-wlab" data-position={vec([(box.min[0] + box.max[0]) / 2, box.max[1] + 0.05, 0])} className="dim-label">~{cm(width)}<small>yaprak genişliği</small></span>
+              <span slot="hotspot-plab" data-position={vec([0, 0.002, potZ])} className="dim-label dim-label-low">Ø {potD} cm<small>saksı</small></span>
+            </>
+          )}
+          {tour && spots.map(([k, title, text], i) => (
+            <button key={k} slot={`hotspot-${k}`} data-position={vec(info.spots[k].pos)} data-normal={info.spots[k].normal.join(' ')} onClick={() => setSpot(spot === k ? null : k)} aria-label={title} aria-expanded={spot === k} className={`pot-spot ${spot === k ? 'is-on' : ''}`}>
+              <span>{i + 1}</span>
+              {spot === k && <span className="pot-card"><b>{title}</b>{text}</span>}
+            </button>
+          ))}
         </model-viewer>
       )}
+      {dims && <svg ref={svg} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        {[['hb', 'ht'], ['wl', 'wr'], ['pl', 'pr']].map(([a, b]) => <line key={a} data-ends={`${a},${b}`} stroke="#1C3326" strokeWidth="1.5" strokeDasharray="4 4" strokeLinecap="round" />)}
+      </svg>}
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-          <PlantArt product={product} potColor={potHex(pot)} className="h-3/4 w-auto opacity-30" />
-          <p className="absolute bottom-6 font-ui text-xs text-cream/60">3B model hazırlanıyor…</p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <PlantArt product={product} potColor={potHex(cfg.pot)} className="h-3/4 w-auto animate-pulse opacity-25" />
+          <p className="absolute bottom-6 font-ui text-xs text-moss/60">3B model hazırlanıyor…</p>
         </div>
       )}
+      {ready && busy && <span className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-moss/85 px-3 py-1.5 font-ui text-[11px] text-cream backdrop-blur">Güncelleniyor…</span>}
+      {tour && !spot && ready && <p className="pointer-events-none absolute inset-x-0 bottom-16 mx-auto w-max max-w-[90%] rounded-full bg-moss/85 px-3.5 py-1.5 text-center font-ui text-[11px] text-cream backdrop-blur">Numaralara dokunun · saksıyı çevirip inceleyin</p>}
     </div>
   )
 }
@@ -201,10 +299,19 @@ function Qr({ url }) {
   return src ? <img src={src} alt="Telefonunuzla okutun" className="h-28 w-28 shrink-0 rounded-lg bg-white p-1.5" /> : <div className="h-28 w-28 shrink-0 rounded-lg bg-cream/10" />
 }
 
-export default function RoomView({ product, pot: initialPot, onClose }) {
+export default function RoomView({ product, pot: initialPot, stand: initialStand = '', stone: initialStone = '', onChange, onClose }) {
   const { products } = useProducts()
   const { add } = useCart()
   const [pot, setPot] = useState(initialPot || potColors[0].id)
+  const [stand, setStand] = useState(initialStand)
+  const [stone, setStone] = useState(initialStone)
+  const [view, setView] = useState('front')
+  const [dims, setDims] = useState(false)
+  const [tour, setTour] = useState(false)
+  const cfg = useMemo(() => ({ pot, stand, stone }), [pot, stand, stone])
+  useEffect(() => { onChange?.(cfg); setAdded(false) }, [cfg]) // eslint-disable-line react-hooks/exhaustive-deps
+  const price = product.price + standPrice(stand, product.size) + stonePrice(stone)
+  const totalCm = Math.round(plantHeightCm(product) + (stand ? (product.size === 'Büyük' ? 30 : 23) * 0.37 : 0))
   const [ar, setAr] = useState(null) // null: bilinmiyor, true/false
   const [arNote, setArNote] = useState('')
   const [scene, setScene] = useState(null) // { src, img, horizon, camH, floor, light }
@@ -254,7 +361,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     items.forEach((it) => {
       const key = `${it.uid}|${it.pot}|${it.az}`
       if (sprites[it.uid]?.key === key) return
-      sprite(it.product, it.pot, it.az).then((sp) => live && setSprites((s) => ({ ...s, [it.uid]: { ...sp, key } })))
+      sprite(it.product, it.pot, it.az, it.stand, it.stone).then((sp) => live && setSprites((s) => ({ ...s, [it.uid]: { ...sp, key } })))
     })
     return () => { live = false }
   }, [items, sprites])
@@ -276,7 +383,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     else setArNote('Canlı görüntü bu cihazda desteklenmiyor. Fotoğrafınızda deneyebilirsiniz.')
   }
 
-  const newItem = (p, x, base, potId) => ({ uid: nextId.current++, product: p, pot: potId || pot, x, base, az: 0 })
+  const newItem = (p, x, base, potId, st = stand, sn = stone) => ({ uid: nextId.current++, product: p, pot: potId || pot, stand: st, stone: sn, x, base, az: 0 })
 
   const open = useCallback(async (src, horizon = 0.5, camH = 140, at = [0.5, 0.86], floor = 0) => {
     setBusy(true); setNote('')
@@ -290,7 +397,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     } finally {
       setBusy(false)
     }
-  }, [product, pot]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [product, pot, stand, stone]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (e) => {
     const file = e.target.files?.[0]
@@ -343,7 +450,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
   const addPlant = (p) => {
     const n = items.length
     const x = clamp((selected?.x ?? 0.5) + (n % 2 ? 0.24 : -0.24) * Math.ceil(n / 2), 0.1, 0.9)
-    const it = newItem(p, x, clamp(selected?.base ?? 0.85, minBase(scene), 1), selected?.pot)
+    const it = newItem(p, x, clamp(selected?.base ?? 0.85, minBase(scene), 1), selected?.pot, '', '')
     setItems((l) => [...l, it]); setSel(it.uid); setAdded(false); setMode('edit')
   }
   const remove = () => {
@@ -351,7 +458,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
     setItems(rest); setSel(rest[rest.length - 1]?.uid ?? null)
   }
   const addAll = (list) => {
-    list.forEach((i) => add(i.product.id, i.pot, 1))
+    list.forEach((i) => add(i.product.id, i.pot, 1, i.stand || '', [], i.stone || ''))
     setAdded(true)
   }
 
@@ -420,7 +527,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
 
   const btn = 'inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-full font-ui text-sm font-medium transition-colors disabled:opacity-60'
   const sorted = useMemo(() => [...items].sort((a, b) => a.base - b.base), [items])
-  const qrUrl = typeof window !== 'undefined' ? `${location.origin}${location.pathname}?oda=1` : ''
+  const qrUrl = typeof window !== 'undefined' ? `${location.origin}${location.pathname}?oda=1&saksi=${pot}${stand ? `&stand=${stand}` : ''}${stone ? `&tas=${stone}` : ''}` : ''
   const swatches = (value, onChange) => (
     <div className="flex items-center gap-2" role="group" aria-label="Saksı rengi">
       {potColors.map((c) => (
@@ -428,6 +535,10 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
       ))}
     </div>
   )
+  const chip = 'inline-flex whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-1.5 sm:px-3 font-ui text-xs font-medium shadow-sm backdrop-blur transition-colors'
+  const opt = 'flex flex-col items-center gap-1.5 rounded-xl px-1 py-2.5 font-ui text-[11px] leading-tight ring-1 transition'
+  const optOn = 'bg-cream/[0.14] ring-cream'
+  const optOff = 'bg-cream/[0.04] ring-cream/10 hover:ring-cream/35'
   const tile = 'flex flex-col items-center gap-1.5 rounded-xl bg-cream/[0.06] px-2 py-3 font-ui text-xs ring-1 ring-cream/10 transition hover:bg-cream/10 disabled:opacity-60'
 
   return createPortal(
@@ -448,32 +559,76 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
       </div>
 
       {mode === 'start' && (
-        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-          <div className="relative mx-3 min-h-[260px] flex-1 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#2A3A2E,#151D17_70%)] sm:mx-6 lg:mr-0">
-            <Viewer3D product={product} pot={pot} onAr={setAr} onStatus={onArStatus} />
-            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/40 px-3 py-1.5 font-ui text-[11px] tracking-wide text-cream/85 backdrop-blur">3B · gerçek boy {cm(plantHeightCm(product))}</span>
-            <span className="pointer-events-none absolute right-3 top-3.5 whitespace-nowrap font-ui text-[11px] text-cream/45">Çevirmek için sürükleyin</span>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+          <div className="relative mx-3 h-[56vh] min-h-[320px] shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)] sm:mx-6 lg:mr-0 lg:h-auto lg:flex-1">
+            <Viewer3D product={product} cfg={cfg} view={view} setView={setView} dims={dims} tour={tour} onAr={setAr} onStatus={onArStatus} />
+            <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+              <span className="whitespace-nowrap rounded-full bg-white/80 px-3 py-1.5 font-ui text-[11px] font-medium tracking-wide text-moss shadow-sm backdrop-blur">3B · <span className="hidden sm:inline">gerçek boy </span>{cm(totalCm)}</span>
+              <div className="pointer-events-auto flex gap-1.5">
+                <button onClick={() => { setDims(!dims); setTour(false); if (!dims) setView('front') }} aria-pressed={dims} className={`${chip} ${dims ? 'bg-moss text-cream' : 'bg-white/80 text-moss hover:bg-white'}`}><Icon d={I.ruler} size={15} /> Ölçüler</button>
+                <button onClick={() => { setTour(!tour); setDims(false) }} aria-pressed={tour} className={`${chip} ${tour ? 'bg-moss text-cream' : 'bg-white/80 text-moss hover:bg-white'}`}><Icon d={I.info} size={15} /> Saksıyı tanı</button>
+              </div>
+            </div>
+            <div className="absolute inset-x-0 bottom-3 flex justify-center">
+              <div className="flex items-center gap-1 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur" role="group" aria-label="Görünüm">
+                {[['front', 'Önden'], ['top', 'Üstten'], ['pot', 'Saksı']].map(([v, t]) => (
+                  <button key={v} onClick={() => { setView(v); setTour(false) }} aria-pressed={view === v && !tour} className={`rounded-full px-3.5 py-1.5 font-ui text-xs font-medium transition-colors ${view === v && !tour ? 'bg-moss text-cream' : 'text-moss hover:bg-moss/10'}`}>{t}</button>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-5 overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:w-[400px] lg:pt-2">
-            <div className="flex items-center justify-between gap-3">
+          <div className="space-y-5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:w-[410px] lg:overflow-y-auto lg:pt-1">
+            <div>
               <p className="font-ui text-xs text-cream/60">Saksı rengi · <span className="text-cream">{potColors.find((c) => c.id === pot)?.name}</span></p>
-              {swatches(pot, setPot)}
+              <div className="mt-2">{swatches(pot, setPot)}</div>
+            </div>
+            <div>
+              <p className="font-ui text-xs text-cream/60">Ahşap stand · <span className="text-cream">{stands.find((s) => s.id === stand)?.name ?? 'Standsız'}</span></p>
+              <div className="mt-2 grid grid-cols-4 gap-1.5">
+                {[{ id: '', name: 'Yok' }, ...stands].map((s) => (
+                  <button key={s.id} onClick={() => setStand(s.id)} aria-pressed={stand === s.id} className={`${opt} ${stand === s.id ? optOn : optOff}`}>
+                    <span className="block h-3.5 w-3.5 rounded-full border border-white/25" style={{ background: s.hex || 'transparent' }} />{s.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="font-ui text-xs text-cream/60">Saksı üstü taş · <span className="text-cream">{stones.find((s) => s.id === stone)?.name ?? 'Taşsız'}</span></p>
+              <div className="mt-2 grid grid-cols-4 gap-1.5">
+                {[{ id: '', name: 'Yok' }, ...stones].map((s) => (
+                  <button key={s.id} onClick={() => setStone(s.id)} aria-pressed={stone === s.id} className={`${opt} ${stone === s.id ? optOn : optOff}`}>
+                    <span className="block h-3.5 w-3.5 rounded-full border border-white/25" style={{ background: s.hex || 'transparent' }} />{s.name.replace(' taşı', '').replace(' dolomit', '')}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-cream/[0.06] px-4 py-3 ring-1 ring-cream/10">
+              <div>
+                <p className="font-serif text-2xl leading-none">{tl(price)}</p>
+                <p className="mt-1 font-ui text-[11px] text-cream/50">{[potColors.find((c) => c.id === pot)?.name + ' saksı', stand && 'stand', stone && 'taş'].filter(Boolean).join(' · ')}</p>
+              </div>
+              {added ? (
+                <Link to="/sepet" onClick={onClose} className={`${btn} shrink-0 bg-[#C3CFBC] px-5 py-3 text-moss`}>Sepete git</Link>
+              ) : (
+                <button onClick={() => addAll([{ product, pot, stand, stone }])} className={`${btn} shrink-0 bg-cream px-5 py-3 text-moss hover:bg-white`}><Icon d={I.bag} size={18} /> Sepete ekle</button>
+              )}
             </div>
 
             {ar !== false && (touch || ar) ? (
               <div>
-                <button onClick={startAr} disabled={ar === null} className={`${btn} w-full bg-cream px-5 py-4 text-base text-moss hover:bg-white`}>
+                <button onClick={startAr} disabled={ar === null} className={`${btn} w-full border border-cream/30 px-5 py-3.5 text-base hover:bg-cream/10`}>
                   <Icon d={I.ar} size={22} /> {ar === null ? 'Hazırlanıyor…' : 'Odanızda canlı görün'}
                 </button>
-                <p className="mt-2 text-center font-ui text-xs leading-relaxed text-cream/55">Kamerayı zemine doğrultun; bitki gerçek boyuyla yere konur. Etrafında dolaşıp her açıdan bakabilirsiniz.</p>
+                <p className="mt-2 text-center font-ui text-xs leading-relaxed text-cream/55">Kamerayı zemine doğrultun; bitki seçtiğiniz saksı ve standla, gerçek boyuyla yere konur.</p>
               </div>
             ) : !touch ? (
               <div className="flex items-center gap-4 rounded-2xl bg-cream/[0.06] p-4 ring-1 ring-cream/10">
                 <Qr url={qrUrl} />
                 <div>
                   <p className="font-serif text-xl leading-tight">Telefonunuzla okutun</p>
-                  <p className="mt-1 font-ui text-xs leading-relaxed text-cream/60">Bitkiyi telefon kameranızla odanıza, gerçek boyuyla canlı yerleştirin.</p>
+                  <p className="mt-1 font-ui text-xs leading-relaxed text-cream/60">Seçtiğiniz saksı, stand ve taşla bitkiyi telefon kameranızda odanıza gerçek boyuyla yerleştirin.</p>
                 </div>
               </div>
             ) : (
@@ -491,14 +646,7 @@ export default function RoomView({ product, pot: initialPot, onClose }) {
               {note && <p role="alert" className="mt-2 font-ui text-xs text-[#E8B98F]">{note}</p>}
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-cream/10 pt-4">
-              <p className="font-ui text-[11px] leading-relaxed text-cream/40">Fotoğraf ve kamera görüntünüz yalnızca bu cihazda kalır.</p>
-              {added ? (
-                <Link to="/sepet" onClick={onClose} className={`${btn} shrink-0 bg-[#C3CFBC] px-4 py-2.5 text-moss`}>Sepete git</Link>
-              ) : (
-                <button onClick={() => addAll([{ product, pot }])} className={`${btn} shrink-0 border border-cream/25 px-4 py-2.5 hover:bg-cream/10`}><Icon d={I.bag} size={18} /> Sepete ekle</button>
-              )}
-            </div>
+            <p className="border-t border-cream/10 pt-4 font-ui text-[11px] leading-relaxed text-cream/40">Fotoğraf ve kamera görüntünüz yalnızca bu cihazda kalır.</p>
           </div>
         </div>
       )}

@@ -26,9 +26,9 @@ const YMIN = -103
 function leafCanvas(sh, w, { dark, light, edge, edgeK = 0.72, veins = 'side', slits = false, variegate = false, bands = false, white = false, notches = false, seed = 'x' }) {
   const half = SPAN[sh](w)
   const ymax = YMAX[sh]
-  const H = 512
+  const H = 1024
   const sy = H / (ymax - YMIN)
-  const W = Math.max(32, Math.min(512, Math.round(((2 * half) * sy) / 8) * 8))
+  const W = Math.max(32, Math.min(1024, Math.round(((2 * half) * sy) / 8) * 8))
   const sx = W / (2 * half)
   const c = document.createElement('canvas')
   c.width = W; c.height = H
@@ -85,12 +85,21 @@ function leafCanvas(sh, w, { dark, light, edge, edgeK = 0.72, veins = 'side', sl
     g.globalCompositeOperation = 'destination-out'
     g.fillStyle = '#000'
     if (slits) {
+      // Gerçek deve tabanı gibi: her yanda 4 yarık, kenarda geniş, orta damara doğru incelir, uca doğru eğik kıvrılır.
       const s = half / 57
-      ;[20, 34, 48, 62, 76].forEach((y, i) => [-1, 1].forEach((d) => {
-        g.beginPath(); g.moveTo(d * 9 * s, -y); g.lineTo(d * 80 * s, -y - 11 - i); g.lineTo(d * 80 * s, -y - 3 - i); g.closePath(); g.fill()
+      ;[-1, 1].forEach((d) => [0, 1, 2, 3].forEach((i) => {
+        const y0 = 16 + i * 18 + (d > 0 ? 5 : 0) + (r() - 0.5) * 4
+        const x0 = d * (12 + r() * 4) * s, xe = d * 95 * s
+        const rise = 20 + i * 3, wide = 6 + r() * 3
+        g.beginPath()
+        g.moveTo(x0, -y0)
+        g.quadraticCurveTo(d * 48 * s, -y0 - rise * 0.35, xe, -y0 - rise)
+        g.lineTo(xe, -y0 - rise + wide * 1.6)
+        g.quadraticCurveTo(d * 48 * s, -y0 - rise * 0.35 + wide, x0, -y0 + 1.4)
+        g.closePath(); g.fill()
       }))
-      g.beginPath(); g.ellipse(-20 * s, -27, 3 * s, 6, 0, 0, Math.PI * 2); g.fill()
-      g.beginPath(); g.ellipse(22 * s, -41, 3 * s, 6, 0, 0, Math.PI * 2); g.fill()
+      // orta damar yanında küçük oval delikler
+      ;[[-1, 30], [1, 46], [-1, 64]].forEach(([d, y]) => { g.beginPath(); g.ellipse(d * 24 * s, -y, 3.2 * s, 5.5, d * 0.5, 0, Math.PI * 2); g.fill() })
     }
     if (notches) {
       for (let i = 0; i < 4; i++) {
@@ -192,13 +201,13 @@ const S = {
     const count = 7 + n * 2
     for (let i = 0; i < count; i++) {
       const az = i * GOLD + b.r() * 20
-      const tilt = 12 + b.r() * 42
-      const len = 200 + b.r() * 280
+      const tilt = 6 + b.r() * 30
+      const len = 100 + b.r() * 300
       const d = dir(az, tilt)
       const end = along(V(0, 0, 0), d, len)
       end.y += len * 0.04
       b.tube(M.stem, [V(0, 0, 0), along(V(0, 0, 0), dir(az, tilt * 0.6), len * 0.5), end], 4.2, 2.8)
-      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az + (b.r() - 0.5) * 30, Math.min(150, tilt + 75 + b.r() * 35)), 155 + b.r() * 60, 'heart', 0.95, { droop: -0.12, fold: 0.08 })
+      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az + (b.r() - 0.5) * 30, tilt + 38 + b.r() * 34), 185 + b.r() * 60, 'heart', 0.95, { droop: -0.1, fold: 0.1, segX: 6, segY: 12 })
     }
   },
   sansevieria(b, n, M) {
@@ -215,7 +224,7 @@ const S = {
     const count = 6 + n * 2
     for (let i = 0; i < count; i++) {
       const az = i * GOLD + b.r() * 15
-      const tilt = 8 + b.r() * 30
+      const tilt = 14 + b.r() * 34
       const len = 540 - tilt * 3 + b.r() * 60
       const mid = along(V(0, 0, 0), dir(az, tilt * 0.5), len * 0.5)
       const curve = new THREE.QuadraticBezierCurve3(V(0, 0, 0), mid, along(V(0, 0, 0), dir(az, tilt), len))
@@ -419,19 +428,153 @@ function materials(kind, seed) {
   }
 }
 
-function potMesh(size, color) {
+// --- Saye saksısı: iki katlı silindir. Alt bölme (su haznesi) biraz içeride, üst bölme taşar.
+// İçinde bej iç saksı; arka solda dolum ağzı (iç saksının kesik yeri). Birim: cm, taban (0,0,0).
+// Açılar three.js Lathe düzeninde: x = sin(a)·r, z = cos(a)·r; kamera +Z'den bakar.
+const LINER = '#CDB497'
+const NOTCH_AZ = deg(225) // arka sol
+const NOTCH_W = deg(34)
+
+export function potDims(size) {
   const { r, h } = POT[size]
-  const rb = r * 0.86
-  const prof = [
-    [0, 0], [rb - 1, 0], [rb, 0.6], [r * 0.985, h - 3.2], [r + 0.6, h - 3.2], [r + 0.6, h], [r - 0.6, h], [r - 0.9, h - 2.2], [0, h - 2.2],
-  ].map(([x, y]) => new THREE.Vector2(x, y))
-  const pot = new THREE.Mesh(new THREE.LatheGeometry(prof, 64), plain('pot', color, 0.62))
-  pot.name = 'pot'
-  const soil = new THREE.Mesh(new THREE.CircleGeometry(r - 0.9, 48).rotateX(-Math.PI / 2).translate(0, h - 2.6, 0), plain('soil', '#3A2A1F', 1))
-  soil.name = 'soil'
+  const t = 0.75 // duvar kalınlığı
+  const rl = r - t - 0.12 // iç saksı dış yarıçapı
+  return { r, h, t, rb: r * 0.93, hs: h * 0.36, rl, ri: rl - 0.85, soil: h - 3.4 }
+}
+
+// Mat seramik dokusu: ince taneli normal haritası (her çizimde yeniden üretilir; atılınca birlikte gider).
+function grainNormal(strength = 3) {
+  const N = 256
+  let hg = new Float32Array(N * N).map(() => Math.random())
+  for (let k = 0; k < 2; k++) {
+    const o = new Float32Array(N * N)
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      let s = 0
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += hg[((y + dy + N) % N) * N + ((x + dx + N) % N)]
+      o[y * N + x] = s / 9
+    }
+    hg = o
+  }
+  const c = document.createElement('canvas')
+  c.width = c.height = N
+  const g = c.getContext('2d')
+  const img = g.createImageData(N, N)
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (hg[y * N + ((x + N - 1) % N)] - hg[y * N + ((x + 1) % N)]) * strength
+    const dy = (hg[((y + N - 1) % N) * N + x] - hg[((y + 1) % N) * N + x]) * strength
+    const l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4
+    img.data[i] = (dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255
+  }
+  g.putImageData(img, 0, 0)
+  const t = new THREE.CanvasTexture(c)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  return t
+}
+
+function soilTexture(seed) {
+  const r = rng(seed + 'toprak')
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const g = c.getContext('2d')
+  g.fillStyle = '#3B2B20'; g.fillRect(0, 0, 256, 256)
+  for (let i = 0; i < 2600; i++) {
+    const v = r()
+    g.fillStyle = v < 0.45 ? 'rgba(20,12,8,.55)' : v < 0.85 ? 'rgba(92,70,52,.45)' : 'rgba(170,150,120,.5)'
+    const s = 0.8 + r() * 2.6
+    g.beginPath(); g.ellipse(r() * 256, r() * 256, s, s * (0.5 + r() * 0.5), r() * 3, 0, Math.PI * 2); g.fill()
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+function potMesh(size, color, seed) {
+  const { r, h, t, rb, hs, rl, ri, soil } = potDims(size)
+  const P = (pts) => pts.map(([x, y]) => new THREE.Vector2(x, y))
+  const potMat = new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, normalMap: grainNormal(), normalScale: new THREE.Vector2(0.45, 0.45) })
+  potMat.normalMap.repeat.set(12, 7)
+  potMat.name = 'pot'
   const g = new THREE.Group()
-  g.add(pot, soil)
+  const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; g.add(m); return m }
+  // dış saksı: alt bölme içeride, basamak, üst bölme, yuvarlatılmış ağız, iç duvar
+  add(new THREE.LatheGeometry(P([
+    [0, 0], [rb - 0.6, 0], [rb - 0.12, 0.15], [rb, 0.6], [rb, hs - 0.3], [rb + 0.2, hs], [r - 0.35, hs], [r - 0.06, hs + 0.28], [r, hs + 0.7],
+    [r, h - 0.4], [r - 0.1, h - 0.1], [r - 0.3, h], [r - t + 0.15, h], [r - t, h - 0.25], [r - t, hs + 1], [0, hs + 1],
+  ]), 96), potMat, 'pot')
+  const linerMat = plain('liner', LINER, 0.85)
+  linerMat.side = THREE.DoubleSide
+  // iç saksının alt kısmı (tam halka) ve dolum ağzında kesilen üst kısmı
+  add(new THREE.LatheGeometry(P([[rl, hs + 1.2], [rl, h - 3.3], [ri, h - 3.3], [ri, soil - 0.3], [0, soil - 0.3]]), 72), linerMat, 'liner')
+  const top = [[rl, h - 3.3], [rl, h - 1.35], [rl - 0.15, h - 1.1], [ri + 0.15, h - 1.1], [ri, h - 1.35], [ri, h - 3.3]]
+  add(new THREE.LatheGeometry(P(top), 72, NOTCH_AZ + NOTCH_W / 2, Math.PI * 2 - NOTCH_W), linerMat, 'liner')
+  const cap = new THREE.Shape(P(top))
+  for (const a of [NOTCH_AZ + NOTCH_W / 2, NOTCH_AZ - NOTCH_W / 2]) add(new THREE.ShapeGeometry(cap).rotateY(a - Math.PI / 2), linerMat, 'liner')
+  // dolum ağzı: suyun aşağıdaki hazneye indiği karanlık kanal
+  add(new THREE.RingGeometry(ri + 0.2, r - t, 12, 1, 0, NOTCH_W * 0.92).rotateX(-Math.PI / 2).rotateY(NOTCH_AZ - Math.PI / 2 - NOTCH_W * 0.46).translate(0, h - 3.25, 0), plain('notch', '#211A14', 1), 'notch')
+  const soilMat = new THREE.MeshStandardMaterial({ map: soilTexture(seed), roughness: 1, metalness: 0 })
+  soilMat.name = 'soil'
+  add(new THREE.CircleGeometry(ri, 48).rotateX(-Math.PI / 2).translate(0, soil, 0), soilMat, 'soil')
   return g
+}
+
+// Dekoratif taş: toprağın üstünü örten çakıllar, üç tonda.
+function stonesMesh(D, hex, seed) {
+  const r = rng(seed + 'tas')
+  const porous = hex === '#7B4A3A'
+  const mats = [-0.16, 0, 0.12].map((p, i) => plain('stone' + i, p < 0 ? mix(hex, '#000000', -p) : mix(hex, '#FFFFFF', p), porous ? 1 : 0.5))
+  const lists = [[], [], []]
+  const base = new THREE.IcosahedronGeometry(1, 1)
+  const R = D.ri - 0.4
+  const n = Math.round(R * R * 2.6)
+  for (let i = 0; i < n; i++) {
+    const rad = Math.sqrt(r()) * R, a = r() * Math.PI * 2
+    const s = 0.42 + r() * 0.38
+    const geo = base.clone().scale(s * (0.9 + r() * 0.45), s * (0.55 + r() * 0.2), s * (0.9 + r() * 0.45)).rotateY(r() * Math.PI)
+    geo.translate(Math.cos(a) * rad, D.soil + s * 0.3 + (i % 2) * 0.3, Math.sin(a) * rad)
+    lists[i % 3].push(geo)
+  }
+  const g = new THREE.Group()
+  lists.forEach((l, i) => { const m = new THREE.Mesh(mergeGeometries(l), mats[i]); m.name = 'stone'; g.add(m) })
+  return g
+}
+
+// Ahşap stand: dört dikme saksının alt bölmesine yaslanır, üst uçları basamağın altında biter;
+// saksı çapraz latalar üstünde durur, yerden yükselir.
+function woodTexture(hex) {
+  const c = document.createElement('canvas')
+  c.width = 128; c.height = 512
+  const g = c.getContext('2d')
+  g.fillStyle = hex; g.fillRect(0, 0, 128, 512)
+  const r = rng(hex)
+  const dark = hex === '#232323'
+  for (let i = 0; i < 46; i++) {
+    const x = r() * 128, w = 0.6 + r() * 2.2
+    g.strokeStyle = r() < 0.6 ? `rgba(0,0,0,${dark ? 0.25 : 0.12 + r() * 0.14})` : `rgba(255,240,215,${dark ? 0.05 : 0.08 + r() * 0.08})`
+    g.lineWidth = w
+    g.beginPath(); g.moveTo(x, 0)
+    for (let y = 0; y <= 512; y += 32) g.lineTo(x + Math.sin(y / 70 + i) * 2.5, y)
+    g.stroke()
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+function standMesh(D, hex) {
+  const lift = D.h * 0.37, w = D.r * 0.15, thk = w * 0.7
+  const mat = new THREE.MeshStandardMaterial({ map: woodTexture(hex), roughness: hex === '#232323' ? 0.55 : 0.68, metalness: 0 })
+  mat.name = 'stand'
+  const posts = [], bars = []
+  for (const a of [45, 135, 225, 315].map(deg)) {
+    posts.push(new THREE.BoxGeometry(w, lift + D.hs, w).translate(0, (lift + D.hs) / 2, D.rb + w / 2).rotateY(a))
+  }
+  const len = 2 * (D.rb + w * 0.9)
+  ;[45, 135].forEach((d, i) => bars.push(new THREE.BoxGeometry(w * 0.85, thk, len).translate(0, lift - thk / 2 - i * 0.04, 0).rotateY(deg(d))))
+  const g = new THREE.Group()
+  const m = new THREE.Mesh(mergeGeometries([...posts, ...bars].map((x) => x.toNonIndexed())), mat)
+  m.name = 'stand'
+  g.add(m)
+  return { group: g, lift, w }
 }
 
 // Sarkan dallar (Potos): saksı ölçüsüne göre, santimetre cinsinden.
@@ -451,8 +594,9 @@ function vines(M, size, scale, seed) {
   return b.mesh()
 }
 
-// Ürün → three.js sahnesi (metre). Saksının tabanı (0,0,0).
-export function buildPlant(product, potColor = '#E3D5BC') {
+// Ürün → three.js sahnesi (metre). Saksının (ya da standın) tabanı (0,0,0).
+// opts: { stand: ahşap rengi (hex) | '', stone: taş rengi (hex) | '' }
+export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = '' } = {}) {
   const kind = plantKind(product)
   const size = product?.size === 'Büyük' ? 'Büyük' : 'Orta'
   const n = stemCount(product)
@@ -461,34 +605,63 @@ export function buildPlant(product, potColor = '#E3D5BC') {
   const b = new Builder(seed)
   S[kind](b, n, M)
   const plant = b.mesh()
-  const box = new THREE.Box3().setFromObject(plant)
-  const { r, h } = POT[size]
-  const target = plantHeightCm(product) - (h - 2.5)
-  const scale = target / Math.max(1, box.max.y)
+  const D = potDims(size)
+  const pbox = new THREE.Box3().setFromObject(plant)
+  const scale = (plantHeightCm(product) - D.soil) / Math.max(1, pbox.max.y)
   plant.scale.setScalar(scale)
-  plant.position.y = h - 2.5
+  plant.position.y = D.soil
+  const pot = new THREE.Group()
+  pot.add(potMesh(size, potColor, seed), plant)
+  if (kind === 'pothos') pot.add(vines(M, size, scale, seed))
+  if (stone) pot.add(stonesMesh(D, stone, seed))
   const root = new THREE.Group()
-  root.add(potMesh(size, potColor), plant)
-  if (kind === 'pothos') root.add(vines(M, size, scale, seed))
-  // yere yakın yapraklar saksının içine girmesin diye hafif yukarı
+  root.add(pot)
+  let lift = 0, w = 0
+  if (stand) {
+    const st = standMesh(D, stand)
+    root.add(st.group)
+    lift = st.lift; w = st.w
+    pot.position.y = lift
+  }
+  const box = new THREE.Box3().setFromObject(root)
+  const m = (v) => v / 100
+  const pol = (a, rad, y) => [m(Math.sin(a) * rad), m(y), m(Math.cos(a) * rad)]
+  const nrm = (a) => [Math.sin(a), 0, Math.cos(a)]
   root.scale.setScalar(0.01)
   root.name = 'Saye Plant'
-  root.userData = { kind, heightCm: plantHeightCm(product), potRadiusCm: r }
+  root.userData = {
+    kind,
+    heightCm: plantHeightCm(product),
+    totalCm: Math.round(plantHeightCm(product) + lift),
+    potRadiusCm: D.r,
+    potHeightCm: D.h,
+    liftCm: lift,
+    box: { min: box.min.toArray().map(m), max: box.max.toArray().map(m) },
+    spots: {
+      notch: { pos: pol(NOTCH_AZ, (D.ri + D.r - D.t) / 2, lift + D.h - 3.2), normal: [0, 1, 0] },
+      liner: { pos: pol(deg(25), D.ri + 0.42, lift + D.h - 1.1), normal: [0, 1, 0] },
+      water: { pos: pol(deg(-12), D.rb, lift + D.hs * 0.5), normal: nrm(deg(-12)) },
+      stone: stone ? { pos: pol(deg(10), D.ri * 0.55, lift + D.soil + 1), normal: [0, 1, 0] } : null,
+      stand: stand ? { pos: pol(deg(-45), D.rb + w, lift * 0.45), normal: nrm(deg(-45)) } : null,
+    },
+  }
   return root
 }
 
-export async function plantGLB(product, potColor) {
+export async function plantGLB(product, potColor, opts) {
   const scene = new THREE.Scene()
-  scene.add(buildPlant(product, potColor))
-  const buf = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 512 })
-  return new Blob([buf], { type: 'model/gltf-binary' })
+  const root = buildPlant(product, potColor, opts)
+  scene.add(root)
+  const buf = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 1024 })
+  scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose() } })
+  return { blob: new Blob([buf], { type: 'model/gltf-binary' }), info: root.userData }
 }
 
 // Fotoğraf modu için: bitkinin seçilen açıdan, şeffaf zeminli resmi.
 // Döner: { canvas, footY } — footY, saksı tabanının merkezinin resimdeki dikey yeri (0–1).
 let renderer = null
-export function renderSprite(product, potColor, azimuth = 0, px = 900) {
-  const root = buildPlant(product, potColor)
+export function renderSprite(product, potColor, azimuth = 0, px = 900, opts) {
+  const root = buildPlant(product, potColor, opts)
   root.rotation.y = deg(azimuth)
   const scene = new THREE.Scene()
   scene.add(root)
@@ -532,6 +705,7 @@ export function renderSprite(product, potColor, azimuth = 0, px = 900) {
   const footY = (cam.top - foot.y) / (cam.top - cam.bottom)
   const footX = (foot.x - cam.left) / (cam.right - cam.left)
   const topY = (cam.top - V(0, box.max.y, 0).applyMatrix4(cam.matrixWorldInverse).y) / (cam.top - cam.bottom)
-  scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose() } })
-  return { canvas: out, footX, footY, topY, heightCm: plantHeightCm(product) }
+  const totalCm = root.userData.totalCm
+  scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose() } })
+  return { canvas: out, footX, footY, topY, heightCm: root.userData.totalCm }
 }

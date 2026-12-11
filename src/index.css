@@ -31,3 +31,14 @@
 @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 .marquee { animation: marquee 45s linear infinite }
 .marquee:hover { animation-play-state: paused }
+
+/* 3B görüntüleyici: ölçü etiketleri ve saksıyı tanıtan noktalar (model-viewer hotspot). */
+.dim-label { display: flex; flex-direction: column; align-items: center; transform: translateY(-50%); padding: 4px 10px; border-radius: 999px; background: #1F3529; color: #FBF8F2; font: 600 12px/1.15 'DM Sans', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 14px rgba(28,51,38,.22) }
+.dim-label small { font-weight: 400; font-size: 10px; opacity: .7 }
+.dim-label-low { transform: translateY(70%) }
+.pot-spot { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: #FBF8F2; color: #1F3529; font: 700 13px 'DM Sans', system-ui, sans-serif; border: 2px solid #1F3529; box-shadow: 0 0 0 0 rgba(251,248,242,.7); animation: spotpulse 2.2s ease-out infinite; cursor: pointer; transition: opacity .3s }
+.pot-spot.is-on { background: #1F3529; color: #FBF8F2; animation: none; z-index: 2 }
+.pot-spot[data-visible="false"] { opacity: .25 }
+@keyframes spotpulse { 0% { box-shadow: 0 0 0 0 rgba(28,51,38,.45) } 80%, 100% { box-shadow: 0 0 0 12px rgba(28,51,38,0) } }
+.pot-card { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: 220px; padding: 10px 12px; border-radius: 14px; background: #FBF8F2; color: #2A2A26; text-align: left; font: 400 12px/1.45 'DM Sans', system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.18); cursor: default }
+.pot-card b { display: block; margin-bottom: 2px; font: 500 17px/1.2 'Cormorant Garamond', Georgia, serif; color: #1F3529 }

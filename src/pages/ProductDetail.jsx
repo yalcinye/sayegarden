@@ -105,9 +105,11 @@ export default function ProductDetail() {
   const { add } = useCart()
   const buy = useRef(null)
   useTitle(p?.name)
-  const [pot, setPot] = useState(potColors[0].id)
-  const [stand, setStand] = useState('')
-  const [stone, setStone] = useState('')
+  // "Odanızda görün" QR kodu seçimi taşır: ?oda=1&saksi=..&stand=..&tas=..
+  const [q] = useState(() => new URLSearchParams(window.location.search))
+  const [pot, setPot] = useState(() => (potColors.some((c) => c.id === q.get('saksi')) ? q.get('saksi') : potColors[0].id))
+  const [stand, setStand] = useState(() => (stands.some((s) => s.id === q.get('stand')) ? q.get('stand') : ''))
+  const [stone, setStone] = useState(() => (stones.some((s) => s.id === q.get('tas')) ? q.get('tas') : ''))
   const [picked, setPicked] = useState([])
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
@@ -126,7 +128,7 @@ export default function ProductDetail() {
 
   return (
     <>
-      {room && <RoomView product={p} pot={pot} onClose={() => setRoom(false)} />}
+      {room && <RoomView product={p} pot={pot} stand={stand} stone={stone} onChange={(c) => { setPot(c.pot); setStand(c.stand); setStone(c.stone) }} onClose={() => setRoom(false)} />}
       <BuyBar target={buy} name={p.name} price={unitPrice * qty} onAdd={addToCart} />
       <section className="container-x py-8 lg:py-10">
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{p.name}</span></nav>
