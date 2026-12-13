@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes, SAME_DAY_CUTOFF } from '../data/products.js'
-import RoomView from '../components/RoomView.jsx'
+import RoomView, { Viewer3D } from '../components/RoomView.jsx'
+import FavButton from '../components/FavButton.jsx'
+import CalendarButton from '../components/CalendarButton.jsx'
 import { useProducts } from '../products.jsx'
 import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
@@ -66,6 +68,7 @@ function buildSections(p) {
         <>
           <p className="mb-6">Hazneyi doldurursunuz, bitki suyunu ihtiyacı kadar kendisi çeker.</p>
           <WaterSteps weeks={guide?.weeks ?? 4} dry={guide?.dry} />
+          <CalendarButton className="mt-6" name={p.name} weeks={guide?.weeks ?? 4} slug={p.slug} />
         </>
       ),
     },
@@ -98,6 +101,8 @@ function BuyBar({ target, name, price, onAdd }) {
   )
 }
 
+const noop = () => {}
+
 export default function ProductDetail() {
   const { slug } = useParams()
   const { products, fresh, failed, reload } = useProducts()
@@ -115,6 +120,16 @@ export default function ProductDetail() {
   const [active, setActive] = useState(0)
   const [closed, setClosed] = useState([])
   const [room, setRoom] = useState(() => new URLSearchParams(window.location.search).get('oda') === '1')
+  // Galerideki canlı 3B: seçilen saksı rengi, stand ve taş anında modelde görünür.
+  const cfg3d = useMemo(() => ({ pot, stand, stone }), [pot, stand, stone])
+  const [view3d, setView3d] = useState('front')
+  const [dims3d, setDims3d] = useState(false)
+  const lastCfg = useRef(cfg3d)
+  useEffect(() => {
+    if (lastCfg.current === cfg3d) return
+    lastCfg.current = cfg3d
+    setActive('3d')
+  }, [cfg3d])
   if (!p && !fresh) return <section className="container-x py-24 text-center text-ink/50">Yükleniyor…</section>
   if (!p && failed) return <section className="container-x py-24 text-center"><p className="font-serif text-2xl">Bu sayfayı şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></section>
   if (!p) return <NotFound />
@@ -135,25 +150,44 @@ export default function ProductDetail() {
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-48 md:self-start">
             <div className="relative">
-              <img key={active} src={p.gallery[active]} alt={p.name} className="animate-[pagein_0.4s_ease] aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
+              {active === '3d' ? (
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)]">
+                  {!room && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg3d} view={view3d} setView={setView3d} dims={dims3d} tour={false} onAr={noop} onStatus={noop} />}
+                  <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+                    <span className="rounded-full bg-white/85 px-3 py-1.5 font-ui text-[11px] font-medium text-moss shadow-sm backdrop-blur">3B · seçiminizle</span>
+                    <button onClick={() => { setDims3d(!dims3d); setView3d('front') }} aria-pressed={dims3d} className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-ui text-xs font-medium shadow-sm backdrop-blur transition-colors ${dims3d ? 'bg-moss text-cream' : 'bg-white/85 text-moss hover:bg-white'}`}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2" /></svg> Ölçüler
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <img key={active} src={p.gallery[active] || p.gallery[0]} alt={p.name} className="animate-[pagein_0.4s_ease] aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
+              )}
               <button onClick={() => setRoom(true)} className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-cream/95 px-4 py-2.5 font-ui text-sm font-medium text-moss shadow-lg shadow-black/15 backdrop-blur transition hover:bg-white">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg>
                 Odanızda görün <span className="rounded-full bg-moss px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-cream">3B</span>
               </button>
             </div>
-            <div className={`mt-3 grid grid-cols-3 gap-3 ${p.gallery.length > 1 ? '' : 'hidden'}`}>
+            <div className="mt-3 grid grid-cols-4 gap-3">
               {p.gallery.map((g, i) => (
                 <button key={g} onClick={() => setActive(i)} className={`overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-cream ${i === active ? 'ring-moss' : 'ring-transparent'}`} aria-label={`Görsel ${i + 1}`}>
                   <img src={g} alt="" className="aspect-square w-full object-cover" />
                 </button>
               ))}
+              <button onClick={() => setActive('3d')} aria-label="3B görünüm" className={`relative flex aspect-square flex-col items-center justify-center gap-1 overflow-hidden rounded-md bg-[radial-gradient(ellipse_at_50%_40%,#FDFBF6,#E9E1D3)] font-ui text-moss ring-2 ring-offset-2 ring-offset-cream transition ${active === '3d' ? 'ring-moss' : 'ring-transparent hover:ring-moss/30'}`}>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="spin-slow"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg>
+                <span className="text-[11px] font-semibold tracking-wide">3B</span>
+              </button>
             </div>
             <PhotoCredit credit={p.photoCredit} />
           </div>
 
           <div>
             {p.badge && <span className="rounded bg-mint px-2.5 py-1 font-ui text-xs text-moss-dark">{p.badge}</span>}
-            <h1 className="h-display mt-3 text-5xl sm:text-6xl">{p.name}</h1>
+            <div className="mt-3 flex items-start justify-between gap-4">
+              <h1 className="h-display text-5xl sm:text-6xl">{p.name}</h1>
+              <FavButton product={p} size="lg" className="mt-1 shrink-0" />
+            </div>
             <p className="mt-2 font-serif text-xl italic text-ink/65">{p.latin}</p>
             <div className="mt-3 flex items-center gap-4"><span className="text-xs text-ink/50">{p.categories.map((c) => categories.find((x) => x.id === c)?.name).join(' · ')}</span></div>
             <p className="mt-5 text-2xl">{tl(p.price)}</p>

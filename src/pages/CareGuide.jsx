@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import Accordion from '../components/Accordion.jsx'
+import CalendarButton from '../components/CalendarButton.jsx'
 import { LightRoom, WaterSteps, TempScale, spotsFor } from '../components/CareArt.jsx'
 import PhotoCredit from '../components/PhotoCredit.jsx'
 import ProductCard from '../components/ProductCard.jsx'
@@ -68,6 +69,7 @@ export default function CareGuide() {
       <>
         <p>Saye Plant saksısında sulamayı hazne yapar; size düşen, ara sıra su haznesini kontrol etmek. {g.dry ? 'Bu bitki kuru kalmayı sever, hazneyi doldurmak için acele etmeyin.' : 'Yazın ve sıcak odalarda hazne daha çabuk boşalabilir.'}</p>
         <div className="rounded-lg bg-sand/70 px-4 py-8 sm:px-8"><WaterSteps weeks={g.weeks ?? 4} dry={g.dry} /></div>
+        <CalendarButton name={name} weeks={g.weeks ?? 4} slug={slug} />
         <p><b className="font-medium text-ink">Normal bir saksıda:</b> {g.water}</p>
       </>
     ) },

@@ -154,7 +154,7 @@ const dimsView = ({ box }) => {
 }
 const vec = (a) => a.map((v) => `${v.toFixed(4)}m`).join(' ')
 
-function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStatus }) {
+export function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStatus, id = 'saye-3d' }) {
   const mv = useRef(null)
   const svg = useRef(null)
   const [model, setModel] = useState(null) // { url, info }
@@ -230,7 +230,7 @@ function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStatus }) {
       {model && (
         <model-viewer
           ref={mv}
-          id="saye-3d"
+          id={id}
           src={model.url}
           alt={`${product.name}, Saye saksısında 3B model`}
           ar=""

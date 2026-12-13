@@ -219,6 +219,7 @@ export function PackScene() {
   const door = useRef(null), plant = useRef(null), strip = useRef(null), side = useRef(null), steps = useRef(null)
   useEffect(() => {
     const draw = (t) => {
+      if (!door.current || !plant.current || !strip.current || !side.current || !steps.current) return
       door.current.setAttribute('transform', doorMatrix(at(DOOR_KF, t)))
       const o = at(PLANT_KF, t)
       plant.current.setAttribute('transform', `translate(${(-190 * o).toFixed(2)} ${(62 * o).toFixed(2)}) scale(${(1 + 0.12 * o).toFixed(4)})`)

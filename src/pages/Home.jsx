@@ -6,6 +6,7 @@ import Reveal from '../components/Reveal.jsx'
 import { FillScene, DrinkScene } from '../components/PotStory.jsx'
 import { PackScene } from '../components/BoxStory.jsx'
 import StandArt from '../components/StandArt.jsx'
+import FinderBanner from '../components/FinderBanner.jsx'
 import PlantArt from '../components/PlantArt.jsx'
 import { img, stands, potColors, SAME_DAY_CUTOFF } from '../data/products.js'
 import { FREE_SHIPPING, tl } from '../cart.jsx'
@@ -155,6 +156,8 @@ export default function Home() {
           ))}
         </ul>
       </section>
+
+      <section className="container-x pt-12 lg:pt-16"><FinderBanner /></section>
 
       {featured.length > 0 && (
         <section className="container-x py-12 lg:py-16">

@@ -7,6 +7,7 @@ import { useProducts } from '../products.jsx'
 import { plain } from '../lib/plants.js'
 import useTitle from '../lib/useTitle.js'
 import { Search } from '../components/Icons.jsx'
+import FinderBanner from '../components/FinderBanner.jsx'
 
 const sorts = { onerilen: 'Önerilen', artan: 'Fiyat: düşükten yükseğe', azalan: 'Fiyat: yüksekten düşüğe' }
 
@@ -52,6 +53,8 @@ export default function Shop() {
         {sizes.map((s) => <button key={s} className={chip(size === s)} onClick={() => setFilter('boyut', size === s ? '' : s)}>{s}</button>)}
         {categories.filter((c) => c.id !== 'buyuk' || cat === 'buyuk').map((c) => <button key={c.id} className={chip(cat === c.id)} onClick={() => setFilter('kategori', cat === c.id ? '' : c.id)}>{c.name}</button>)}
       </div>
+
+      {!cat && !size && !query && !loading && <FinderBanner className="mt-8" />}
 
       {cat === 'hediye' && (
         <Link to="/hediye-karti" className="mt-8 flex items-center gap-5 rounded-lg bg-sand p-5 transition-colors hover:bg-mint sm:gap-8 sm:p-6">

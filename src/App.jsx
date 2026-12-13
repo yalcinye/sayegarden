@@ -17,6 +17,8 @@ import Repot from './pages/Repot.jsx'
 import Blog from './pages/Blog.jsx'
 import BlogPost from './pages/BlogPost.jsx'
 import NotFound from './pages/NotFound.jsx'
+import PlantFinder from './pages/PlantFinder.jsx'
+import Favorites from './pages/Favorites.jsx'
 
 // Admin paneli ayrı bir paket olarak yüklenir; ziyaretçiler bu kodu indirmez.
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
@@ -57,6 +59,8 @@ export default function App() {
           <Route path="/sss" element={<Faq />} />
           <Route path="/saksi-degisimi" element={<Repot />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/bitki-bulucu" element={<PlantFinder />} />
+          <Route path="/favoriler" element={<Favorites />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -3,9 +3,12 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { Bag, Menu, Close, Search } from './Icons.jsx'
 import { useCart, FREE_SHIPPING, tl } from '../cart.jsx'
+import { useFavs } from '../favorites.jsx'
+import { Heart } from './FavButton.jsx'
 
 const links = [
   { to: '/bitkiler', label: 'Tüm Bitkiler' },
+  { to: '/bitki-bulucu', label: 'Bitki Bulucu' },
   { to: '/bitkiler?kategori=kolay', label: 'Bakımı Kolay' },
   { to: '/bitkiler?kategori=az-isik', label: 'Az Işık Sever' },
   { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Hayvan Dostu' },
@@ -17,6 +20,7 @@ const links = [
   { to: '/blog', label: 'Blog' },
   { to: '/hakkimizda', label: 'Hakkımızda' },
   { to: '/sss', label: 'Sıkça Sorulanlar' },
+  { to: '/favoriler', label: 'Favorilerim' },
 ]
 
 const messages = [`${tl(FREE_SHIPPING)} üzeri ücretsiz kargo`, 'Bursa’ya aynı gün teslimat', '30 gün sağlıklı bitki garantisi', 'Kendi kendini sulayan saksı', 'Ücretsiz kişisel hediye notu', 'Odanızda 3B görün']
@@ -24,6 +28,7 @@ const messages = [`${tl(FREE_SHIPPING)} üzeri ücretsiz kargo`, 'Bursa’ya ayn
 // Üstteki kategori şeridi (bilgisayarda ortada, telefonda yana kayar)
 const cats = [
   { to: '/bitkiler', label: 'Tüm Bitkiler' },
+  { to: '/bitki-bulucu', label: 'Bitki Bulucu', star: true },
   { to: '/bitkiler?boyut=Büyük', label: 'Büyük Bitkiler' },
   { to: '/bitkiler?kategori=kolay', label: 'Bakımı Kolay' },
   { to: '/bitkiler?kategori=az-isik', label: 'Az Işık Sever' },
@@ -36,6 +41,7 @@ const cats = [
 
 export default function Header() {
   const { count, setOpen } = useCart()
+  const { ids: favs } = useFavs()
   const [menu, setMenu] = useState(false)
   const { pathname, search } = useLocation()
 
@@ -73,6 +79,10 @@ export default function Header() {
           <Logo />
           <div className="flex items-center justify-end gap-3 sm:gap-5">
             <Link to="/bitkiler?ara=" className="p-1 text-ink hover:text-moss lg:hidden" aria-label="Bitki ara"><Search width={21} height={21} strokeWidth={1.5} /></Link>
+            <Link to="/favoriler" className="relative p-1 text-ink hover:text-moss" aria-label={`Favorilerim, ${favs.length} bitki`}>
+              <Heart on={false} width={22} height={22} strokeWidth={1.5} />
+              {favs.length > 0 && <span className="absolute -right-1.5 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#B5533C] px-1 font-ui text-[10px] font-semibold text-white">{favs.length}</span>}
+            </Link>
             <button onClick={() => setOpen(true)} className="relative p-1 text-ink hover:text-moss" aria-label={`Sepet, ${count} ürün`}>
               <Bag width={22} height={22} strokeWidth={1.5} />
               {count > 0 && <span className="absolute -right-1.5 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-moss px-1 font-ui text-[10px] font-semibold text-white">{count}</span>}
@@ -85,7 +95,7 @@ export default function Header() {
               const on = pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to || (['/bakim', '/blog'].includes(c.to) && pathname.startsWith(`${c.to}/`))
               return (
                 <li key={c.to} className="shrink-0">
-                  <Link to={c.to} className={`block whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-4 lg:text-base ${on ? 'bg-moss text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.label}</Link>
+                  <Link to={c.to} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-4 lg:text-base ${on ? 'bg-moss text-cream' : c.star ? 'bg-mint text-moss hover:bg-moss hover:text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.star && <span aria-hidden="true" className="text-brass">✦</span>}{c.label}</Link>
                 </li>
               )
             })}

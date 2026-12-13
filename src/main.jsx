@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { CartProvider } from './cart.jsx'
 import { ProductsProvider } from './products.jsx'
+import { FavProvider } from './favorites.jsx'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -11,7 +12,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <ProductsProvider>
         <CartProvider>
-          <App />
+          <FavProvider>
+            <App />
+          </FavProvider>
         </CartProvider>
       </ProductsProvider>
     </BrowserRouter>
