@@ -215,9 +215,9 @@ function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStatus }) {
   const standName = stands.find((s) => s.id === cfg.stand)?.name
   const stoneName = stones.find((s) => s.id === cfg.stone)?.name
   const spots = info ? [
-    ['notch', 'Dolum ağzı', 'Suyu buradan dökün; iç saksıyı çıkarmanıza gerek yok. Su, kanaldan alttaki hazneye iner.'],
-    ['liner', 'İç saksı', 'Bitki toprağıyla bu bej iç saksıda durur. Saksı değişiminde bütün olarak çıkar.'],
-    ['water', 'Su haznesi', `Alt bölme suyu saklar, bitki ihtiyacı kadarını köklerinden çeker. ${g?.weeks ? `Bu bitki için yaklaşık ${g.weeks} haftada bir bakmanız yeter.` : 'Haftalarca yetecek su tutar.'}`],
+    ['notch', 'Dolum ağzı', 'Hilal biçimli kapağı kaldırıp suyu buradan dökün. Su toprağa değil, iki saksı arasındaki hazneye iner.'],
+    ['liner', 'İç saksı', 'Bitki toprağıyla bu krem renkli iç saksıda durur. Tabanı haznedeki suyun üstündedir; kökler suyun içinde beklemez.'],
+    ['water', 'Su haznesi', `İki saksı arasındaki boşlukta su birikir. İç saksının tabanından sarkan pamuk fitil, bu suyu ihtiyaç kadar toprağa taşır. ${g?.weeks ? `Bu bitki için yaklaşık ${g.weeks} haftada bir bakmanız yeter.` : 'Haftalarca yetecek su tutar.'}`],
     info.spots.stone && ['stone', stoneName, 'Toprağın üstünü örter, nemi korur ve saksıyı tamamlar.'],
     info.spots.stand && ['stand', `${standName} stand`, `Dikmeler saksının basamağına tam oturur; bitkinizi yerden ${Math.round(info.liftCm)} cm yükseltir.`],
   ].filter(Boolean) : []

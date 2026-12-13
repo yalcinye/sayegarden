@@ -75,7 +75,7 @@ export const posts = [
   {
     slug: 'kendi-kendini-sulayan-saksi-nasil-calisir',
     title: 'Kendi kendini sulayan saksı nasıl çalışır?',
-    description: 'Su haznesi, fitil bölmesi ve iç saksı: Saye saksısının bitkinizi nasıl kendi kendine suladığını adım adım anlatıyoruz. Ne sıklıkla doldurmalı, nelere dikkat etmeli?',
+    description: 'Su haznesi, pamuk fitil ve iç saksı: Saye saksısının bitkinizi nasıl kendi kendine suladığını adım adım anlatıyoruz. Ne sıklıkla doldurmalı, nelere dikkat etmeli?',
     tag: 'Saksı rehberi',
     date: '2026-12-11',
     minutes: 5,
@@ -85,26 +85,26 @@ export const posts = [
       { p: 'Bu yazıda Saye saksısının içinde neler olduğunu, suyun köklere nasıl ulaştığını ve hazneyi nasıl dolduracağınızı anlatıyoruz.' },
 
       { h: 'Saksının içinde neler var?' },
-      { art: 'drink', caption: 'Saye saksısının kesiti: su dolum kanalından hazneye iner, fitil bölmesinden toprağa yükselir.' },
+      { art: 'drink', caption: 'Saye saksısının kesiti: su, dolum ağzından iki saksı arasındaki hazneye iner; pamuk fitil onu toprağa taşır.' },
       { p: 'Dışarıdan sade bir saksı gibi görünür ama içi birlikte çalışan dört parçadan oluşur:' },
       { ul: [
-        '**Dış saksı ve su haznesi.** Saksının alt bölümü, suyun beklediği haznedir. Dışarıdan gördüğünüz basamak, tam bu bölümün başladığı yerdir.',
-        '**İç saksı.** Bitkinin ve toprağın durduğu bej renkli bölümdür. Hazneden ayrı durur; böylece kökler suyun içinde beklemez.',
-        '**Fitil bölmesi.** İç saksının ortasından aşağı, haznedeki suya uzanan bölümdür. İçi toprakla doludur; kenarlarındaki deliklerden su girer.',
-        '**Dolum ağzı.** İç saksının kenarındaki çentiktir. Suyu buradan dökersiniz; su toprağa değil, doğrudan hazneye iner.',
+        '**Dış saksı ve su haznesi.** Saksı iç içe geçmiş iki parçadan oluşur. Dış saksıyla iç saksının arasında kalan boşluk, suyun beklediği haznedir.',
+        '**İç saksı.** Bitkinin ve toprağın durduğu krem renkli bölümdür. Tabanı haznedeki suyun üstünde kalır; böylece kökler suyun içinde beklemez.',
+        '**Pamuk fitil.** İç saksının tabanındaki delikten geçen kalın bir iptir. Bir ucu toprağın içinde, öbür ucu haznedeki suyun içindedir.',
+        '**Dolum ağzı.** Saksının kenarındaki hilal biçimli kapaklı açıklıktır. Suyu buradan dökersiniz; su toprağa değil, iki saksı arasındaki hazneye iner.',
       ] },
 
       { h: 'Su köklere nasıl ulaşır?' },
-      { p: 'Bir peçetenin ucunu suya değdirdiğinizde suyun peçeteye kendiliğinden tırmandığını görürsünüz. Buna kılcal hareket denir. Fitil bölmesindeki toprak da aynısını yapar: haznedeki suyu yukarı, iç saksıdaki toprağa taşır.' },
+      { p: 'Bir peçetenin ucunu suya değdirdiğinizde suyun peçeteye kendiliğinden tırmandığını görürsünüz. Buna kılcal hareket denir. Pamuk fitil de aynısını yapar: haznedeki suyu yukarı, iç saksıdaki toprağa taşır.' },
       { p: 'İşin güzel yanı, bu hareketin kendi kendini ayarlamasıdır. Toprak kurudukça yukarı daha çok su çekilir, toprak nemliyken çekilen su azalır. Böylece kökler hep hafif nemli bir toprakta durur; ne bataklıkta kalır ne de susuz kalır. Saksılarımızdaki özel toprak karışımı da bu yüzden önemlidir: suyu iyi taşır, köklerin hava almasına da izin verir.' },
       { tip: 'Suyu toprağın üstünden dökmenize gerek yok. Hazneye verdiğiniz su, bitkinin ihtiyacı kadarıyla köklere ulaşır.', title: 'Kısacası' },
 
       { h: 'Hazneyi nasıl doldurursunuz?' },
-      { art: 'fill', caption: 'Suyu iç saksının kenarındaki çentikten, yani dolum ağzından dökün.' },
+      { art: 'fill', caption: 'Suyu saksının kenarındaki hilal biçimli dolum ağzından dökün.' },
       { ol: [
-        'İç saksının kenarındaki çentiği, yani dolum ağzını bulun.',
+        'Saksının kenarındaki hilal biçimli kapağı, yani dolum ağzını bulun ve kaldırın.',
         'Oda sıcaklığındaki suyu dolum ağzından yavaşça dökün. Musluk suyu kireçliyse bir gece bekletilmiş su daha iyidir.',
-        'Su dolum ağzında yükselmeye başlayınca durun. Hazne dolmuştur; taşırmamaya dikkat edin.',
+        'Hazneyi taşırmayın: ilk dolumda saksınızın ne kadar su aldığını görün, sonraki dolumlarda o kadar su verin. Bitince kapağı yerine takın.',
       ] },
 
       { h: 'Ne sıklıkla doldurmalısınız?' },

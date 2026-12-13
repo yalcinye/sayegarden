@@ -430,11 +430,13 @@ function materials(kind, seed) {
 }
 
 // --- Saye saksısı: iki katlı silindir. Alt bölme (su haznesi) biraz içeride, üst bölme taşar.
-// İçinde bej iç saksı; arka solda dolum ağzı (iç saksının kesik yeri). Birim: cm, taban (0,0,0).
+// İçinde krem iç saksı; iki saksı arasındaki boşluk su haznesidir, iç saksının tabanından sarkan pamuk fitil
+// suyu toprağa taşır. Dolum ağzı: arka solda, kenarda hilal biçimli kapaklı açıklık. Birim: cm, taban (0,0,0).
 // Açılar three.js Lathe düzeninde: x = sin(a)·r, z = cos(a)·r; kamera +Z'den bakar.
 const LINER = '#CDB497'
 const NOTCH_AZ = deg(225) // arka sol
-const NOTCH_W = deg(34)
+const NOTCH_W = deg(66)
+const notchDepth = (D) => D.r * 0.3 // hilalin en geniş yeri (cm)
 
 export function potDims(size) {
   const { r, h } = POT[size]
@@ -489,6 +491,22 @@ function soilTexture(seed) {
   return t
 }
 
+// Saksı kenarına oturan hilal: dış kenar çember yayı, iç kenar ortada dep kadar içeri girer.
+function crescent(R0, dep, y, N = 28) {
+  const pos = [], idx = []
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, a = NOTCH_AZ - NOTCH_W / 2 + NOTCH_W * u, ri = R0 - dep * Math.sin(Math.PI * u)
+    pos.push(Math.sin(a) * R0, y, Math.cos(a) * R0, Math.sin(a) * ri, y, Math.cos(a) * ri)
+    if (i < N) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3) }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((N + 1) * 4).fill(0), 2))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
 function potMesh(size, color, seed) {
   const { r, h, t, rb, hs, rl, ri, soil } = potDims(size)
   const P = (pts) => pts.map(([x, y]) => new THREE.Vector2(x, y))
@@ -504,14 +522,14 @@ function potMesh(size, color, seed) {
   ]), 96), potMat, 'pot')
   const linerMat = plain('liner', LINER, 0.85)
   linerMat.side = THREE.DoubleSide
-  // iç saksının alt kısmı (tam halka) ve dolum ağzında kesilen üst kısmı
-  add(new THREE.LatheGeometry(P([[rl, hs + 1.2], [rl, h - 3.3], [ri, h - 3.3], [ri, soil - 0.3], [0, soil - 0.3]]), 72), linerMat, 'liner')
-  const top = [[rl, h - 3.3], [rl, h - 1.35], [rl - 0.15, h - 1.1], [ri + 0.15, h - 1.1], [ri, h - 1.35], [ri, h - 3.3]]
-  add(new THREE.LatheGeometry(P(top), 72, NOTCH_AZ + NOTCH_W / 2, Math.PI * 2 - NOTCH_W), linerMat, 'liner')
-  const cap = new THREE.Shape(P(top))
-  for (const a of [NOTCH_AZ + NOTCH_W / 2, NOTCH_AZ - NOTCH_W / 2]) add(new THREE.ShapeGeometry(cap).rotateY(a - Math.PI / 2), linerMat, 'liner')
-  // dolum ağzı: suyun aşağıdaki hazneye indiği karanlık kanal
-  add(new THREE.RingGeometry(ri + 0.2, r - t, 12, 1, 0, NOTCH_W * 0.92).rotateX(-Math.PI / 2).rotateY(NOTCH_AZ - Math.PI / 2 - NOTCH_W * 0.46).translate(0, h - 3.25, 0), plain('notch', '#211A14', 1), 'notch')
+  // iç saksı
+  add(new THREE.LatheGeometry(P([[rl, hs + 1.2], [rl, h - 1.35], [rl - 0.15, h - 1.1], [ri + 0.15, h - 1.1], [ri, h - 1.35], [ri, soil - 0.3], [0, soil - 0.3]]), 72), linerMat, 'liner')
+  // dolum ağzı: kenarda hilal biçimli kapak; altında ince karanlık aralık
+  const dep = notchDepth({ r })
+  add(crescent(r - t, dep + 0.35, h - 1.05), plain('notch', '#2A221B', 1), 'notch')
+  const lidMat = plain('lid', '#EFE5CF', 0.7)
+  lidMat.side = THREE.DoubleSide
+  add(crescent(r - t - 0.05, dep, h - 0.85), lidMat, 'lid')
   const soilMat = new THREE.MeshStandardMaterial({ map: soilTexture(seed), roughness: 1, metalness: 0 })
   soilMat.name = 'soil'
   add(new THREE.CircleGeometry(ri, 48).rotateX(-Math.PI / 2).translate(0, soil, 0), soilMat, 'soil')
@@ -639,7 +657,7 @@ export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = 
     liftCm: lift,
     box: { min: box.min.toArray().map(m), max: box.max.toArray().map(m) },
     spots: {
-      notch: { pos: pol(NOTCH_AZ, (D.ri + D.r - D.t) / 2, lift + D.h - 3.2), normal: [0, 1, 0] },
+      notch: { pos: pol(NOTCH_AZ, D.r - D.t - notchDepth(D) * 0.45, lift + D.h - 0.8), normal: [0, 1, 0] },
       liner: { pos: pol(deg(25), D.ri + 0.42, lift + D.h - 1.1), normal: [0, 1, 0] },
       water: { pos: pol(deg(-12), D.rb, lift + D.hs * 0.5), normal: nrm(deg(-12)) },
       stone: stone ? { pos: pol(deg(10), D.ri * 0.55, lift + D.soil + 1), normal: [0, 1, 0] } : null,

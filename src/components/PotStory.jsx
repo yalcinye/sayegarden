@@ -1,10 +1,10 @@
 import { useId } from 'react'
 
 // Ana sayfadaki "Sulamayı saksıya bırakın" adımlarının hareketli çizimleri.
-// Saye saksısı: Bazalt Gri, düz silindir; alt üçte birde basamak (su haznesi), içte bej iç saksı,
-// arka solda iç saksının çentiği = su doldurma ağzı. İçinde deve tabanı (Monstera).
-// FillScene: sulama kabıyla çentikten su dökülür. DrinkScene: önü kesilmiş saksı; su kanaldan hazneye iner,
-// fitil bölmesinden toprağa ve köklere yükselir.
+// Saye saksısı: Bazalt Gri, iç içe iki parça; dış saksı ile krem iç saksı arasındaki boşluk su haznesidir.
+// Arka solda kenarda dolum ağzı. İçinde deve tabanı (Monstera).
+// FillScene: sulama kabıyla dolum ağzından su dökülür. DrinkScene: önü kesilmiş saksı; su iki saksı arasından
+// hazneye iner, iç saksının tabanından sarkan pamuk fitil suyu toprağa ve köklere taşır.
 // Hareketler her cihazda oynar (bilerek "azaltılmış hareket" kapısı yok).
 
 const C = {
@@ -223,9 +223,11 @@ const K = 0.11 // elips basıklığı
 // Dış saksı kesit profili (U) ve iç yüzeyi
 const OUTER = `M50 232L52 520L62 528V686Q62 712 88 712H612Q638 712 638 686V528L648 520L650 232Z`
 const INNER = `M62 232L64 514L75 523V678Q75 700 97 700H603Q625 700 625 678V523L636 514L638 232Z`
-// İç saksı: duvarlar ve ortada aşağı sarkan fitil bölmesi
-const LINER_OUT = `M84 246L100 556Q100 572 116 572H294V684Q294 694 304 694H396Q406 694 406 684V572H584Q600 572 600 556L616 246Z`
-const LINER_IN = `M92 246L108 553Q108 564 119 564H302V678Q302 686 310 686H390Q398 686 398 678V564H581Q592 564 592 553L608 246Z`
+// İç saksı: düz tabanlı; ortadaki delikten pamuk fitil haznedeki suya sarkar.
+const LINER_OUT = `M84 246L100 556Q100 572 116 572H584Q600 572 600 556L616 246Z`
+const LINER_IN = `M92 246L108 553Q108 564 119 564H581Q592 564 592 553L608 246Z`
+// Pamuk fitil: toprağın içinden tabandaki delikten geçer, hazne dibinde kıvrılır.
+const WICK = `M${CX + 6} 430C${CX - 18} 470 ${CX + 16} 520 ${CX} 560L${CX} 600C${CX} 640 ${CX - 24} 664 ${CX - 58} 682C${CX - 92} 698 ${CX - 54} 706 ${CX - 14} 700`
 const SOIL_TOP = 300, WATER = 612
 
 const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -312,7 +314,7 @@ export function DrinkScene() {
   const innerBack = `M${CX - RI} 232A${RI} ${RI * K} 0 0 1 ${CX + RI} 232Z`
   const stream = `M126 224C104 236 76 250 72 300C70 400 78 500 84 ${WATER}`
   return (
-    <svg viewBox="0 0 700 770" className="h-full w-full" role="img" aria-label="Saksının kesiti: dolum kanalından dökülen su alttaki hazneye iner, fitil bölmesinden toprağa ve köklere yükselir" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 700 770" className="h-full w-full" role="img" aria-label="Saksının kesiti: dolum ağzından dökülen su iki saksı arasındaki hazneye iner, pamuk fitil suyu toprağa ve köklere taşır" preserveAspectRatio="xMidYMid slice">
       <style>{CSS}</style>
       <defs>
         <MonsteraDefs g={g} />
@@ -372,22 +374,30 @@ export function DrinkScene() {
         <rect x="90" y={SOIL_TOP} width="520" height="400" fill={`url(#${g}soil)`} />
         {FIBERS.map((q, i) => <path key={i} d={q.d} stroke={q.c} strokeOpacity={q.o} strokeWidth="1.3" strokeLinecap="round" />)}
         {PERLITE.map((p, i) => <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(1)} fill="#EFE8DC" opacity=".85" />)}
-        {/* fitil bölmesinde ıslak toprak */}
-        <rect x="296" y="560" width="108" height="130" fill={`url(#${g}wet)`} />
+        {/* fitilin çevresinde ıslak toprak */}
+        <ellipse cx={CX} cy="560" rx="150" ry="120" fill={`url(#${g}wet)`} />
         {ROOT_PATHS.map((q, i) => <path key={`s${i}`} d={q.d} stroke="#1E120A" strokeOpacity=".35" strokeWidth={q.w + 1.6} fill="none" strokeLinecap="round" />)}
         {ROOT_PATHS.map((q, i) => <path key={i} d={q.d} stroke="#EFE2C8" strokeWidth={q.w} fill="none" strokeLinecap="round" />)}
         {/* yükselen su */}
-        {[[CX - 30, 0], [CX + 24, 0.7], [CX - 4, 1.4], [CX + 34, 2.1], [CX - 40, 2.6]].map(([x, d], i) => (
-          <circle key={i} className="sp-rise" cx={x} cy="672" r="4" fill="#A9D7E6" style={{ '--up': `-${300 + (i % 3) * 40}px`, animationDelay: `${d}s` }} />
+        {[[CX - 26, 0], [CX + 22, 0.7], [CX - 4, 1.4], [CX + 34, 2.1], [CX - 40, 2.6]].map(([x, d], i) => (
+          <circle key={i} className="sp-rise" cx={x} cy="556" r="4" fill="#A9D7E6" style={{ '--up': `-${180 + (i % 3) * 40}px`, animationDelay: `${d}s` }} />
         ))}
       </g>
-      {/* fitil bölmesinin su giriş delikleri */}
-      {[604, 626, 648, 668].map((y) => [294, 398].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="8" height="10" rx="3" fill={y > WATER ? '#7FBCD3' : '#2B2D30'} />))}
       <path d={LINER_OUT} fill="none" stroke="#8E6E4C" strokeOpacity=".35" strokeWidth="1.2" />
+      {/* tabandaki fitil deliği ve pamuk fitil (ıslak kısmı koyu) */}
+      <rect x={CX - 11} y="563" width="22" height="10" rx="3" fill="#2B2D30" />
+      <path d={WICK} stroke="#6B5A3E" strokeOpacity=".35" strokeWidth="13" fill="none" strokeLinecap="round" />
+      <path d={WICK} stroke="#E4D3AE" strokeWidth="10" fill="none" strokeLinecap="round" />
+      <path d={WICK} stroke="#B49B6E" strokeWidth="10" fill="none" strokeDasharray="2.5 5" />
+      <path d={WICK} stroke="#4F94B2" strokeOpacity=".28" strokeWidth="10" fill="none" strokeLinecap="round" />
+      {/* fitilden yukarı tırmanan su */}
+      {[0, 0.8, 1.6].map((d, i) => (
+        <circle key={i} className="sp-rise" cx={CX} cy="640" r="3.4" fill="#fff" style={{ '--up': '-76px', animationDelay: `${d}s` }} />
+      ))}
 
       {/* Sudan köklere oklar */}
-      <Arrow x1={232} y1={672} x2={282} y2={640} />
-      <Arrow x1={468} y1={672} x2={418} y2={640} delay={0.6} />
+      <Arrow x1={226} y1={668} x2={286} y2={668} />
+      <Arrow x1={474} y1={656} x2={396} y2={632} delay={0.6} />
       <Arrow x1={CX} y1={560} x2={CX} y2={470} delay={1.2} />
 
       {/* Bitki */}
@@ -396,9 +406,9 @@ export function DrinkScene() {
       <CopperCan g={g} />
 
       {/* Etiketler */}
-      <Label at={[80, 420]} to={[118, 420]} text="Dolum kanalı" />
+      <Label at={[80, 420]} to={[118, 420]} text="Dolum ağzı" />
       <Label at={[596, 440]} to={[578, 380]} text="İç saksı" end />
-      <Label at={[CX, 640]} to={[CX - 104, 738]} text="Fitil bölmesi" />
+      <Label at={[CX, 620]} to={[CX - 104, 738]} text="Pamuk fitil" />
       <Label at={[560, 676]} to={[640, 738]} text="Su haznesi" end />
     </svg>
   )
