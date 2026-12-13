@@ -15,9 +15,10 @@ import { DEFS, findEdge } from '../build.mjs'
 const DIR = dirname(fileURLToPath(import.meta.url))
 const qr = JSON.parse(readFileSync(join(DIR, 'qr-matris.json'), 'utf8'))
 const WHATSAPP = '+90 539 989 29 29'
-const SHORT_URL = 'sayegarden.vercel.app/bakim'
+// Kartın altında yazan adres QR ile aynı alan adını kullanır.
+const shortUrl = new URL(qr.url).host + '/bakim'
 
-const FONTS = '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />'
+const FONTS = '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />'
 
 // QR: koyu modüller satır satır birleştirilir; ortada yonca logosu (H seviyesi bu kadar örtüyü rahat tolere eder).
 function qrSvg() {
@@ -48,16 +49,22 @@ const ICONS = [
   ['Sorun giderme', '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>'],
 ]
 
-const bgLeaf = (pos, w, rot, op) => `<svg class="bgleaf" style="${pos};width:${w}mm" viewBox="-70 -142 140 150" aria-hidden="true"><g transform="rotate(${rot} 0 -68)"><use href="#leaf" fill="#fff" opacity="${op}"/></g></svg>`
+// Vektör yaprak: maske yerine kırpma + çift-tek dolgu. Maske PDF'te düşük çözünürlüklü resme dönüşür; bu hep vektör kalır.
+const LEAF_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="leafclip"><path d="M0-6C-14 4-50 0-58-40C-66-82-40-120 6-136C40-116 64-84 58-42C52-2 16 4 0-6Z"/></clipPath>
+  <path id="leaf-v" clip-path="url(#leafclip)" fill-rule="evenodd" d="M-90 -140h180v170h-180Z M-5 -26L-88 -32L-88 -26Z M-5 -48L-88 -56L-88 -50Z M-5 -70L-88 -80L-88 -74Z M-5 -92L-88 -106L-88 -100Z M9 -32L92 -41L92 -35Z M9 -56L92 -65L92 -59Z M9 -80L92 -92L92 -86Z M9 -102L92 -118L92 -112Z M-19.5 -64a3.5 7 0 1 0 7 0a3.5 7 0 1 0 -7 0Z M13.5 -74a3.5 7 0 1 0 7 0a3.5 7 0 1 0 -7 0Z"/>
+</defs></svg>`
+const bgLeaf = (pos, w, rot, op) => `<svg class="bgleaf uv" style="${pos};width:${w}mm" viewBox="-70 -142 140 150" aria-hidden="true"><g transform="rotate(${rot} 0 -68)"><use href="#leaf-v" fill="#fff" opacity="${op}"/></g></svg>`
 
-const LOGO_BIG = `<svg class="logo-big" viewBox="0 0 150 70" aria-label="Saye Plant">
-  <g transform="translate(24 32) scale(.62)" style="color:#FAF7EF"><use href="#clover"/></g>
-  <text x="50" y="35" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="21" letter-spacing="1.3" fill="#FAF7EF">SAYE</text>
-  <text x="42" y="55" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="21" letter-spacing="1.3" fill="#FAF7EF">PLANT</text>
+// Arka yüz logosu yaldız katmanındadır: baskıda altın renginde basılır, üstüne altın yaldız ve kabartma gelir.
+const LOGO_BIG = `<svg class="logo-big foil" viewBox="0 0 150 70" aria-label="Saye Plant">
+  <g transform="translate(24 32) scale(.62)"><use href="#clover"/></g>
+  <text x="50" y="35" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="21" letter-spacing="1.3" style="fill:var(--foil-fill, currentColor)">SAYE</text>
+  <text x="42" y="55" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="21" letter-spacing="1.3" style="fill:var(--foil-fill, currentColor)">PLANT</text>
 </svg>`
 
 // Kartın ön yüzü: QR ve "aradığınız her şey burada".
-export const FRONT = `<section class="card front">
+export const FRONT = `<section class="card front">${LEAF_DEFS}
   ${bgLeaf('left:-20mm;top:-16mm', 56, 150, .06)}${bgLeaf('right:-22mm;bottom:-18mm', 60, -30, .06)}
   <div class="safe">
     <div class="kicker">Saye Plant · Bakım rehberi</div>
@@ -66,23 +73,23 @@ export const FRONT = `<section class="card front">
       ${qrSvg()}
       <div class="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>Kameranızı QR koda tutun</div>
     </div>
-    <p class="here">Aradığınız her şey burada</p>
+    <p class="here foil">Aradığınız her şey burada</p>
     <div class="icons">${ICONS.map(([t, p]) => `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p}</svg><span>${t}</span></div>`).join('')}</div>
     <p class="how">Açılan sayfada bitkinizi seçin; ışığını, suyunu ve beslenmesini adım adım okuyun.</p>
     <div class="foot">
       <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.9c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.1 8.1 0 1 1 12 20.1Zm4.5-6c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>${WHATSAPP}</span>
-      <span>${SHORT_URL}</span>
+      <span>${shortUrl}</span>
     </div>
   </div>
 </section>`
 
 // Kartın arka yüzü: logo ve karşılama.
-export const BACK = `<section class="card back">
+export const BACK = `<section class="card back">${LEAF_DEFS}
   ${bgLeaf('left:-24mm;bottom:-20mm', 70, 28, .07)}${bgLeaf('right:-26mm;top:-22mm', 66, -152, .06)}
   <div class="frame"></div>
   <div class="safe">
     ${LOGO_BIG}
-    <div class="rule"><i></i><svg viewBox="-35 -35 70 98"><use href="#clover"/></svg><i></i></div>
+    <div class="rule foil"><i></i><svg viewBox="-35 -35 70 98"><use href="#clover"/></svg><i></i></div>
     <p class="welcome">Yeni yeşil dostunuz<br/><em>evine ulaştı.</em></p>
     <p class="sub">Her bitkimizi formuna ve yaprak sağlığına bakarak seçiyor, kendi kendini sulayan saksısında özenle paketliyoruz.</p>
     <div class="sign">Özenle seçildi · Özenle paketlendi</div>
@@ -98,34 +105,52 @@ export const CARD_CSS = `
 /* Kesim çizgisi 3 mm içeride; yazılar kesimden en az 6 mm içeride (güvenli alan). */
 .card .safe { position: absolute; inset: 9mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
 
-.front .kicker { font: 600 6.4pt/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 2mm; margin-top: 1mm; }
+.front .kicker { font: 600 6.8pt/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 2mm; margin-top: 1mm; }
 .front .kicker::before, .front .kicker::after { content: ""; width: 6mm; height: .35mm; background: currentColor; }
 .front h1 { font: 600 19pt/1.02 var(--serif); letter-spacing: -.01em; margin-top: 3.6mm; max-width: 78mm; }
 .front h1 em { font-style: italic; font-weight: 500; color: var(--g200); }
-.front .panel { margin-top: 5mm; background: var(--cream); border-radius: 4mm; padding: 4.6mm 4.6mm 3.4mm; box-shadow: 0 1.5mm 4mm rgba(0,0,0,.18); }
-.front .qr { width: 50mm; height: 50mm; display: block; }
-.front .scan { display: flex; align-items: center; justify-content: center; gap: 1.4mm; margin-top: 2.6mm; font: 600 6.2pt/1 var(--sans); letter-spacing: .06em; color: var(--g700); }
+/* QR çevresinde en az 4 modül (≈ 6,1 mm) sessiz alan bırakılır; gölge yok (baskıda düşük çözünürlüklü resme dönüşür). */
+.front .panel { margin-top: 4.4mm; background: var(--cream); border-radius: 4mm; padding: 6.2mm 6.2mm 3.6mm; }
+.front .qr { width: 48mm; height: 48mm; display: block; }
+.front .scan { display: flex; align-items: center; justify-content: center; gap: 1.4mm; margin-top: 2.2mm; font: 600 6.8pt/1 var(--sans); letter-spacing: .05em; color: var(--g700); }
 .front .scan svg { width: 3.6mm; height: 3.6mm; }
-.front .here { font: italic 600 14pt/1 var(--serif); color: var(--gold); margin-top: 4.6mm; }
-.front .icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5mm; margin-top: 3.4mm; width: 84mm; }
+.front .here { font: italic 700 15pt/1 var(--serif); color: var(--gold); margin-top: 4.2mm; }
+.front .icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5mm; margin-top: 3mm; width: 86mm; }
 .front .icons div { display: flex; flex-direction: column; align-items: center; gap: 1.2mm; }
 .front .icons svg { width: 9mm; height: 9mm; padding: 2mm; border-radius: 50%; background: rgba(250,247,239,.12); color: var(--cream); }
-.front .icons span { font: 600 5.6pt/1.15 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: rgba(250,247,239,.88); }
-.front .how { font-size: 6.6pt; line-height: 1.45; color: rgba(250,247,239,.8); margin-top: 3.2mm; max-width: 70mm; }
-.front .foot { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: center; padding-top: 2.4mm; border-top: .3mm solid rgba(250,247,239,.2); font: 500 6.2pt/1 var(--sans); color: rgba(250,247,239,.85); }
+.front .icons span { font: 700 6.5pt/1.15 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--cream); white-space: nowrap; }
+.front .how { font-size: 7pt; line-height: 1.45; color: rgba(250,247,239,.88); margin-top: 2.8mm; max-width: 70mm; }
+.front .foot { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: center; padding-top: 2.4mm; border-top: .3mm solid rgba(250,247,239,.2); font: 600 6.8pt/1 var(--sans); color: var(--cream); }
 .front .foot span { display: inline-flex; align-items: center; gap: 1.3mm; }
 .front .foot svg { width: 3.4mm; height: 3.4mm; color: var(--gold); }
 
-.back .frame { position: absolute; inset: 8mm; border: .35mm solid rgba(217,190,132,.55); border-radius: 2mm; }
+/* Çerçeve kesimden 7 mm içeride: 1–1,5 mm kesim kayması gözle fark edilmez. Yaldız değil, baskıdır. */
+.back .frame { position: absolute; inset: 10mm; border: .35mm solid rgba(217,190,132,.5); border-radius: 2mm; }
 .back .safe { justify-content: center; }
 .back .logo-big { width: 62mm; height: auto; }
-.back .rule { display: flex; align-items: center; gap: 2.4mm; margin-top: 7mm; color: var(--gold); }
-.back .rule i { width: 14mm; height: .35mm; background: currentColor; opacity: .7; }
+.back .rule { display: flex; align-items: center; gap: 2.4mm; margin-top: 7mm; }
+.back .rule i { width: 14mm; height: .4mm; background: var(--foil-bg, currentColor); }
 .back .rule svg { width: 4.2mm; height: 6mm; }
 .back .welcome { font: 600 17pt/1.12 var(--serif); margin-top: 6mm; }
 .back .welcome em { font-style: italic; font-weight: 500; color: var(--g200); }
-.back .sub { font-size: 7pt; line-height: 1.55; color: rgba(250,247,239,.8); margin-top: 4mm; max-width: 64mm; }
-.back .sign { position: absolute; bottom: 4mm; left: 0; right: 0; font: 600 5.8pt/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: rgba(250,247,239,.6); }
+.back .sub { font-size: 7.2pt; line-height: 1.55; color: rgba(250,247,239,.88); margin-top: 4mm; max-width: 64mm; }
+.back .sign { position: absolute; bottom: 5mm; left: 0; right: 0; font: 600 6.5pt/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(250,247,239,.72); }
+
+/* Yaldız (.foil) ve lokal lak (.uv) katmanları. Baskıda yaldızlı öğeler altın renkte basılır; damar çizgileri yaldızsız kalıp yeşili gösterir. */
+.card .foil { color: var(--gold); --vein: var(--g700); }
+.card .here.foil { background: var(--foil-bg, none); -webkit-background-clip: text; background-clip: text; }
+/* m-foil / m-uv: matbaanın kalıp dosyaları. Yalnız ilgili öğeler %100 siyah, gerisi beyaz. */
+.m-foil .card, .m-uv .card { background: #fff; }
+.m-foil .card *, .m-uv .card * { visibility: hidden; }
+.m-foil .card .foil, .m-foil .card .foil * { visibility: visible; color: #000; --vein: #fff; --foil-fill: #000; --foil-bg: #000; }
+.m-uv .card .uv, .m-uv .card .uv * { visibility: visible; }
+.m-uv .card .uv use { fill: #000; opacity: 1; }
+/* m-preview: sunum için yaldızın parlaklığı ve lakın ışıltısı taklit edilir. */
+.m-preview .card .foil { --foil-fill: url(#gfoil); --petal: url(#gfoil); --foil-bg: linear-gradient(100deg, #A8823F, #F5E1A4 38%, #C9A45C 55%, #FFF1C2 72%, #B38D47); }
+.m-preview .card .here.foil { color: transparent; }
+.m-preview .card .uv use { opacity: .13; }
+.m-preview .card .uv { filter: drop-shadow(-.3mm -.3mm .2mm rgba(255,255,255,.18)); }
+
 `
 
 // ---------------------------------------------------------------- Matbaa dosyası
