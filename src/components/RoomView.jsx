@@ -55,7 +55,7 @@ function loadImage(src) {
 
 // 3B modelden üretilen görüntüler (fotoğraf modu) — aynı bitki/renk/açı bir kez çizilir.
 const spriteCache = new Map()
-function sprite(product, pot, az, stand = '', stone = '') {
+export function sprite(product, pot, az, stand = '', stone = '') {
   const key = `${product.id}|${product.size}|${pot}|${az}|${stand}|${stone}`
   if (!spriteCache.has(key)) {
     spriteCache.set(key, load3d().then(({ renderSprite }) => {

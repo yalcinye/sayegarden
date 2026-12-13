@@ -4,6 +4,8 @@
 // Yeni bir bitki eklenince sayfası kendiliğinden açılır; buraya da rehberi yazılırsa ayrıntılı hâle gelir.
 // toxic: '' ise bitki hayvan dostudur ve sayfada belirtilir. Doluysa sitede gösterilmez (kayıt için durur);
 // o bitkilerin metinlerinde de hayvanlardan söz etmeyin.
+// bio: doluysa ürün kaydındaki biyografinin yerine geçer (kaynaklarla doğrulanmış metin).
+// Kaynaklar: Kew POWO, RHS, NParks Flora & Fauna Web, NC State Extension, ASPCA bitki listesi.
 // Böcek ilacı önermeyin: bitki koruma ürünlerinin internetten tanıtımı yasaktır.
 const OXALATE = 'Yapraklarında iğne biçimli kalsiyum oksalat kristalleri bulunur. Çiğnenirse ağızda yanma, salya akışı ve kusma yapabilir.'
 const SAPONIN = 'Saponin adlı doğal maddeler içerir. Kedi ve köpeklerde kusma, iştahsızlık ve halsizlik yapabilir.'
@@ -32,6 +34,7 @@ export const careGuides = {
   'dracaena trifasciata': {
     spots: 'abc', weeks: 4,
     names: ['Sansevieria', 'Kaynana dili', 'Yılan bitkisi'],
+    bio: 'Tropik Batı Afrika’dan, Nijerya’dan Kongo’ya uzanan bölgeden gelir. Doğada kayalık alanlarda ve kurak savanlarda yetişir; suyu kalın yapraklarında depoladığı için susuzluğa dayanıklıdır. Adını kılıcı andıran sivri yapraklarından alır.',
     about: 'Uzun yıllar Sansevieria adıyla bilindi; bugün Dracaena cinsinde sayılıyor. Gözeneklerini çoğunlukla gece açar, böylece gündüz sıcağında su kaybetmez.',
     water: 'Toprağın tamamı kuruyunca sulayın. Yazın iki üç haftada bir, kışın ayda bir çoğu zaman yeter.',
     dry: true,
@@ -94,6 +97,7 @@ export const careGuides = {
   'dypsis lutescens': {
     spots: 'ab', weeks: 2,
     names: ['Altın kamış palmiyesi', 'Kelebek palmiyesi'],
+    bio: 'Madagaskar’dan gelir. Doğada dipten çok sayıda gövde vererek küme hâlinde büyür. Kavisli yaprakları kelebek kanadını andırdığı için kelebek palmiyesi, sarımsı gövdeleri yüzünden de altın kamış palmiyesi diye anılır.',
     about: 'Dipten çıkan çok sayıda ince gövdesiyle dolgun durur. Gövdelerinin sarımsı olması çeşidin özelliğidir, hastalık belirtisi değildir.',
     water: 'Toprağın yüzeyi kuruyunca sulayın. Hafif nemli toprağı sever ama suda beklemekten hoşlanmaz. Yazın haftada bir iki, kışın on günde bir uygundur.',
     light: 'Tül perdeli bir güney penceresi ya da doğu penceresinin önü idealdir. Sabah güneşi iyi gelir. Uzun süre loş kalırsa incelir ve yeni yaprak vermeyi bırakır.',
@@ -114,6 +118,7 @@ export const careGuides = {
   'spathiphyllum wallisii': {
     spots: 'bc', weeks: 2,
     names: ['Spatifilyum', 'Yelken çiçeği'],
+    bio: 'Kolombiya ve Venezuela’nın nemli tropik ormanlarından gelir; doğada ağaçların gölgesinde, orman tabanında yetişir. Beyaz bayrağa benzeyen kısmı aslında çiçek değil, çiçek başağını saran özel bir yapraktır. Barış çiçeği adını da bu görünümünden alır.',
     about: 'Beyaz yaprağın ortasındaki krem rengi başakta onlarca minik çiçek dizilidir. Çiçeklenme haftalarca sürer, beyaz kısım zamanla yeşile döner.',
     water: 'Toprağın üst 2–3 santimi kuruyunca sulayın. Yazın haftada bir, kışın on on beş günde bir uygundur. Susayınca bütün yapraklarını indirir, suyu alınca birkaç saatte doğrulur.',
     light: 'Kuzey ya da doğu penceresinin yakını idealdir. Loş odada yeşil kalır ama çiçek vermeyebilir. Doğrudan güneş yapraklarını sarartır ve yakar.',
@@ -139,7 +144,7 @@ export const careGuides = {
     dry: true,
     light: 'Evin en aydınlık yerini verin: güney ya da batı penceresinin önü uygundur. Loş bir yerden güneşe alacaksanız bunu bir iki haftaya yayarak yapın, yaprakları alışsın.',
     care: ['Alttan kuruyan yaprakları aşağı doğru çekerek temizleyin.', 'Yaprakların tozunu nemli bezle alın.', 'Saksıyı ayda bir çevirin, ışığa doğru eğilmesin.', 'Uzun gövdeli bitkiyi devrilmeyeceği düz bir zemine koyun.'],
-    growth: 'Evde yıllar içinde 1,5–3 metreye ulaşabilir. Gövde kalınlaşmaz, tepedeki yaprak demeti yükselir.',
+    growth: 'Evde yıllar içinde 1,5–3 metreye ulaşabilir. Boyu tepedeki yaprak demetinin yükselmesiyle artar; gövdesi ise çok yavaş kalınlaşır, bu yüzden aldığınız gövde kalınlığı yıllarca hemen hemen aynı kalır.',
     temp: '16–28 °C', climate: 'Kuru havayı sever, ek nem gerektirmez. Kısa süreli serinliğe dayanır ama 8–10 °C’nin altında bırakmayın.',
     toxic: SAPONIN,
     problems: [

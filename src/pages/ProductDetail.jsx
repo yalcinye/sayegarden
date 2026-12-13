@@ -27,8 +27,11 @@ const Bullet = ({ icon: I, children }) => (
 )
 
 function buildSections(p) {
+  const g = guideFor(p)
   const about = [
-    p.water && [Drop, <><b className="font-medium text-ink">Sulama:</b> {p.water}</>],
+    // Kendi kendini sulayan saksıda asıl iş hazneyi kontrol etmek: aralık bakım rehberinden gelir.
+    g?.weeks ? [Drop, <><b className="font-medium text-ink">Su haznesi:</b> {g.weeks >= 4 ? 'ayda bir' : `${g.weeks} haftada bir`} kontrol etmeniz yeterli{g.dry ? '; toprağının kurumasını sever' : ''}</>]
+      : p.water && [Drop, <><b className="font-medium text-ink">Sulama:</b> {p.water}</>],
     p.light && [Sun, <><b className="font-medium text-ink">Işık:</b> {p.light}</>],
     sizes.includes(p.size) && [Ruler, <><b className="font-medium text-ink">Boyut:</b> {p.size}</>],
     // Hayvan dostu olmayan bitkilerde hayvanlarla ilgili satırlar gösterilmez.
@@ -54,7 +57,7 @@ function buildSections(p) {
         </>
       ),
     },
-    p.bio && { id: 'biyografi', title: `${p.name} Biyografisi`, body: <p className="whitespace-pre-line">{p.bio}</p> },
+    (g?.bio || p.bio) && { id: 'biyografi', title: `${p.name} Biyografisi`, body: <p className="whitespace-pre-line">{g?.bio || p.bio}</p> },
     light && {
       id: 'isik', title: 'Işık Talimatları',
       body: (
@@ -155,7 +158,7 @@ export default function ProductDetail() {
   if (!p && failed) return <section className="container-x py-24 text-center"><p className="font-serif text-2xl">Bu sayfayı şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></section>
   if (!p) return <NotFound />
   const sections = buildSections(p)
-  sections.splice(sections[0] ? 1 : 0, 0, { id: 'boy', title: 'Boyu ne kadar?', body: <SizeCompare product={p} potColor={potColors.find((c) => c.id === pot).hex} stand={stand} standHex={stands.find((s) => s.id === stand)?.hex} /> })
+  sections.splice(sections[0] ? 1 : 0, 0, { id: 'boy', title: 'Boyu ne kadar?', body: <SizeCompare product={p} pot={pot} stone={stone} potColor={potColors.find((c) => c.id === pot).hex} stand={stand} standHex={stands.find((s) => s.id === stand)?.hex} /> })
   const seen = recent.filter((id) => id !== p.id).map((id) => products.find((x) => x.id === id)).filter(Boolean).slice(0, 4)
   const potHex = potColors.find((c) => c.id === pot).hex
   const unitPrice = p.price + standPrice(stand, p.size) + stonePrice(stone) + extrasPrice(picked)

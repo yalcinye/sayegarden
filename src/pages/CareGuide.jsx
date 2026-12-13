@@ -58,9 +58,9 @@ export default function CareGuide() {
   ].filter((f) => f && f[2])
 
   const sections = [
-    { id: 'hakkinda', icon: Leaf, nav: 'Hakkında', title: `${name} hakkında`, show: first.bio || g.about || first.blurb, body: (
+    { id: 'hakkinda', icon: Leaf, nav: 'Hakkında', title: `${name} hakkında`, show: g.bio || first.bio || g.about || first.blurb, body: (
       <>
-        <p className="whitespace-pre-line">{first.bio || first.blurb}</p>
+        <p className="whitespace-pre-line">{g.bio || first.bio || first.blurb}</p>
         {g.about && <p>{g.about}</p>}
         {g.names && <p><b className="font-medium text-ink">Diğer adları:</b> {g.names.join(', ')}</p>}
       </>
