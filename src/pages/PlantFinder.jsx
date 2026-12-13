@@ -13,7 +13,8 @@ import useTitle, { useDescription } from '../lib/useTitle.js'
 
 // Bitki Bulucu: dört soruda evinize ve yaşamınıza uyan bitkiyi önerir.
 // Cevaplar adres satırında durur (?isik=b&bakim=az&evcil=hayir&boy=Orta): sayfa paylaşılabilir, geri tuşu çalışır.
-// Puan: ışık 40, bakım 30, evcil hayvan 15, boy 15. Evcil hayvan "evet" ise dost olmayan bitkiler hiç gösterilmez.
+// Puan: ışık 40, bakım 30, evcil hayvan 15, boy 15.
+// Kesin filtreler: evcil hayvan "evet" ise dost olmayan bitkiler, boy seçildiyse diğer boydaki bitkiler hiç gösterilmez.
 
 const ink = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 export const ICONS = {
@@ -41,7 +42,8 @@ const QUESTIONS = [
 const NEAR = { a: { b: 20 }, b: { a: 20, c: 20 }, c: { b: 12, d: 18 }, d: { c: 16 } }
 const spotName = Object.fromEntries(SPOTS.map(([id, t]) => [id, t.toLocaleLowerCase('tr-TR')]))
 
-export function scorePlant(p, ans) {
+export function scorePlant(p, ans, anySize = false) {
+  if (!anySize && ans.boy !== 'farketmez' && p.size !== ans.boy) return null
   const guide = guideFor(p)
   const spots = spotsFor(p, guide)
   const safe = guide ? guide.toxic === '' : p.categories.includes('evcil-dostu')
@@ -62,8 +64,7 @@ export function scorePlant(p, ans) {
   if (weeks) why.push(`Haznesine ${weeks} haftada bir bakmanız yeter`)
   s += 15
   if (ans.evcil === 'evet') why.push('Evcil hayvan dostu')
-  if (ans.boy === 'farketmez' || p.size === ans.boy) s += 15
-  else s += 3
+  s += 15
   why.push(`${p.size} boy · saksısıyla yaklaşık ${plantHeightCm(p)} cm`)
   return { p, score: Math.min(99, s), why: why.slice(0, 4) }
 }
@@ -148,6 +149,18 @@ export default function PlantFinder() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }, 260)
   }
+  // Sonuç ekranında bir cevabı değiştirmek: yalnızca o soruya dönülür, diğer cevaplar kalır.
+  const change = (qid) => {
+    const next = new URLSearchParams(params)
+    next.delete(qid)
+    setParams(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const setAnswer = (qid, id) => {
+    const next = new URLSearchParams(params)
+    next.set(qid, id)
+    setParams(next)
+  }
   const back = () => {
     const next = new URLSearchParams(params)
     const last = [...QUESTIONS].reverse().find((q) => ans[q.id])
@@ -155,13 +168,17 @@ export default function PlantFinder() {
     setParams(next)
   }
 
-  const results = useMemo(() => {
-    if (!done) return []
-    const all = products.map((p) => scorePlant(p, ans)).filter(Boolean).sort((a, b) => b.score - a.score || a.p.price - b.p.price)
+  const rank = (anySize) => {
+    const all = products.map((p) => scorePlant(p, ans, anySize)).filter(Boolean).sort((a, b) => b.score - a.score || a.p.price - b.p.price)
     // Aynı bitkinin iki boyu varsa yalnızca daha uygun olanı
     const seen = new Set()
     return all.filter((m) => !seen.has(family(m.p)) && seen.add(family(m.p)))
-  }, [done, products, params]) // eslint-disable-line react-hooks/exhaustive-deps
+  }
+  const results = useMemo(() => (done ? rank(false) : []), [done, products, params]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Seçilen boyda hiç bitki yoksa diğer boydakiler ayrı başlıkla önerilir
+  const otherSize = ans.boy === 'Büyük' ? 'Orta' : 'Büyük'
+  const fallback = useMemo(() => (done && !results.length && ans.boy !== 'farketmez' ? rank(true) : []), [done, results, products, params]) // eslint-disable-line react-hooks/exhaustive-deps
+  const sizeWord = ans.boy === 'farketmez' ? '' : ans.boy?.toLocaleLowerCase('tr-TR')
 
   const q = QUESTIONS[step]
   const cols = q?.options.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : q?.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
@@ -203,10 +220,14 @@ export default function PlantFinder() {
           <div className="mx-auto max-w-6xl">
             <div className="finder-in text-center">
               <p className="eyebrow">Bitki Bulucu · sonuçlarınız</p>
-              <h1 className="mx-auto mt-3 max-w-3xl font-serif text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">{results.length ? 'Size en uygun bitkiler' : 'Bu seçime uyan bitkimiz şu an yok'}</h1>
+              <h1 className="mx-auto mt-3 max-w-3xl font-serif text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">{loading || results.length ? (sizeWord ? `Size en uygun ${sizeWord} bitkiler` : 'Size en uygun bitkiler') : sizeWord ? `Bu seçime uyan ${sizeWord} bitkimiz şu an yok` : 'Bu seçime uyan bitkimiz şu an yok'}</h1>
+              <p className="mt-3 font-ui text-sm text-ink/60">Bir cevabı değiştirmek için üstüne dokunun.</p>
               <div className="mt-5 flex flex-wrap justify-center gap-2 font-ui text-xs">
-                {[spotName[ans.isik], QUESTIONS[1].options.find(([id]) => id === ans.bakim)[1].toLocaleLowerCase('tr-TR') + ' bakım', ans.evcil === 'evet' ? 'evcil hayvan var' : 'evcil hayvan yok', ans.boy === 'farketmez' ? 'her boy' : `${ans.boy.toLocaleLowerCase('tr-TR')} boy`].map((t) => (
-                  <span key={t} className="rounded-full bg-white/80 px-3 py-1.5 text-ink/75 ring-1 ring-ink/10">{t}</span>
+                {[['isik', spotName[ans.isik]], ['bakim', QUESTIONS[1].options.find(([id]) => id === ans.bakim)[1].toLocaleLowerCase('tr-TR') + ' bakım'], ['evcil', ans.evcil === 'evet' ? 'evcil hayvan var' : 'evcil hayvan yok'], ['boy', sizeWord ? `${sizeWord} boy` : 'her boy']].map(([qid, t]) => (
+                  <button key={qid} onClick={() => change(qid)} title="Bu cevabı değiştirin" className="group inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-ink/75 ring-1 ring-ink/10 transition hover:bg-white hover:text-moss hover:ring-moss/40">
+                    {t}
+                    <svg width="12" height="12" viewBox="0 0 24 24" {...ink} strokeWidth="2" aria-hidden="true" className="opacity-50 group-hover:opacity-100"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg>
+                  </button>
                 ))}
                 <button onClick={() => setParams({})} className="rounded-full bg-moss px-3 py-1.5 font-medium text-cream hover:bg-moss-dark">Yeniden başla</button>
               </div>
@@ -216,18 +237,37 @@ export default function PlantFinder() {
               <p className="py-20 text-center font-ui text-ink/50">Bitkiler yükleniyor…</p>
             ) : results.length ? (
               <>
-                <div className="mt-10 grid gap-5 md:grid-cols-3 lg:gap-6">
+                {(
+                  <div className="mt-8 flex justify-center">
+                    <div className="inline-flex rounded-full bg-white/80 p-1 font-ui text-sm ring-1 ring-ink/10" role="group" aria-label="Boy">
+                      {[['Orta', 'Orta boy'], ['Büyük', 'Büyük boy'], ['farketmez', 'Hepsi']].map(([id, t]) => (
+                        <button key={id} onClick={() => setAnswer('boy', id)} aria-pressed={ans.boy === id} className={`rounded-full px-4 py-1.5 transition-colors ${ans.boy === id ? 'bg-moss text-cream' : 'text-ink/70 hover:text-moss'}`}>{t}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="mt-8 grid gap-5 md:grid-cols-3 lg:gap-6">
                   {results.slice(0, 3).map((m, i) => <Match key={m.p.id} m={m} best={i === 0} i={i} />)}
                 </div>
                 {results.length > 3 && (
                   <div className="mt-16">
-                    <h2 className="section-title">Bunlar da size uyar</h2>
+                    <h2 className="section-title">{sizeWord ? `Bu ${sizeWord} bitkiler de size uyar` : 'Bunlar da size uyar'}</h2>
                     <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-4 lg:grid-cols-4 lg:gap-x-6">
                       {results.slice(3, 7).map((m) => <ProductCard key={m.p.id} product={m.p} />)}
                     </div>
                   </div>
                 )}
               </>
+            ) : fallback.length ? (
+              <div className="mt-10">
+                <div className="mx-auto max-w-xl rounded-2xl bg-white/70 p-5 text-center font-ui text-sm text-ink/70 ring-1 ring-ink/10">
+                  Şu an bu seçime uyan {sizeWord} boy bitkimiz yok. {otherSize} boydakiler size yine çok uyar; ya da WhatsApp’tan yazın, sizin için getirelim.
+                  <div className="mt-4"><button onClick={() => setAnswer('boy', otherSize)} className="btn-primary">{otherSize} boyları gösterin</button></div>
+                </div>
+                <div className="mt-10 grid gap-5 md:grid-cols-3 lg:gap-6">
+                  {fallback.slice(0, 3).map((m, i) => <Match key={m.p.id} m={m} best={false} i={i} />)}
+                </div>
+              </div>
             ) : null}
 
             <div className="mt-16 flex flex-col items-center gap-4 rounded-3xl bg-moss px-6 py-10 text-center text-cream sm:px-10">
