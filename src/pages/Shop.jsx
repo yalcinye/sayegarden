@@ -4,10 +4,16 @@ import GiftCardArt from '../components/GiftCardArt.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
-import { plain } from '../lib/plants.js'
+import { plain, guideFor } from '../lib/plants.js'
+import { spotsFor } from '../components/CareArt.jsx'
+import { ICONS } from '../components/FinderIcons.jsx'
+import { recentIds } from '../lib/recent.js'
 import useTitle from '../lib/useTitle.js'
 import { Search } from '../components/Icons.jsx'
 import FinderBanner from '../components/FinderBanner.jsx'
+
+// Işık filtresi: bitkinin bakım rehberindeki yerlerine göre (a: güneşli pencere … d: lamba ışığı)
+const LIGHTS = [['a', 'Güneşli', 'Güneşli pencereler için'], ['b', 'Aydınlık', 'Aydınlık odalar için'], ['c', 'Loş köşe', 'Loş köşeler için'], ['d', 'Lamba ışığı', 'Az ışıklı odalar için']]
 
 const sorts = { onerilen: 'Önerilen', artan: 'Fiyat: düşükten yükseğe', azalan: 'Fiyat: yüksekten düşüğe' }
 
@@ -17,19 +23,22 @@ export default function Shop() {
   const cat = params.get('kategori') || ''
   const size = sizes.includes(params.get('boyut')) ? params.get('boyut') : ''
   const query = params.get('ara') || ''
+  const light = LIGHTS.some(([id]) => id === params.get('isik')) ? params.get('isik') : ''
   const searching = params.has('ara')
   const input = useRef(null)
   useEffect(() => { if (searching) input.current.focus() }, [searching])
   const [sort, setSort] = useState('onerilen')
 
   const list = useMemo(() => {
-    let r = products.filter((p) => (!cat || p.categories.includes(cat)) && (!size || p.size === size) && plain(`${p.name} ${p.latin || ''}`).includes(plain(query.trim())))
+    let r = products.filter((p) => (!cat || p.categories.includes(cat)) && (!size || p.size === size) && (!light || spotsFor(p, guideFor(p)).includes(light)) && plain(`${p.name} ${p.latin || ''}`).includes(plain(query.trim())))
     if (sort === 'artan') r = [...r].sort((a, b) => a.price - b.price)
     if (sort === 'azalan') r = [...r].sort((a, b) => b.price - a.price)
     return r
-  }, [products, cat, size, sort, query])
+  }, [products, cat, size, sort, query, light])
+  const [recent] = useState(recentIds)
+  const seen = recent.map((id) => products.find((p) => p.id === id)).filter(Boolean).slice(0, 4)
 
-  const title = categories.find((c) => c.id === cat)?.name || (size ? `${size} Bitkiler` : 'Tüm Bitkiler')
+  const title = categories.find((c) => c.id === cat)?.name || (size ? `${size} Bitkiler` : light ? LIGHTS.find(([id]) => id === light)[2] : 'Tüm Bitkiler')
   useTitle(title)
   const setFilter = (key, value) => {
     const next = new URLSearchParams(params)
@@ -49,12 +58,23 @@ export default function Shop() {
       </div>
 
       <div className="no-scrollbar -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
-        <button className={chip(!cat && !size && !query)} onClick={() => setParams({})}>Tümü</button>
+        <button className={chip(!cat && !size && !query && !light)} onClick={() => setParams({})}>Tümü</button>
         {sizes.map((s) => <button key={s} className={chip(size === s)} onClick={() => setFilter('boyut', size === s ? '' : s)}>{s}</button>)}
         {categories.filter((c) => c.id !== 'buyuk' || cat === 'buyuk').map((c) => <button key={c.id} className={chip(cat === c.id)} onClick={() => setFilter('kategori', cat === c.id ? '' : c.id)}>{c.name}</button>)}
       </div>
 
-      {!cat && !size && !query && !loading && <FinderBanner className="mt-8" />}
+      <div className="mt-5 flex items-center gap-3">
+        <span className="shrink-0 font-ui text-xs font-medium uppercase tracking-[0.16em] text-ink/50">Işık</span>
+        <div className="no-scrollbar -mr-5 flex gap-2 overflow-x-auto pr-5 sm:mr-0 sm:flex-wrap sm:pr-0" role="group" aria-label="Işığa göre süz">
+          {LIGHTS.map(([id, t]) => (
+            <button key={id} onClick={() => setFilter('isik', light === id ? '' : id)} aria-pressed={light === id} className={`flex shrink-0 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3.5 font-ui text-sm ring-1 transition-colors ${light === id ? 'bg-moss text-cream ring-moss' : 'bg-white/60 text-ink/80 ring-ink/10 hover:ring-moss/40'}`}>
+              <span className={`grid h-6 w-6 place-items-center rounded-full ${light === id ? 'bg-cream/15' : 'bg-mint'}`}><svg viewBox="0 0 56 56" className="h-4 w-4" aria-hidden="true">{ICONS[id]}</svg></span>{t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {!cat && !size && !query && !light && !loading && <FinderBanner className="mt-8" />}
 
       {cat === 'hediye' && (
         <Link to="/hediye-karti" className="mt-8 flex items-center gap-5 rounded-lg bg-sand p-5 transition-colors hover:bg-mint sm:gap-8 sm:p-6">
@@ -82,6 +102,15 @@ export default function Shop() {
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
           {list.map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
+      )}
+
+      {!loading && seen.length > 0 && (
+        <div className="mt-20 border-t border-ink/10 pt-12">
+          <h2 className="h-display text-3xl text-moss">Son baktıklarınız</h2>
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+            {seen.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
         </div>
       )}
     </section>

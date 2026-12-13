@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ICONS } from '../pages/PlantFinder.jsx'
+import { ICONS } from './FinderIcons.jsx'
 
 // Bitki Bulucu'ya çağıran şerit. Simgeler yavaşça süzülür (telefonda da).
 export default function FinderBanner({ className = '' }) {

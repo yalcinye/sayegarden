@@ -5,20 +5,32 @@ import Footer from './components/Footer.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
 import Home from './pages/Home.jsx'
-import Shop from './pages/Shop.jsx'
-import ProductDetail from './pages/ProductDetail.jsx'
-import Cart from './pages/Cart.jsx'
-import GiftCard from './pages/GiftCard.jsx'
-import CareLibrary from './pages/CareLibrary.jsx'
-import CareGuide from './pages/CareGuide.jsx'
-import About from './pages/About.jsx'
-import Faq from './pages/Faq.jsx'
-import Repot from './pages/Repot.jsx'
-import Blog from './pages/Blog.jsx'
-import BlogPost from './pages/BlogPost.jsx'
 import NotFound from './pages/NotFound.jsx'
-import PlantFinder from './pages/PlantFinder.jsx'
-import Favorites from './pages/Favorites.jsx'
+
+// Sayfalar ihtiyaç olunca indirilir: ilk açılış daha hızlı. Ürün ve bitkiler sayfası boşta önceden yüklenir.
+const pageShop = () => import('./pages/Shop.jsx')
+const pageProduct = () => import('./pages/ProductDetail.jsx')
+const Shop = lazy(pageShop)
+const ProductDetail = lazy(pageProduct)
+const Cart = lazy(() => import('./pages/Cart.jsx'))
+const GiftCard = lazy(() => import('./pages/GiftCard.jsx'))
+const CareLibrary = lazy(() => import('./pages/CareLibrary.jsx'))
+const CareGuide = lazy(() => import('./pages/CareGuide.jsx'))
+const About = lazy(() => import('./pages/About.jsx'))
+const Faq = lazy(() => import('./pages/Faq.jsx'))
+const Repot = lazy(() => import('./pages/Repot.jsx'))
+const Blog = lazy(() => import('./pages/Blog.jsx'))
+const BlogPost = lazy(() => import('./pages/BlogPost.jsx'))
+const PlantFinder = lazy(() => import('./pages/PlantFinder.jsx'))
+const Favorites = lazy(() => import('./pages/Favorites.jsx'))
+const prefetch = () => { pageShop(); pageProduct() }
+if (typeof window !== 'undefined') (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(prefetch)
+
+const PageLoading = () => (
+  <div className="grid min-h-[60vh] place-items-center" aria-busy="true">
+    <span className="h-8 w-8 animate-spin rounded-full border-2 border-moss/20 border-t-moss" />
+  </div>
+)
 
 // Admin paneli ayrı bir paket olarak yüklenir; ziyaretçiler bu kodu indirmez.
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
@@ -47,6 +59,7 @@ export default function App() {
       <ScrollToTop />
       <Header />
       <main key={pathname} className="flex-1 animate-[pagein_0.45s_ease] motion-reduce:animate-none">
+        <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/bitkiler" element={<Shop />} />
@@ -64,6 +77,7 @@ export default function App() {
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
       <WhatsAppButton />

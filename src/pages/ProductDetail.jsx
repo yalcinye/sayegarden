@@ -14,7 +14,9 @@ import StoneArt from '../components/StoneArt.jsx'
 import { LightRoom, WaterSteps, spotsFor } from '../components/CareArt.jsx'
 import PhotoCredit from '../components/PhotoCredit.jsx'
 import { family, plantName, careUrl, lightText, guideFor } from '../lib/plants.js'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useDescription } from '../lib/useTitle.js'
+import SizeCompare from '../components/SizeCompare.jsx'
+import { rememberView, recentIds } from '../lib/recent.js'
 import { Collapse } from '../components/Accordion.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -110,6 +112,25 @@ export default function ProductDetail() {
   const { add } = useCart()
   const buy = useRef(null)
   useTitle(p?.name)
+  useDescription(p && `${p.name}: ${p.blurb || ''} Kendi kendini sulayan saksısında, toprağı ve bakım kartıyla hazır gelir.`.replace(/\s+/g, ' '))
+  // Son bakılanlar: ilk açılışta önceki listeyi al, sonra bu bitkiyi ekle
+  const [recent] = useState(recentIds)
+  useEffect(() => { if (p) rememberView(p.id) }, [p?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Google için ürün bilgisi (schema.org Product)
+  useEffect(() => {
+    if (!p) return
+    const el = document.createElement('script')
+    el.type = 'application/ld+json'
+    el.textContent = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Product',
+      name: p.name, description: p.blurb || undefined, sku: p.slug,
+      image: (p.gallery || [p.image]).filter((x) => /^https?:/.test(x)),
+      brand: { '@type': 'Brand', name: 'Saye Plant' },
+      offers: { '@type': 'Offer', priceCurrency: 'TRY', price: p.price, availability: 'https://schema.org/InStock', url: `https://sayegarden.vercel.app/bitkiler/${p.slug}` },
+    })
+    document.head.appendChild(el)
+    return () => el.remove()
+  }, [p])
   // "Odanızda görün" QR kodu seçimi taşır: ?oda=1&saksi=..&stand=..&tas=..
   const [q] = useState(() => new URLSearchParams(window.location.search))
   const [pot, setPot] = useState(() => (potColors.some((c) => c.id === q.get('saksi')) ? q.get('saksi') : potColors[0].id))
@@ -134,6 +155,8 @@ export default function ProductDetail() {
   if (!p && failed) return <section className="container-x py-24 text-center"><p className="font-serif text-2xl">Bu sayfayı şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></section>
   if (!p) return <NotFound />
   const sections = buildSections(p)
+  sections.splice(sections[0] ? 1 : 0, 0, { id: 'boy', title: 'Boyu ne kadar?', body: <SizeCompare product={p} potColor={potColors.find((c) => c.id === pot).hex} stand={stand} standHex={stands.find((s) => s.id === stand)?.hex} /> })
+  const seen = recent.filter((id) => id !== p.id).map((id) => products.find((x) => x.id === id)).filter(Boolean).slice(0, 4)
   const potHex = potColors.find((c) => c.id === pot).hex
   const unitPrice = p.price + standPrice(stand, p.size) + stonePrice(stone) + extrasPrice(picked)
   const siblings = sizes.map((s) => products.find((x) => x.size === s && family(x) === family(p))).filter(Boolean)
@@ -294,6 +317,14 @@ export default function ProductDetail() {
           <h2 className="h-display text-3xl text-moss">Bunları da sevebilirsiniz</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
             {related.map((r) => <ProductCard key={r.id} product={r} />)}
+          </div>
+        </section>
+      )}
+      {seen.length > 0 && (
+        <section className="container-x pb-16">
+          <h2 className="h-display text-3xl text-moss">Son baktıklarınız</h2>
+          <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+            {seen.map((r) => <ProductCard key={r.id} product={r} />)}
           </div>
         </section>
       )}
