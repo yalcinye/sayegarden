@@ -7,7 +7,12 @@ import { SPOTS, spotsFor } from '../components/CareArt.jsx'
 import { plantHeightCm } from '../components/PlantArt.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import FavButton from '../components/FavButton.jsx'
-import { guideFor, family } from '../lib/plants.js'
+import { guideFor, plantName } from '../lib/plants.js'
+
+// Aynı bitkinin paketleri ("Yucca 2'li", "Yucca 3'lü") tek kartta birleşir; paket kartın içinden seçilir.
+const PACK = /\s+(Tekli|\d+['’]?l[iıuü])(?=\s*\(|$)/i
+const packLabel = (p) => p.name.match(PACK)?.[1] || 'Tekli'
+const baseName = (p) => p.name.replace(PACK, '')
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 
@@ -97,24 +102,36 @@ function Ring({ value }) {
 function Match({ m, best, i }) {
   const { add } = useCart()
   const [done, setDone] = useState(false)
-  const to = `/bitkiler/${m.p.slug}`
+  const [sel, setSel] = useState(m.p.id)
+  const v = m.variants.find((x) => x.id === sel) || m.p
+  const to = `/bitkiler/${v.slug}`
+  const why = m.why.map((w) => (w.includes(' cm') ? `${v.size} boy · saksısıyla yaklaşık ${plantHeightCm(v)} cm` : w))
   return (
     <article className={`finder-in relative flex flex-col overflow-hidden rounded-3xl bg-white/70 ring-1 ${best ? 'ring-2 ring-moss' : 'ring-ink/10'}`} style={{ animationDelay: `${0.12 + i * 0.12}s` }}>
       <Link to={to} className="relative block overflow-hidden bg-sand">
-        <img src={m.p.image} alt={m.p.name} className="aspect-[4/3] w-full object-cover transition-transform duration-700 hover:scale-105" />
+        <img key={v.id} src={v.image} alt={v.name} className="animate-[pagein_0.4s_ease] aspect-[4/3] w-full object-cover transition-transform duration-700 hover:scale-105" />
         {best && <span className="absolute left-3 top-3 rounded-full bg-moss px-3 py-1 font-ui text-[11px] font-semibold tracking-wide text-cream">En uygun eşleşme</span>}
       </Link>
-      <FavButton product={m.p} className="absolute right-3 top-3" />
+      <FavButton product={v} className="absolute right-3 top-3" />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3 text-moss">
           <div>
-            <h3 className="font-serif text-2xl leading-tight text-ink"><Link to={to} className="hover:text-moss">{m.p.name}</Link></h3>
-            <p className="mt-0.5 font-ui text-sm font-semibold text-ink">{tl(m.p.price)}</p>
+            <h3 className="font-serif text-2xl leading-tight text-ink"><Link to={to} className="hover:text-moss">{m.variants.length > 1 ? baseName(v) : v.name}</Link></h3>
+            <p className="mt-0.5 font-ui text-sm font-semibold text-ink">{tl(v.price)}</p>
           </div>
           <Ring value={m.score} />
         </div>
+        {m.variants.length > 1 && (
+          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Paket">
+            {m.variants.map((x) => (
+              <button key={x.id} role="radio" aria-checked={x.id === v.id} onClick={() => { setSel(x.id); setDone(false) }} className={`rounded-full px-3 py-1.5 font-ui text-xs font-medium ring-1 transition-colors ${x.id === v.id ? 'bg-moss text-cream ring-moss' : 'bg-white text-ink/75 ring-ink/15 hover:ring-moss/50'}`}>
+                {packLabel(x)} <span className={x.id === v.id ? 'text-cream/70' : 'text-ink/45'}>· {tl(x.price)}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <ul className="mt-3 space-y-1.5 font-ui text-sm text-ink/75">
-          {m.why.map((w) => (
+          {why.map((w) => (
             <li key={w} className="flex gap-2"><svg width="16" height="16" viewBox="0 0 24 24" className="mt-0.5 shrink-0 text-moss" {...ink} strokeWidth="2.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{w}</li>
           ))}
         </ul>
@@ -122,7 +139,7 @@ function Match({ m, best, i }) {
           <Link to={`${to}?oda=1`} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/20 px-3 py-2.5 font-ui text-xs font-medium transition-colors hover:border-moss hover:text-moss sm:text-[13px]">
             <svg width="15" height="15" viewBox="0 0 24 24" {...ink} aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg> Odanızda görün
           </Link>
-          <button onClick={() => { add(m.p.id, potColors[0].id); setDone(true) }} className={`inline-flex items-center justify-center rounded-full px-3 py-2.5 font-ui text-xs font-medium transition-colors sm:text-[13px] ${done ? 'bg-moss-light text-cream' : 'bg-moss text-cream hover:bg-moss-dark'}`}>{done ? 'Sepete eklendi' : 'Sepete ekle'}</button>
+          <button onClick={() => { add(v.id, potColors[0].id); setDone(true) }} className={`inline-flex items-center justify-center rounded-full px-3 py-2.5 font-ui text-xs font-medium transition-colors sm:text-[13px] ${done ? 'bg-moss-light text-cream' : 'bg-moss text-cream hover:bg-moss-dark'}`}>{done ? 'Sepete eklendi' : 'Sepete ekle'}</button>
         </div>
       </div>
     </article>
@@ -170,9 +187,12 @@ export default function PlantFinder() {
 
   const rank = (anySize) => {
     const all = products.map((p) => scorePlant(p, ans, anySize)).filter(Boolean).sort((a, b) => b.score - a.score || a.p.price - b.p.price)
-    // Aynı bitkinin iki boyu varsa yalnızca daha uygun olanı
+    // Aynı bitki tek kart: boyları ve paketleri birleşir. Kart, en uygun olanın boyundaki paketleri seçenek olarak taşır.
     const seen = new Set()
-    return all.filter((m) => !seen.has(family(m.p)) && seen.add(family(m.p)))
+    return all.filter((m) => !seen.has(plantName(m.p)) && seen.add(plantName(m.p))).map((m) => ({
+      ...m,
+      variants: all.filter((x) => plantName(x.p) === plantName(m.p) && x.p.size === m.p.size).map((x) => x.p).sort((a, b) => a.price - b.price),
+    }))
   }
   const results = useMemo(() => (done ? rank(false) : []), [done, products, params]) // eslint-disable-line react-hooks/exhaustive-deps
   // Seçilen boyda hiç bitki yoksa diğer boydakiler ayrı başlıkla önerilir
