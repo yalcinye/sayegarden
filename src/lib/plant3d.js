@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
+import { STAND_LIFT_CM } from '../data/products.js'
 import { rng, mix, shape, plantKind, stemCount, plantHeightCm, PAL, KIND_PAL, GLOSS } from '../components/PlantArt.jsx'
 
 // Her bitkinin, Saye saksısı içindeki 3B modeli.
@@ -561,7 +562,7 @@ function woodTexture(hex) {
 }
 
 function standMesh(D, hex) {
-  const lift = D.h * 0.37, w = D.r * 0.15, thk = w * 0.7
+  const lift = STAND_LIFT_CM, w = D.r * 0.15, thk = w * 0.7
   const mat = new THREE.MeshStandardMaterial({ map: woodTexture(hex), roughness: hex === '#232323' ? 0.55 : 0.68, metalness: 0 })
   mat.name = 'stand'
   const posts = [], bars = []

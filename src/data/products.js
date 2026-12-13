@@ -109,6 +109,8 @@ export const stands = [
   { id: 'mese', name: 'Meşe', hex: '#C69C6D' },
   { id: 'siyah', name: 'Siyah', hex: '#232323' },
 ]
+// Stand saksıyı yerden bu kadar kaldırır (saksının tabanı ile zemin arası, cm). 3B model ve çizimler buna göre.
+export const STAND_LIFT_CM = 15
 const STAND_PRICES = { Orta: 100, Büyük: 100 }
 export const standPrice = (stand, size) => (stands.some((s) => s.id === stand) ? STAND_PRICES[size] ?? STAND_PRICES.Orta : 0)
 

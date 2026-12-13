@@ -3,13 +3,13 @@ import { useSvgId, shade, PotDefs, PotBody, Leaves } from './artKit.jsx'
 // Stand seçeneğinin çizimi. stand: ahşap rengi (yoksa saksı yerde durur), pot: saksı rengi.
 // Alçak ahşap stand: dört dik ayak, altta çapraz (X) birleşen iki lata; saksı lataların üstüne oturur.
 // Hafif açıdan bakış: ayaklar plan üzerinde kare, 20° döndürülmüş.
-const RX = 19, RY = 3.6, H = 30, TOP = 34, INSET = 1.3 // INSET: alt katmanın içe çekilmesi (artKit ile aynı)
+const RX = 19, RY = 3.6, H = 30, TOP = 28, INSET = 1.3 // INSET: alt katmanın içe çekilmesi (artKit ile aynı)
 const STEP_Y = TOP + H * 0.64 // saksının iki katmanı arasındaki basamak
 const W = 3 // ayak kalınlığı
 // Ayaklar alt katmana yaslanır: köşe uzaklığı = alt katman yarıçapı + yarım ayak.
 const A = (RX - INSET + W / 2) / Math.SQRT2, ROT = (20 * Math.PI) / 180, DEPTH = RY / RX
-// Saksının tabanı lataların üstüne oturur.
-const BAR = 11, T = 2.6, FLOOR = TOP + H + BAR + T / 2
+// Saksının tabanı lataların üstüne oturur; stand saksıyı yerden 15 cm kaldırır (Orta saksı 23 cm = 30 birim).
+const BAR = 19.5, T = 2.6, FLOOR = TOP + H + BAR + T / 2
 
 const POSTS = [[-A, A], [A, A], [A, -A], [-A, -A]].map(([x, z]) => {
   const X = x * Math.cos(ROT) - z * Math.sin(ROT)
@@ -44,7 +44,7 @@ export default function StandArt({ stand, pot, className = 'mx-auto h-16 w-auto'
   const id = useSvgId()
   const top = stand ? TOP : 46
   return (
-    <svg viewBox="0 0 80 84" className={className} aria-hidden="true">
+    <svg viewBox="0 -7 80 91" className={className} aria-hidden="true">
       <defs>
         <PotDefs id={id} pot={pot} />
         {stand && (

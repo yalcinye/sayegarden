@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import PlantArt, { plantHeightCm } from './PlantArt.jsx'
-import { potColors, stands, stones, standPrice, stonePrice } from '../data/products.js'
+import { potColors, stands, stones, standPrice, stonePrice, STAND_LIFT_CM } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { plantName, guideFor } from '../lib/plants.js'
@@ -311,7 +311,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
   const cfg = useMemo(() => ({ pot, stand, stone }), [pot, stand, stone])
   useEffect(() => { onChange?.(cfg); setAdded(false) }, [cfg]) // eslint-disable-line react-hooks/exhaustive-deps
   const price = product.price + standPrice(stand, product.size) + stonePrice(stone)
-  const totalCm = Math.round(plantHeightCm(product) + (stand ? (product.size === 'Büyük' ? 30 : 23) * 0.37 : 0))
+  const totalCm = Math.round(plantHeightCm(product) + (stand ? STAND_LIFT_CM : 0))
   const [ar, setAr] = useState(null) // null: bilinmiyor, true/false
   const [arNote, setArNote] = useState('')
   const [scene, setScene] = useState(null) // { src, img, horizon, camH, floor, light }
