@@ -940,7 +940,7 @@ export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = 
       notch: { pos: pol(NOTCH_AZ, D.r - D.t - notchDepth(D) * 0.45, lift + D.h - 0.8), normal: [0, 1, 0] },
       liner: { pos: pol(deg(25), D.ri + 0.42, lift + D.h - 1.1), normal: [0, 1, 0] },
       water: { pos: pol(deg(-12), D.rb, lift + D.hs * 0.5), normal: nrm(deg(-12)) },
-      stone: stone ? { pos: pol(deg(10), D.ri * 0.55, lift + D.soil + 1), normal: [0, 1, 0] } : null,
+      stone: stone ? { pos: pol(deg(98), D.ri * 0.68, lift + D.soil + 1), normal: [0, 1, 0] } : null,
       stand: stand ? { pos: pol(deg(-45), D.rb + w, lift * 0.45), normal: nrm(deg(-45)) } : null,
     },
   }

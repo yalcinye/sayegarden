@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import PlantArt, { plantHeightCm } from './PlantArt.jsx'
 import { potColors, stands, stones, standPrice, stonePrice, STAND_LIFT_CM } from '../data/products.js'
+import MoodToggle, { EveningWall } from './Mood.jsx'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { plantName, guideFor } from '../lib/plants.js'
@@ -147,13 +148,14 @@ const TAN = Math.tan(15 * RAD) // 30 derecelik görüş açısının yarısı
 const PAD = { top: 52, bottom: 68 }
 // Açılar: bitki, saksı ve stand çerçeveye tam sığar; üstteki ve alttaki düğmelerin altında kalmaz.
 function viewFor(kind, { box, potRadiusCm, liftCm, potHeightCm }, w, h, p) {
-  const pad = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
+  const base = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
+  const pad = kind === 'dims' ? { top: base.top + 26, bottom: base.bottom + 34 } : base // ölçü etiketlerine yer
   const H = box.max[1]
   const R = Math.max(potRadiusCm / 100, ...[box.min[0], box.max[0], box.min[2], box.max[2]].map(Math.abs)) // dönerken de sığsın
   const usable = Math.max(0.5, (h - pad.top - pad.bottom) / h)
   const shift = (d) => ((pad.bottom - pad.top) / 2) * ((2 * TAN * d) / h)
   const wideFit = R / (TAN * (w / h) * 0.95)
-  if (kind === 'pot') return { az: 28 * RAD, polar: 68 * RAD, r: Math.max(0.6, (potRadiusCm * 5.6) / 100) * Math.max(1, (0.8 * h) / w), target: [0, (liftCm + potHeightCm * 0.62) / 100, 0] }
+  if (kind === 'pot') return { az: 28 * RAD, polar: 68 * RAD, r: Math.max(0.6, (potRadiusCm * (liftCm ? 8.2 : 6.2)) / 100) * Math.max(1, (0.8 * h) / w), target: [0, (liftCm ? (liftCm + potHeightCm) * 0.48 : potHeightCm * 0.42) / 100, 0] }
   if (kind === 'dims') {
     const W = box.max[0] - box.min[0]
     const d = 0.3 * R + Math.max((H * 1.12) / (2 * TAN * usable), (W * 1.12 + 0.12) / (2 * TAN * (w / h) * 0.86))
@@ -178,7 +180,7 @@ export function preload3d(product) {
   return () => { live = false; clearTimeout(t) }
 }
 
-export function Viewer3D({ product, cfg, view, setView, dims, tour, onStatus, id = 'saye-3d-view', pad = PAD, free = false }) {
+export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = false, onStatus, id = 'saye-3d-view', pad = PAD, free = false }) {
   const host = useRef(null)
   const over = useRef(null)
   const svg = useRef(null)
@@ -187,7 +189,7 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, onStatus, id
   const [ready, setReady] = useState(false)
   const [spot, setSpot] = useState(null)
   const now = useRef({})
-  now.current = { view, setView, dims, tour, pad, info, cfg }
+  now.current = { view, setView, dims, tour, pad, info, cfg, evening }
 
   // Açıyı uygula (ekran boyutu değişince de çağrılır)
   const aim = useCallback((instant) => {
@@ -207,6 +209,7 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, onStatus, id
       const s = getStage()
       stage.current = s
       s.placed = false
+      s.mood(now.current.evening, true)
       s.attach(el, {
         free,
         onGrab: () => { const n = now.current; if (n.view !== 'free' && !n.tour) n.setView('free') },
@@ -242,6 +245,8 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, onStatus, id
     if (old.stand !== cfg.stand && now.current.view === 'free') setView('front')
   }, [cfg, product, setView])
 
+  useEffect(() => { stage.current?.mood(evening) }, [evening])
+
   const first = useRef(true)
   useEffect(() => {
     if (!info) return
@@ -275,7 +280,7 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, onStatus, id
           [[box.min[0] - 0.05, 0, 0], [box.min[0] - 0.05, box.max[1], 0]],
           [[box.min[0], box.max[1] + 0.05, 0], [box.max[0], box.max[1] + 0.05, 0]],
           [[-potR, 0.002, potR + 0.04], [potR, 0.002, potR + 0.04]],
-        ].map(([a, b], i) => <line key={i} data-ends={`${at(a)},${at(b)}`} stroke="#1C3326" strokeWidth="1.5" strokeDasharray="4 4" strokeLinecap="round" />)}
+        ].map(([a, b], i) => <line key={i} data-ends={`${at(a)},${at(b)}`} stroke={evening ? '#F6E7D2' : '#1C3326'} strokeWidth="1.5" strokeDasharray="4 4" strokeLinecap="round" />)}
       </svg>}
       <div ref={over} className="pointer-events-none absolute inset-0">
         {box && dims && (
@@ -344,7 +349,7 @@ function Qr({ url }) {
   return src ? <img src={src} alt="Telefonunuzla okutun" className="h-28 w-28 shrink-0 rounded-lg bg-white p-1.5" /> : <div className="h-28 w-28 shrink-0 rounded-lg bg-cream/10" />
 }
 
-export default function RoomView({ product, pot: initialPot, stand: initialStand = '', stone: initialStone = '', onChange, onClose }) {
+export default function RoomView({ product, pot: initialPot, stand: initialStand = '', stone: initialStone = '', evening = false, setEvening, onChange, onClose }) {
   const { products } = useProducts()
   const { add } = useCart()
   const [pot, setPot] = useState(initialPot || potColors[0].id)
@@ -605,9 +610,10 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
 
       {mode === 'start' && (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-          <div className="relative mx-3 h-[56vh] min-h-[320px] shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)] sm:mx-6 lg:mr-0 lg:h-auto lg:flex-1">
+          <div className="relative isolate mx-3 h-[56vh] min-h-[320px] shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)] sm:mx-6 lg:mr-0 lg:h-auto lg:flex-1">
+            <EveningWall on={evening} />
             {touch && <ArModel product={product} cfg={cfg} onAr={setAr} onStatus={onArStatus} />}
-            <Viewer3D free product={product} cfg={cfg} view={view} setView={setView} dims={dims} tour={tour} onStatus={noop} />
+            <Viewer3D free product={product} cfg={cfg} view={view} setView={setView} dims={dims} tour={tour} evening={evening} onStatus={noop} />
             <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
               <span className="whitespace-nowrap rounded-full bg-white/80 px-3 py-1.5 font-ui text-[11px] font-medium tracking-wide text-moss shadow-sm backdrop-blur">3B · <span className="hidden sm:inline">gerçek boy </span>{cm(totalCm)}</span>
               <div className="pointer-events-auto flex gap-1.5">
@@ -615,12 +621,13 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
                 <button onClick={() => { setTour(!tour); setDims(false) }} aria-pressed={tour} className={`${chip} ${tour ? 'bg-moss text-cream' : 'bg-white/80 text-moss hover:bg-white'}`}><Icon d={I.info} size={15} /> Saksıyı tanı</button>
               </div>
             </div>
-            <div className="absolute inset-x-0 bottom-3 flex justify-center">
-              <div className="flex items-center gap-1 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur" role="group" aria-label="Görünüm">
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
+              <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur" role="group" aria-label="Görünüm">
                 {[['front', 'Önden'], ['top', 'Üstten'], ['pot', 'Saksı']].map(([v, t]) => (
                   <button key={v} onClick={() => { setView(v); setTour(false) }} aria-pressed={view === v && !tour} className={`rounded-full px-3.5 py-1.5 font-ui text-xs font-medium transition-colors ${view === v && !tour ? 'bg-moss text-cream' : 'text-moss hover:bg-moss/10'}`}>{t}</button>
                 ))}
               </div>
+              <MoodToggle evening={evening} setEvening={setEvening} compact="always" />
             </div>
           </div>
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes, SAME_DAY_CUTOFF } from '../data/products.js'
 import RoomView, { Viewer3D, preload3d } from '../components/RoomView.jsx'
+import MoodToggle, { EveningWall } from '../components/Mood.jsx'
 import FullView, { MiniPreview } from '../components/FullView.jsx'
 import FavButton from '../components/FavButton.jsx'
 import CalendarButton from '../components/CalendarButton.jsx'
@@ -156,6 +157,7 @@ export default function ProductDetail() {
   const cfg3d = useMemo(() => ({ pot, stand, stone }), [pot, stand, stone])
   const [view3d, setView3d] = useState('front')
   const [dims3d, setDims3d] = useState(false)
+  const [evening, setEvening] = useState(false)
   const lastCfg = useRef(cfg3d)
   useEffect(() => {
     if (lastCfg.current === cfg3d) return
@@ -178,8 +180,8 @@ export default function ProductDetail() {
 
   return (
     <>
-      {room && <RoomView product={p} pot={pot} stand={stand} stone={stone} onChange={(c) => { setPot(c.pot); setStand(c.stand); setStone(c.stone) }} onClose={() => setRoom(false)} />}
-      {full && <FullView product={p} cfg={cfg3d} setPot={setPot} setStand={setStand} onClose={closeFull} />}
+      {room && <RoomView evening={evening} setEvening={setEvening} product={p} pot={pot} stand={stand} stone={stone} onChange={(c) => { setPot(c.pot); setStand(c.stand); setStone(c.stone) }} onClose={() => setRoom(false)} />}
+      {full && <FullView evening={evening} setEvening={setEvening} product={p} cfg={cfg3d} setPot={setPot} setStand={setStand} onClose={closeFull} />}
       <MiniPreview key={p.id} product={p} cfg={cfg3d} gallery={gallery} onOpen={() => setFull(true)} />
       <BuyBar target={buy} name={p.name} price={unitPrice * qty} onAdd={addToCart} />
       <section className="container-x py-8 lg:py-10">
@@ -188,10 +190,11 @@ export default function ProductDetail() {
           <div className="md:sticky md:top-44 md:self-start">
             <div ref={gallery} className="relative">
               {active === '3d' ? (
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg md:aspect-auto md:h-[clamp(340px,calc(100svh-18.5rem),46rem)] bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)]">
-                  {!room && !full && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg3d} view={view3d} setView={setView3d} dims={dims3d} tour={false} pad={PAD3D} onStatus={noop} />}
+                <div className="relative isolate aspect-[4/5] w-full overflow-hidden rounded-lg md:aspect-auto md:h-[clamp(340px,calc(100svh-18.5rem),46rem)] bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)]">
+                  <EveningWall on={evening} />
+                  {!room && !full && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg3d} view={view3d} setView={setView3d} dims={dims3d} tour={false} evening={evening} pad={PAD3D} onStatus={noop} />}
                   <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-                    <span className="rounded-full bg-white/85 px-3 py-1.5 font-ui text-[11px] font-medium text-moss shadow-sm backdrop-blur">3B · seçiminizle</span>
+                    <MoodToggle evening={evening} setEvening={setEvening} />
                     <button onClick={() => { setDims3d(!dims3d); setView3d('front') }} aria-pressed={dims3d} className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-ui text-xs font-medium shadow-sm backdrop-blur transition-colors ${dims3d ? 'bg-moss text-cream' : 'bg-white/85 text-moss hover:bg-white'}`}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2" /></svg> Ölçüler
                     </button>

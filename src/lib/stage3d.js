@@ -7,6 +7,10 @@ import { buildPlant, studioEnv } from './plant3d.js'
 
 const FOV = 30
 const ease = (t) => 1 - (1 - t) ** 3
+// Gündüz: sol üstteki pencereden güneş. Akşam: sağ öndeki lambadan sıcak ışık; ortam kararır.
+const DAY = { dir: new THREE.Vector3(-0.5, 1.35, 0.6).normalize(), sun: new THREE.Color('#FFFAF2'), power: 2.3, env: 1, fill: 0, shade: 0.13 }
+const EVENING = { dir: new THREE.Vector3(0.72, 1.05, 0.7).normalize(), sun: new THREE.Color('#FFCF9E'), power: 2.5, env: 0.36, fill: 0.4, shade: 0.34 }
+const mix = THREE.MathUtils.lerp
 const narrow = () => window.innerWidth < 768
 
 // Saksının altındaki yumuşak temas gölgesi
@@ -51,12 +55,19 @@ class Stage {
     sun.shadow.radius = 9
     scene.add(sun, sun.target)
     this.sun = sun
+    // Akşam odanın sıcak yansıması (gündüz kapalı; baştan sahnede durur ki geçişte gölgelendirici yeniden derlenmesin)
+    this.fill = new THREE.HemisphereLight('#FFD9B0', '#7A5A40', 0)
+    scene.add(this.fill)
+    this.evening = 0
+    this.half = 1
+    this.midY = 0.5
     const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: '#3A2A18', opacity: 0.13 }))
     floor.receiveShadow = true
     const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: contactTexture(), transparent: true, depthWrite: false, toneMapped: false }))
     contact.position.y = 0.0015
     contact.renderOrder = 1
     this.contact = contact
+    this.floor = floor
     scene.add(floor, contact)
 
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 30)
@@ -139,16 +150,33 @@ class Stage {
     this.contact.material.opacity = u.liftCm ? 0.6 : 0.95
     const b = u.box, R = Math.max(...[b.min[0], b.max[0], b.min[2], b.max[2]].map(Math.abs)), H = b.max[1]
     const s = this.sun, half = Math.hypot(R, H / 2) * 1.08
-    s.target.position.set(0, H / 2, 0)
-    s.position.set(-0.5, 1.35, 0.6).normalize().multiplyScalar(half + 2).add(s.target.position)
+    this.half = half; this.midY = H / 2
     Object.assign(s.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 0.5, far: half * 2 + 4 })
     s.shadow.camera.updateProjectionMatrix()
-    s.target.updateMatrixWorld()
-    this.renderer.shadowMap.needsUpdate = true
+    this.light()
     this.controls.minDistance = Math.max(0.35, H * 0.35)
     this.controls.maxDistance = 12
     this.wake()
     return u
+  }
+
+  // Işığı, gündüz (0) ile akşam (1) arasındaki duruma göre kurar
+  light() {
+    const k = this.evening, s = this.sun
+    s.color.lerpColors(DAY.sun, EVENING.sun, k)
+    s.intensity = mix(DAY.power, EVENING.power, k)
+    s.target.position.set(0, this.midY, 0)
+    s.position.lerpVectors(DAY.dir, EVENING.dir, k).normalize().multiplyScalar(this.half + 2).add(s.target.position)
+    s.target.updateMatrixWorld()
+    this.scene.environmentIntensity = mix(DAY.env, EVENING.env, k)
+    this.fill.intensity = mix(DAY.fill, EVENING.fill, k)
+    this.floor.material.opacity = mix(DAY.shade, EVENING.shade, k)
+    this.renderer.shadowMap.needsUpdate = true
+  }
+  mood(evening, instant = false) {
+    const to = evening ? 1 : 0
+    if (instant) { this.dusk = null; this.evening = to; this.light() } else if (to !== this.evening || this.dusk) this.dusk = { from: this.evening, to, t0: performance.now() }
+    this.wake()
   }
 
   // İlk kare takılmadan gelsin diye ekran kartı programlarını önden derler (tarayıcıyı bekletmeden).
@@ -228,13 +256,22 @@ class Stage {
       if (k >= 1) this.lift = null
       busy = true
     }
+    const dusk = this.dusk
+    if (dusk) {
+      const x = Math.min(1, Math.max(0, now - dusk.t0) / 1000)
+      this.evening = mix(dusk.from, dusk.to, x * x * (3 - 2 * x))
+      this.light()
+      if (x >= 1) this.dusk = null
+      busy = true
+    }
     if (this.spinning) busy = true
     this.controls.update() // 'change' olayı gerekiyorsa yeni kare ister
     const b = this.host.getBoundingClientRect()
     if (b.bottom > 0 && b.top < window.innerHeight) {
       this.draw()
       // Cihaz zorlanıyorsa çözünürlüğü bir kademe düşür: akıcılık önce gelir
-      if (dt > 0.034) this.slow++; else this.slow = Math.max(0, this.slow - 0.5)
+      if (dusk) this.slow = 0 // ışık geçişi kısa sürer, çözünürlüğü etkilemesin
+      else if (dt > 0.034) this.slow++; else this.slow = Math.max(0, this.slow - 0.5)
       if (this.slow > 14 && this.ratio > 1) {
         this.ratio = Math.max(1, this.ratio - 0.35)
         this.renderer.setPixelRatio(this.ratio)
