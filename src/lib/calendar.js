@@ -6,7 +6,7 @@
 const pad = (n) => String(n).padStart(2, '0')
 const day = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
 const stamp = (d) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`
-const esc = (s) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
+const esc = (s) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
 // RFC 5545: satırlar 75 baytı geçmesin
 const fold = (line) => {
   const out = []
@@ -26,7 +26,7 @@ export function feedDates(from = new Date()) {
   while (next < end) {
     const m = next.getMonth() + 1
     if (m >= 3 && m <= 9) {
-      res.push({ date: next, dose: next < addMonths(start, 12) ? '1/4' : '1/2' })
+      res.push({ date: next, dose: next < addMonths(start, 12) ? '1/4' : '1/2', part: next < addMonths(start, 12) ? 'dörtte biri' : 'yarısı' })
       next = addMonths(next, 2)
     } else {
       next = new Date(m > 9 ? next.getFullYear() + 1 : next.getFullYear(), 2, 1) // sonraki 1 Mart
@@ -51,10 +51,10 @@ export function careCalendar(name, weeks = 4, from = new Date()) {
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Saye Plant//Bakim Takvimi//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     `X-WR-CALNAME:${esc(`${name} bakımı`)}`,
     ...ev('su', first, `💧 ${name}: su haznesine bakın`,
-      `Dolum ağzının hilal kapağını kaldırın; hazne boşsa oda sıcaklığında suyla doldurun. Hâlâ su varsa bir sonraki hatırlatmayı bekleyin.\nBakım rehberi: https://sayegarden.vercel.app/bakim`,
+      `Dolum ağzının hilal kapağını kaldırın; hazne boşsa oda sıcaklığında suyla doldurun. Hâlâ su varsa bir sonraki hatırlatmayı bekleyin.\nBakım rehberi: https://sayegarden.vercel.app/bakim\nBir sorun mu var? https://sayegarden.vercel.app/bitki-doktoru`,
       [`RRULE:FREQ=WEEKLY;INTERVAL=${weeks};COUNT=${Math.ceil(104 / weeks)}`]),
     ...feedDates(from).flatMap((f, i) => ev(`besin${i}`, f.date, `🌱 ${name}: sıvı besin (${f.dose} doz)`,
-      `Sıvı besini etiketteki dozun ${f.dose}'ü kadar bir şişede suyla karıştırın, sonra hazneye dökün. Konsantre besini doğrudan hazneye dökmeyin.\nYaprak uçları kahverengileşir ya da toprakta beyaz kabuk görürseniz bir sonraki besini atlayın.\nBesin yalnızca Mart–Eylül arası verilir.`)),
+      `Sıvı besini etiketteki dozun ${f.part} kadar, bir şişede suyla karıştırın, sonra hazneye dökün. Konsantre besini doğrudan hazneye dökmeyin.\nYaprak uçları kahverengileşir ya da toprakta beyaz kabuk görürseniz bir sonraki besini atlayın.\nBesin yalnızca mart–eylül arası verilir.`)),
     'END:VCALENDAR',
   ]
   return lines.map(fold).join('\r\n') + '\r\n'

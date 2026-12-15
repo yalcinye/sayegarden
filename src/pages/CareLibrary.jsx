@@ -5,6 +5,8 @@ import { useProducts } from '../products.jsx'
 import { toPlants, plain } from '../lib/plants.js'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
+import SeasonCard from '../components/SeasonCard.jsx'
+import DoctorBanner from '../components/DoctorBanner.jsx'
 
 export default function CareLibrary() {
   useTitle('Bakım Kütüphanesi')
@@ -46,6 +48,8 @@ export default function CareLibrary() {
           ))}
         </ul>
       )}
+      {!q && <SeasonCard className="mt-16 lg:mt-24" />}
+      <DoctorBanner className="mt-6" />
     </section>
   )
 }

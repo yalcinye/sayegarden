@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from './lib/supabase.js'
 import { products as fallback, tempPhoto } from './data/products.js'
+import { polish } from './data/productTexts.js'
 
 const ProductsContext = createContext(null)
 
@@ -12,7 +13,7 @@ export function toProduct(row) {
   const cover = gallery[0] || temp?.url || PLACEHOLDER
   return {
     id: row.id, slug: row.slug, name: row.name, latin: row.latin, price: row.price, size: row.size,
-    light: row.light, water: row.water, blurb: row.blurb, about: row.about, bio: row.bio, lightInfo: row.light_info, badge: row.badge, 
+    light: row.light, water: row.water, blurb: polish(row.blurb), about: polish(row.about), bio: polish(row.bio), lightInfo: polish(row.light_info), badge: row.badge,
     // Her bitki hediye edilebilir: hepsi Hediyelik bölümünde de görünür.
     categories: [...new Set([...(row.categories || []), 'hediye'])],
     active: row.active,

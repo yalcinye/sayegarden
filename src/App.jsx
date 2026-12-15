@@ -22,6 +22,7 @@ const Repot = lazy(() => import('./pages/Repot.jsx'))
 const Blog = lazy(() => import('./pages/Blog.jsx'))
 const BlogPost = lazy(() => import('./pages/BlogPost.jsx'))
 const PlantFinder = lazy(() => import('./pages/PlantFinder.jsx'))
+const PlantDoctor = lazy(() => import('./pages/PlantDoctor.jsx'))
 const Favorites = lazy(() => import('./pages/Favorites.jsx'))
 const prefetch = () => { pageShop(); pageProduct() }
 if (typeof window !== 'undefined') (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(prefetch)
@@ -73,6 +74,7 @@ export default function App() {
           <Route path="/saksi-degisimi" element={<Repot />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/bitki-bulucu" element={<PlantFinder />} />
+          <Route path="/bitki-doktoru" element={<PlantDoctor />} />
           <Route path="/favoriler" element={<Favorites />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="*" element={<NotFound />} />

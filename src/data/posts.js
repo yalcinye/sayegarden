@@ -65,7 +65,7 @@ export const posts = [
       { qa: [
         ['Penceresiz bir banyoda yaşarlar mı?', 'Hiç gün ışığı almayan bir yerde uzun vadede zorlanırlar. Gün boyu açık kalan bir lamba varsa en iyi Dracaena Compacta idare eder. Yine de bitkiyi ara ara aydınlık bir odaya almanız iyi olur.'],
         ['Kuzey cepheli bir evim var, hangisini almalıyım?', 'Bu yazıdaki beş bitkinin hepsi kuzey cepheli odalarda yaşar. Pencereye ne kadar yakın koyarsanız o kadar hızlı ve dolgun büyürler.'],
-        ['Az ışıkta bitki besini vermeli miyim?', 'Az ışıkta yavaş büyüdükleri için besin ihtiyaçları da azdır. Saksılarımızın toprağındaki 12 aylık besin çoğu zaman yeter; isterseniz Mart ile Eylül arasında iki ayda bir sıvı besin verebilirsiniz (ilk seferde paketteki dozun dörtte biri, sonra yarısı).'],
+        ['Az ışıkta bitki besini vermeli miyim?', 'Az ışıkta yavaş büyüdükleri için besin ihtiyaçları da azdır. Saksılarımızın toprağındaki 12 aylık besin çoğu zaman yeter; isterseniz ilk 3 aydan sonra, mart ile eylül arasında iki ayda bir sıvı besin verebilirsiniz (ilk yıl etiketteki dozun dörtte biri, sonra yarısı).'],
         ['Hangi bitkinin bende iyi duracağından emin değilim.', 'Odanızın bir fotoğrafını [WhatsApp’tan gönderin](wa), ışığına bakıp birlikte seçelim.'],
       ] },
 
@@ -109,13 +109,13 @@ export const posts = [
 
       { h: 'Ne sıklıkla doldurmalısınız?' },
       { p: 'Çoğu bitkide hazneyi ayda bir kontrol etmek yeterlidir. Daha çok su içen birkaç bitkide bu süre iki haftaya iner. Yazın, sıcak ve aydınlık odalarda bitkiler daha hızlı içer; kışın daha yavaş.' },
-      { p: 'Her bitkinin süresi [Bakım Kütüphanesi](/bakim)’nde yazar. Telefonunuza aylık bir hatırlatıcı kurmak işinizi daha da kolaylaştırır.' },
+      { p: 'Her bitkinin süresi [Bakım Kütüphanesi](/bakim)’nde yazar. Rehberdeki “Takvimime ekle” düğmesi hatırlatmaları telefonunuzun takvimine kurar.' },
       { tip: 'Hazne boşaldığında hemen doldurmak zorunda değilsiniz. Birkaç gün boş kalması, köklerin hava almasına iyi gelir.', title: 'Bilmeniz iyi olur' },
 
       { h: 'Klasik sulamaya göre farkı' },
       { ul: [
-        '**Fazla sulama olmaz.** Kökler suyun içinde beklemediği için çürüme riski çok azalır.',
-        '**Unutsanız da kurumaz.** Hazne birkaç haftalık suyu saklar.',
+        '**Fazla sulama riski azalır.** Kökler suyun içinde beklemez. Hazneyi sürekli dolu tutmadığınız sürece çürüme çok seyrek görülür.',
+        '**Unutsanız da kolay kolay kurumaz.** Hazne birkaç haftalık suyu saklar.',
         '**Nem hep dengededir.** Toprak bir sırılsıklam bir kupkuru olmaz; bitki daha düzenli büyür.',
         '**Tabak ve akıntı yoktur.** Su saksının içinde kalır; mobilyanız ve zemininiz zarar görmez.',
         '**Tatile rahat gidersiniz.** Hazneyi doldurup gitmeniz çoğu zaman yeterlidir.',
@@ -124,8 +124,8 @@ export const posts = [
       { h: 'Sık sorulanlar' },
       { qa: [
         ['Bitkim yeni geldi, ilk ne yapmalıyım?', 'Önerilen ışığı alan bir yere koyun, hazneyi oda sıcaklığındaki suyla doldurun ve en az iki hafta yerini değiştirmeyin. Yeni evine alışırken birkaç yaprağını dökmesi olağandır.'],
-        ['Bitki besini nasıl veririm?', 'Saksılarımızın toprağında 12 ay boyunca yavaş yavaş çözünen besin vardır. Mart ile Eylül arasında iki ayda bir sıvı besini suya karıştırıp hazneye verebilirsiniz; ilk seferde paketteki dozun dörtte birini, sonrakilerde yarısını kullanın.'],
-        ['Tatile giderken ne yapmalıyım?', 'Gitmeden hazneyi doldurmanız yeterlidir. Çok uzun kalacaksanız bitkinizin süresine [Bakım Kütüphanesi](/bakim)’nden bakın ya da [bize yazın](wa).'],
+        ['Bitki besini nasıl veririm?', 'Saksılarımızın toprağında 12 ay boyunca yavaş yavaş çözünen besin vardır. İlk 3 ay ek besin gerekmez. Sonrasında mart ile eylül arasında iki ayda bir sıvı besini bir şişede suyla karıştırıp hazneye dökebilirsiniz; ilk yıl etiketteki dozun dörtte birini, sonra yarısını kullanın.'],
+        ['Tatile giderken ne yapmalıyım?', 'Gitmeden hazneyi doldurmanız çoğu zaman yeterlidir. Çok uzun kalacaksanız bitkinizin süresine [Bakım Kütüphanesi](/bakim)’nden bakın ya da [bize yazın](wa).'],
         ['Bitkim büyüdü, saksısı küçük geldi.', '[Saksı Değişim Paketi](/saksi-degisimi) ile bir boy büyük Saye saksısını, taze toprağı ve besini birlikte gönderiyoruz.'],
       ] },
 

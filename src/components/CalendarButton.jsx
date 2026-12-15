@@ -15,7 +15,7 @@ export default function CalendarButton({ name, weeks = 4, slug, className = '' }
         </span>
         <div className="font-ui">
           <p className="font-medium text-ink">Hatırlatmaları takviminize ekleyin</p>
-          <p className="mt-0.5 text-sm leading-relaxed text-ink/65">{weeks} haftada bir “haznenize bakın” hatırlatması{feed ? `, ${fmt(feed.date)} itibarıyla da besin günleri` : ''}. Telefonunuzun kendi takviminde çalışır.</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-ink/65">{weeks >= 4 ? 'Ayda bir' : `${weeks} haftada bir`} “haznenize bakın” hatırlatması{feed ? `, ${fmt(feed.date)} itibarıyla da besin günleri` : ''}. Telefonunuzun kendi takviminde çalışır.</p>
         </div>
       </div>
       <button onClick={() => { downloadCareCalendar(name, weeks, slug); setDone(true) }} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-3 font-ui text-sm font-medium transition-colors ${done ? 'bg-moss-light text-cream' : 'bg-moss text-cream hover:bg-moss-dark'}`}>

@@ -5,7 +5,7 @@ import useTitle from '../lib/useTitle.js'
 const parts = [
   ['Önce bitki', 'Her bitkiyi formuna ve yaprak sağlığına bakarak seçiyoruz. Durduğu yeri güzelleştirmeyecek bir bitkiyi koleksiyona almıyoruz.'],
   ['Sonra saksı', 'Bitkileriniz kendi kendini sulayan saksılarda gelir. Alttaki hazneyi doldurursunuz; bitki suyu ihtiyacı kadar, kendi hızında çeker.'],
-  ['Ve duruşu', 'Dört saksı rengi ve ceviz, meşe ya da siyah ahşap stand seçeneğiyle bitkiniz bir mobilya gibi odaya yerleşir.'],
+  ['Ve duruşu', 'Beş saksı rengi ve ceviz, meşe ya da siyah ahşap stand seçeneğiyle bitkiniz bir mobilya gibi odaya yerleşir.'],
 ]
 
 export default function About() {

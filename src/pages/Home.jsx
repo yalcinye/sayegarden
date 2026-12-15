@@ -7,6 +7,8 @@ import { FillScene, DrinkScene } from '../components/PotStory.jsx'
 import { PackScene } from '../components/BoxStory.jsx'
 import StandArt from '../components/StandArt.jsx'
 import FinderBanner from '../components/FinderBanner.jsx'
+import SeasonCard from '../components/SeasonCard.jsx'
+import DoctorBanner from '../components/DoctorBanner.jsx'
 import PlantArt from '../components/PlantArt.jsx'
 import { img, stands, potColors, SAME_DAY_CUTOFF } from '../data/products.js'
 import { FREE_SHIPPING, tl } from '../cart.jsx'
@@ -240,7 +242,7 @@ export default function Home() {
           <div className="min-w-0 md:py-14">
             <p className="font-ui text-xs uppercase tracking-[0.2em] text-moss/70">Saksı Değişim Paketi</p>
             <h2 className="section-title mt-3">Büyüyünce büyütelim</h2>
-            <p className="mt-4 max-w-md font-ui leading-relaxed text-ink/75">Bitkiniz saksısına sığmıyorsa bir boy büyük Saye saksısını; taze toprağı, pomzayı ve 12 aylık besiniyle kapınıza getiriyoruz. Boşalan saksınıza isterseniz yeni bir bitki de gönderiyoruz.</p>
+            <p className="mt-4 max-w-md font-ui leading-relaxed text-ink/75">Bitkiniz saksısına sığmıyorsa bir boy büyük Saye saksısını taze toprağı, pomza taşı ve 12 aylık besiniyle birlikte kapınıza getiriyoruz. Boşalan saksınıza isterseniz yeni bir bitki de gönderiyoruz.</p>
             <Link to="/saksi-degisimi" className="btn-primary mt-7">Paketi inceleyin</Link>
           </div>
           <div className="flex min-w-0 items-end justify-center gap-1 pr-4 sm:gap-6 sm:pr-0" aria-hidden="true">
@@ -268,6 +270,8 @@ export default function Home() {
           </div>
         </Reveal>
       </section>
+
+      <section className="container-x space-y-6 py-16 lg:py-24"><SeasonCard /><DoctorBanner /></section>
 
       <section className="container-x space-y-16 pb-16 lg:space-y-28 lg:pb-28">
         <Split photo="care" alt="Sulanan bir şeflera" title="Bitkinizle baş başa kalmazsınız" text="Yaprağı mı sarardı, yerini mi sevmedi? Her bitkinin bakım rehberi kütüphanemizde. Takılırsanız fotoğrafını gönderin, birlikte bakalım." reverse>

@@ -10,15 +10,15 @@ import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
 
 const SIGNS = [
-  ['Kökler dışarı taşıyor', 'Saksının dibinden ya da haznenin içinden kökler görünüyor.'],
+  ['Kökler dışarı taşıyor', 'İç saksının tabanından ya da haznenin içinden kökler görünüyor.'],
   ['Hazne çabuk boşalıyor', 'Eskiden ayda bir dolan hazne artık iki üç haftada bitiyor.'],
   ['Bitki dengesini kaybediyor', 'Boyu saksısına göre uzadı, en ufak dokunuşta yana yatıyor.'],
   ['Yeni yapraklar küçülüyor', 'Işığı ve besini yerinde olduğu hâlde büyümesi yavaşladı.'],
 ]
 const STEPS = [
-  ['Hazırlayın', 'Eski saksıyı bir gün önce sulamayın; toprak hafif kuruyken bitki daha kolay çıkar.'],
+  ['Hazırlayın', 'Bir gün önce toprağı hafifçe nemlendirin: kök topu dağılmadan çıkar, kökler daha az zorlanır.'],
   ['Çıkarın', 'Saksıyı yan yatırın, gövdeden tutup bitkiyi kök topuyla birlikte nazikçe çekin.'],
-  ['Yerleştirin', 'Yeni saksının haznesine pomzayı, üstüne biraz toprak koyun; bitkiyi ortalayıp kenarları taze toprakla doldurun.'],
+  ['Yerleştirin', 'İç saksının tabanına pomzayı serin; pamuk fitilin ucunu yukarıda, toprağın içinde bırakın. Biraz toprak koyup bitkiyi ortalayın, kenarlarını taze toprakla doldurun.'],
   ['Besleyin, sulayın', 'Besini toprağa karıştırın, üstten bir kez sulayın, haznesini doldurun. Gerisini saksı halleder.'],
 ]
 
@@ -68,7 +68,7 @@ export default function Repot() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-8 font-ui text-sm text-ink/60">Bu işaretlerden ikisi varsa saksı değiştirme zamanı gelmiştir. Kendi kendini sulayan saksıdaki bitkiler genellikle 1,5–2 yılda bir boy büyük saksıya geçer.</p>
+        <p className="mt-8 font-ui text-sm text-ink/60">Bu işaretlerden ikisi varsa saksı değiştirme zamanı gelmiştir. Hızlı büyüyenler 1–2 yılda bir, Zamia ve Paşa Kılıcı gibi yavaş büyüyenler 2–3 yılda bir daha büyük saksı ister. En uygun dönem, bitkinin büyümeye başladığı mart–mayıs arasıdır; acil değilse kışın değiştirmeyin.</p>
       </section>
 
       <section id="paket" className="scroll-mt-44 bg-sand/60">

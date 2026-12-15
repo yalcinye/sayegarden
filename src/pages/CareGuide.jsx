@@ -13,7 +13,7 @@ import NotFound from './NotFound.jsx'
 
 // Rehberi henüz yazılmamış bitkilerde kullanılan, her salon bitkisi için geçerli bilgiler.
 const general = {
-  water: 'Parmağınızı toprağa batırın; üst birkaç santim kuruysa sulayın. Fazla suyu tabakta bekletmeyin. Kışın daha az su yeter.',
+  water: 'Parmağınızı toprağa batırın; üst birkaç santim kuruysa sulayın. Tabakta biriken suyu boşaltın. Kışın daha az su yeter.',
   care: ['Yaprakların tozunu ayda bir yumuşak, nemli bezle alın.', 'Dengeli büyümesi için saksıyı ayda bir çeyrek tur çevirin.', 'Sararan ya da kuruyan yaprakları temiz bir makasla kesin.'],
   temp: '18–25 °C',
   climate: 'Soğuk cereyandan, klima üflemesinden ve kalorifer üstünden uzak tutun.',
@@ -84,7 +84,7 @@ export default function CareGuide() {
         <dl className="divide-y divide-ink/10">
           {g.problems.map(([t, x]) => <div key={t} className="grid gap-1 py-4 first:pt-0 sm:grid-cols-[1fr_1.7fr] sm:gap-6"><dt className="font-medium text-ink">{t}</dt><dd>{x}</dd></div>)}
         </dl>
-        <a href={ask} {...ext} className="btn-ghost">Fotoğraf gönderin, birlikte bakalım</a>
+        <div className="flex flex-wrap gap-3"><Link to={`/bitki-doktoru?bitki=${slug}`} className="btn-primary">Bitki Doktoru’na sorun</Link><a href={ask} {...ext} className="btn-ghost">Fotoğraf gönderin, birlikte bakalım</a></div>
       </>
     ) },
     { id: 'sorular', icon: Chat, nav: 'Sorular', title: 'Sık sorulanlar', body: <Accordion items={[...(g.faq ?? []), newHome].map(([q, a]) => ({ q, a }))} /> },

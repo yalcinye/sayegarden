@@ -245,7 +245,7 @@ export const careGuides = {
     about: 'Toprak altındaki yumrusundan uzun saplar üzerinde iri yapraklar çıkarır. Aynı anda az sayıda yaprak taşıması doğaldır; yenisi gelirken en eskisi sararabilir.',
     water: 'Toprağın üst 2–3 santimi kuruyunca sulayın. Yazın hafif nemli toprak ister. Kışın yavaşladığında toprağın yarısına kadar kurumasını bekleyin.',
     light: 'Doğu penceresinin önü ya da tül perdeli aydınlık bir oda idealdir. Az ışıkta sapları uzar ve devrilir. Öğle güneşi yapraklarını yakar.',
-    care: ['İri yaprakları alttan destekleyerek nemli bezle silin.', 'Sararan yaprağı sapıyla birlikte dipten kesin.', 'Işığa hızla döner, saksıyı haftada bir çevirin.', 'Yaprak altlarını düzenli kontrol edin, kuru havada böcek sever.'],
+    care: ['İri yaprakları alttan destekleyerek nemli bezle silin.', 'Sararan yaprağı sapıyla birlikte dipten kesin.', 'Işığa hızla döner, saksıyı haftada bir çevirin.', 'Yaprak altlarını düzenli kontrol edin; kuru havada kırmızı örümcek görülebilir.'],
     growth: 'Türüne göre evde 1–2 metreye ulaşabilir. Sıcak aylarda hızlı büyür, kışın durabilir.',
     temp: '18–28 °C', climate: 'Yüksek nem ve sıcaklık ister. 15 °C’nin altında yaprak döküp dinlenmeye geçebilir. Cereyandan uzak tutun.',
     toxic: `${OXALATE} Özsuyu cildi de tahriş edebilir, budarken eldiven takın.`,

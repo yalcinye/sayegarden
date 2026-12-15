@@ -52,7 +52,7 @@ export function scorePlant(p, ans, anySize = false) {
   if (ans.bakim === 'az') { s += easy ? 30 : weeks >= 4 ? 20 : 8; if (easy) why.push('Bakımı çok kolay') }
   else if (ans.bakim === 'orta') { s += easy ? 30 : 24 }
   else { s += 30 }
-  if (weeks) why.push(`Haznesine ${weeks} haftada bir bakmanız yeter`)
+  if (weeks) why.push(`Haznesine ${weeks >= 4 ? 'ayda' : `${weeks} haftada`} bir bakmanız yeter`)
   s += 15
   if (ans.evcil === 'evet') why.push('Evcil hayvan dostu')
   s += 15

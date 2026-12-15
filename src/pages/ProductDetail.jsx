@@ -53,7 +53,7 @@ function buildSections(p) {
             <div><p className="font-medium text-ink">Standart teslimat</p><p className="text-ink/60">1–3 iş günü</p></div>
             <p className="text-right"><span className="font-medium text-ink">{tl(SHIPPING_FEE)}</span><br /><span className="text-ink/60">{tl(FREE_SHIPPING)} üzeri ücretsiz</span></p>
           </div>
-          <p className="mt-3 text-ink/60">Hafta içi 14:00’e kadar verilen siparişler aynı gün kargoya çıkar. Bitkiniz darbeye dayanıklı özel kutusunda gönderilir.</p>
+          <p className="mt-3 text-ink/60">Hafta içi {SAME_DAY_CUTOFF}’e kadar verilen siparişler aynı gün kargoya çıkar. Bitkiniz darbeye dayanıklı özel kutusunda gönderilir.</p>
         </>
       ),
     },
