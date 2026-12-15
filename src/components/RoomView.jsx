@@ -150,7 +150,7 @@ const PAD = { top: 52, bottom: 68 }
 // Açılar: bitki, saksı ve stand çerçeveye tam sığar; üstteki ve alttaki düğmelerin altında kalmaz.
 export function viewFor(kind, { box, potRadiusCm, liftCm, potHeightCm }, w, h, p) {
   const frame = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
-  const pad = kind === 'dims' ? { top: frame.top + 10, bottom: frame.bottom + 10 } : frame // ölçü etiketlerine yer
+  const pad = kind === 'dims' ? { top: frame.top + 8, bottom: frame.bottom + (liftCm ? 40 : 8) } : frame // ölçü etiketlerine yer
   const H = box.max[1]
   const R = Math.max(potRadiusCm / 100, ...[box.min[0], box.max[0], box.min[2], box.max[2]].map(Math.abs)) // dönerken de sığsın
   const usable = (extra) => Math.max(0.5, (h - frame.top - frame.bottom - extra) / h)
@@ -161,7 +161,7 @@ export function viewFor(kind, { box, potRadiusCm, liftCm, potHeightCm }, w, h, p
   const wide = box.max[0] - box.min[0]
   const d = Math.max(
     0.35 * R + Math.max((tall * 0.97 + R * 0.24) / (2 * TAN * usable(0)), wideFit),
-    p.solo ? 0 : 0.3 * R + Math.max(tall / (2 * TAN * usable(20)), (wide * 1.12 + 0.2) / (2 * TAN * (w / h) * 0.86)),
+    p.solo ? 0 : 0.3 * R + Math.max(tall / (2 * TAN * usable(48)), (wide * 1.12 + 0.2) / (2 * TAN * (w / h) * 0.86)),
     p.solo ? 0 : 0.2 * R + (tall * 0.56 + wide * 0.8) / (2 * TAN * usable(0)),
   )
   if (kind === 'pot') return { az: 28 * RAD, polar: 68 * RAD, r: Math.max(0.6, (potRadiusCm * (liftCm ? 8.2 : 6.2)) / 100) * Math.max(1, (0.8 * h) / w), target: [0, (liftCm ? (liftCm + potHeightCm) * 0.48 : potHeightCm * 0.42) / 100, 0] }
@@ -292,7 +292,7 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
         {box && dims && (
           <>
             <div className={spotEl} data-p={at([box.min[0] - 0.05, box.max[1] / 2, 0])}><span className="dim-label">{Math.round(info.totalCm)} cm<small>{lift ? 'toplam boy' : 'bitki boyu'}</small></span></div>
-            {lift > 0 && <div className={spotEl} data-p={at([potR + 0.07, lift / 2, 0])}><span className="dim-label dim-label-right">{Math.round(info.liftCm)} cm<small>stand boyu</small></span></div>}
+            {lift > 0 && <div className={spotEl} data-p={at([0, 0, 0])}><span className="dim-label dim-label-low">{Math.round(info.liftCm)} cm<small>stand boyu</small></span></div>}
             {lift > 0 && <div className={spotEl} data-p={at([box.max[0] + 0.05, (lift + box.max[1]) / 2, 0])}><span className="dim-label">{Math.round(info.totalCm) - Math.round(info.liftCm)} cm<small>bitki boyu</small></span></div>}
           </>
         )}
