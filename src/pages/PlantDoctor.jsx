@@ -101,7 +101,7 @@ export default function PlantDoctor() {
             {step === 1 && (
               <div key="1" className="finder-in">
                 <h1 ref={top} tabIndex={-1} className={heading}>Toprağı nasıl?</h1>
-                <p className="mt-3 max-w-xl font-ui text-ink/65">Parmağınızı ya da tahta bir çubuğu toprağa 5 santim kadar batırın. Aynı belirtinin nedeni, kuru ve ıslak toprakta bambaşkadır.</p>
+                <p className="mt-3 max-w-xl font-ui text-ink/65">Parmağınızı ya da tahta bir çubuğu toprağa 5 santim kadar batırın; üstünde taş varsa önce kenara çekin. Aynı belirtinin nedeni, kuru ve ıslak toprakta bambaşkadır.</p>
                 <div className="mt-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
                   {SOILS.map(([id, t, d], i) => (
                     <button key={id} onClick={() => set({ toprak: id })} className={`${card} flex items-center gap-4 p-4 sm:flex-col sm:items-start sm:p-6`} style={{ animationDelay: `${0.05 + i * 0.07}s` }}>
