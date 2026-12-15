@@ -13,6 +13,7 @@ import MyPlantsStrip from '../components/MyPlantsStrip.jsx'
 import SetCard from '../components/SetCard.jsx'
 import { buildSets } from '../data/sets.js'
 import AccessoryArt from '../components/AccessoryArt.jsx'
+import LiterCalc from '../components/LiterCalc.jsx'
 import { accessories } from '../data/accessories.js'
 import PlantArt from '../components/PlantArt.jsx'
 import { img, stands, potColors, SAME_DAY_CUTOFF } from '../data/products.js'
@@ -219,6 +220,22 @@ export default function Home() {
         </section>
       )}
       <Shelf title="Bakımı kolay olanlar" to="/bitkiler?kategori=kolay" list={products.filter((p) => p.categories.includes('kolay') && p.size !== 'Büyük')} />
+
+      <section className="container-x pb-16 pt-12 lg:pb-24 lg:pt-16">
+        <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="section-title">Toprak ve bakım</h2><Link to="/toprak-ve-bakim" className="link-line">Tüm ürünler</Link></div>
+        <ul className="no-scrollbar -mx-5 mt-7 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-6 lg:gap-4">
+          {accessories.map((a) => (
+            <li key={a.slug} className="w-[42%] shrink-0 snap-start sm:w-auto">
+              <Link to="/toprak-ve-bakim" className="group block">
+                <span className="flex aspect-[4/5] items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-sand to-[#E6DECF] pb-4"><AccessoryArt item={a} option={a.options[0]} className="h-[78%] w-auto transition-transform duration-700 group-hover:-translate-y-1" /></span>
+                <span className="mt-3 block font-serif text-xl leading-tight">{a.name}</span>
+                <span className="mt-1 block font-ui text-sm text-ink/70">{a.options[0].liters ? `${a.options.map((o) => o.liters).join(', ')} litre · ` : ''}{tl(a.options[0].price)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <LiterCalc className="mt-10" />
+      </section>
 
       <section className="bg-moss text-cream">
         <div className="grid md:grid-cols-2">

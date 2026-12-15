@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AccessoryArt from '../components/AccessoryArt.jsx'
+import LiterCalc from '../components/LiterCalc.jsx'
 import { Check, Chat } from '../components/Icons.jsx'
 import { accessories, groups } from '../data/accessories.js'
 import { useCart, tl } from '../cart.jsx'
@@ -70,6 +71,7 @@ export default function Accessories() {
             <div className={`mt-6 grid gap-5 lg:gap-6 ${list.length === 1 ? '' : list.length === 2 ? 'md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
               {list.map((a) => <Item key={a.slug} item={a} wide={list.length === 1} />)}
             </div>
+            {g.id === 'toprak' && <LiterCalc className="mt-6" />}
           </section>
         )
       })}
