@@ -13,6 +13,7 @@ import { plantName, guideFor } from '../lib/plants.js'
 //    Ölçek sabittir; müşteri büyütüp küçültemez, etrafında dolaşabilir.
 // 2) Fotoğraf: odanın fotoğrafına aynı 3B bitkinin görüntüsü konur. Boy perspektiften hesaplanır:
 //    bitkinin piksel boyu = (bitki boyu / kamera yüksekliği) × (taban çizgisi − göz hizası çizgisi)
+//    Boy bir kez, ilk konduğu yere göre bulunur ve sürüklerken sabit kalır; cetvele dokununca bulunduğu yere göre yenilenir.
 // Fotoğraflar yalnızca tarayıcıda işlenir; hiçbir yere yüklenmez.
 
 const load3d = () => import('../lib/plant3d.js')
@@ -111,7 +112,7 @@ const filterOf = (t) => `brightness(${t.b.toFixed(3)}) sepia(${t.w.toFixed(3)})`
 // Yerleşimin ölçüleri: sahnedeki piksel kutusu.
 function layout(item, sp, box, scene) {
   const h = sp.heightCm || plantHeightCm(item.product)
-  const px = Math.max(8, (h / scene.camH) * (item.base - scene.horizon) * box.h)
+  const px = Math.max(8, (h / scene.camH) * (Math.max(item.ref, minBase(scene)) - scene.horizon) * box.h)
   const H = px / (sp.footY - sp.topY)
   const W = H * (sp.w / sp.h)
   const pw = ((2 * (item.product.size === 'Büyük' ? 17 : 13)) / h) * px // saksı genişliği (piksel)
@@ -148,24 +149,26 @@ const TAN = Math.tan(15 * RAD) // 30 derecelik görüş açısının yarısı
 const PAD = { top: 52, bottom: 68 }
 // Açılar: bitki, saksı ve stand çerçeveye tam sığar; üstteki ve alttaki düğmelerin altında kalmaz.
 export function viewFor(kind, { box, potRadiusCm, liftCm, potHeightCm }, w, h, p) {
-  const base = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
-  const pad = kind === 'dims' ? { top: base.top + 26, bottom: base.bottom + 34 } : base // ölçü etiketlerine yer
+  const frame = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
+  const pad = kind === 'dims' ? { top: frame.top + 10, bottom: frame.bottom + 10 } : frame // ölçü etiketlerine yer
   const H = box.max[1]
   const R = Math.max(potRadiusCm / 100, ...[box.min[0], box.max[0], box.min[2], box.max[2]].map(Math.abs)) // dönerken de sığsın
-  const usable = Math.max(0.5, (h - pad.top - pad.bottom) / h)
+  const usable = (extra) => Math.max(0.5, (h - frame.top - frame.bottom - extra) / h)
   const shift = (d) => ((pad.bottom - pad.top) / 2) * ((2 * TAN * d) / h)
   const wideFit = R / (TAN * (w / h) * 0.95)
+  // Bitkinin ekrandaki boyu hiç değişmez: uzaklık, en çok yer isteyen görünüme (standlı ve ölçülü) göre bir kez bulunur.
+  const tall = H + (STAND_LIFT_CM - liftCm) / 100
+  const wide = box.max[0] - box.min[0]
+  const d = Math.max(
+    0.35 * R + Math.max((tall * 0.97 + R * 0.24) / (2 * TAN * usable(0)), wideFit),
+    p.solo ? 0 : 0.3 * R + Math.max(tall / (2 * TAN * usable(20)), (wide * 1.12 + 0.2) / (2 * TAN * (w / h) * 0.86)),
+    p.solo ? 0 : 0.2 * R + (tall * 0.56 + wide * 0.8) / (2 * TAN * usable(0)),
+  )
   if (kind === 'pot') return { az: 28 * RAD, polar: 68 * RAD, r: Math.max(0.6, (potRadiusCm * (liftCm ? 8.2 : 6.2)) / 100) * Math.max(1, (0.8 * h) / w), target: [0, (liftCm ? (liftCm + potHeightCm) * 0.48 : potHeightCm * 0.42) / 100, 0] }
   if (kind === 'dims') {
-    const W = box.max[0] - box.min[0]
-    const d = 0.3 * R + Math.max((H * 1.12) / (2 * TAN * usable), (W * 1.12 + 0.12) / (2 * TAN * (w / h) * 0.86))
-    return { az: 0, polar: 84 * RAD, r: d, target: [(box.min[0] + box.max[0]) / 2 - 0.04, H / 2 + 0.03 - shift(d), 0] }
+    return { az: 0, polar: 84 * RAD, r: d, target: [(box.min[0] + box.max[0]) / 2 - (liftCm ? 0 : 0.04), H / 2 + 0.03 - shift(d), 0] }
   }
-  if (kind === 'top') {
-    const d = 0.5 * R + Math.max((H * 0.6 + R * 1.9) / (2 * TAN * usable), wideFit)
-    return { az: 30 * RAD, polar: 34 * RAD, r: d, target: [0, H * 0.52, 0] }
-  }
-  const d = 0.35 * R + Math.max((H * 0.97 + R * 0.24) / (2 * TAN * usable), wideFit)
+  if (kind === 'top') return { az: 30 * RAD, polar: 34 * RAD, r: d, target: [0, H * 0.52, 0] }
   return { az: 18 * RAD, polar: 77 * RAD, r: d, target: [0, H / 2 - shift(d), 0] }
 }
 
@@ -195,7 +198,7 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
   const aim = useCallback((instant) => {
     const s = stage.current, n = now.current
     if (!s || !n.info || !s.w) return
-    const kind = n.view === 'pot' || n.tour ? 'pot' : n.dims ? 'dims' : n.view === 'top' ? 'top' : 'front'
+    const kind = n.tour ? 'pot' : n.dims ? 'dims' : n.view === 'top' ? 'top' : 'front'
     if (n.view === 'free' && !n.tour) return
     s.look(viewFor(kind, n.info, s.w, s.h, n.pad), instant)
     s.spin(kind === 'front')
@@ -262,13 +265,13 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
   const stoneName = stones.find((s) => s.id === cfg.stone)?.name
   const spots = info ? [
     ['notch', 'Dolum ağzı', 'Hilal biçimli kapağı kaldırıp suyu buradan dökün. Su toprağa değil, iki saksı arasındaki hazneye iner.'],
-    ['liner', 'İç saksı', 'Bitki toprağıyla bu krem renkli iç saksıda durur. Tabanı haznedeki suyun üstündedir; kökler suyun içinde beklemez.'],
+    ['liner', 'İç saksı', `Bitki toprağıyla bu krem renkli iç saksıda durur. Tabanı haznedeki suyun üstündedir; kökler suyun içinde beklemez. Dış saksının çapı ${Math.round(info.potRadiusCm * 2)} cm.`],
     ['water', 'Su haznesi', `İki saksı arasındaki boşlukta su birikir. İç saksının tabanından sarkan pamuk fitil, bu suyu ihtiyaç kadar toprağa taşır. ${g?.weeks ? `Bu bitki için yaklaşık ${g.weeks} haftada bir bakmanız yeter.` : 'Haftalarca yetecek su tutar.'}`],
     info.spots.stone && ['stone', stoneName, 'Toprağın üstünü örter, nemi korur ve saksıyı tamamlar.'],
     info.spots.stand && ['stand', `${standName} stand`, `Dikmeler saksının basamağına tam oturur; bitkinizi yerden ${Math.round(info.liftCm)} cm yükseltir.`],
   ].filter(Boolean) : []
-  const width = box ? Math.round((box.max[0] - box.min[0]) * 20) * 5 : 0
   const potR = info ? info.potRadiusCm / 100 : 0
+  const lift = info ? info.liftCm / 100 : 0
   const at = (p) => p.map((v) => v.toFixed(4)).join(',')
   const spotEl = 'absolute left-0 top-0 will-change-transform'
 
@@ -278,16 +281,19 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
       {dims && box && <svg ref={svg} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
         {[
           [[box.min[0] - 0.05, 0, 0], [box.min[0] - 0.05, box.max[1], 0]],
-          [[box.min[0], box.max[1] + 0.05, 0], [box.max[0], box.max[1] + 0.05, 0]],
-          [[-potR, 0.002, potR + 0.04], [potR, 0.002, potR + 0.04]],
-        ].map(([a, b], i) => <line key={i} data-ends={`${at(a)},${at(b)}`} stroke={evening ? '#F6E7D2' : '#1C3326'} strokeWidth="1.5" strokeDasharray="4 4" strokeLinecap="round" />)}
+          [[box.min[0] - 0.05, box.max[1], 0], [0, box.max[1], 0]],
+          lift && [[potR + 0.07, 0, 0], [potR + 0.07, lift, 0]],
+          lift && [[potR + 0.03, lift, 0], [box.max[0] + 0.05, lift, 0]],
+          lift && [[box.max[0] + 0.05, lift, 0], [box.max[0] + 0.05, box.max[1], 0]],
+          lift && [[0, box.max[1], 0], [box.max[0] + 0.05, box.max[1], 0]],
+        ].filter(Boolean).map(([a, b], i) => <line key={i} data-ends={`${at(a)},${at(b)}`} stroke={evening ? '#F6E7D2' : '#1C3326'} strokeWidth="1.5" strokeDasharray="4 4" strokeLinecap="round" />)}
       </svg>}
       <div ref={over} className="pointer-events-none absolute inset-0">
         {box && dims && (
           <>
-            <div className={spotEl} data-p={at([box.min[0] - 0.05, box.max[1] / 2, 0])}><span className="dim-label">{cm(info.totalCm)}<small>boy</small></span></div>
-            <div className={spotEl} data-p={at([(box.min[0] + box.max[0]) / 2, box.max[1] + 0.05, 0])}><span className="dim-label">~{cm(width)}<small>yaprak genişliği</small></span></div>
-            <div className={spotEl} data-p={at([0, 0.002, potR + 0.04])}><span className="dim-label dim-label-low">Ø {Math.round(info.potRadiusCm * 2)} cm<small>saksı</small></span></div>
+            <div className={spotEl} data-p={at([box.min[0] - 0.05, box.max[1] / 2, 0])}><span className="dim-label">{Math.round(info.totalCm)} cm<small>{lift ? 'toplam boy' : 'bitki boyu'}</small></span></div>
+            {lift > 0 && <div className={spotEl} data-p={at([potR + 0.07, lift / 2, 0])}><span className="dim-label dim-label-right">{Math.round(info.liftCm)} cm<small>stand boyu</small></span></div>}
+            {lift > 0 && <div className={spotEl} data-p={at([box.max[0] + 0.05, (lift + box.max[1]) / 2, 0])}><span className="dim-label">{Math.round(info.totalCm) - Math.round(info.liftCm)} cm<small>bitki boyu</small></span></div>}
           </>
         )}
         {tour && spots.map(([k, title, text], i) => (
@@ -433,7 +439,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
     else setArNote('Canlı görüntü bu cihazda desteklenmiyor. Fotoğrafınızda deneyebilirsiniz.')
   }
 
-  const newItem = (p, x, base, potId, st = stand, sn = stone) => ({ uid: nextId.current++, product: p, pot: potId || pot, stand: st, stone: sn, x, base, az: 0 })
+  const newItem = (p, x, base, potId, st = stand, sn = stone) => ({ uid: nextId.current++, product: p, pot: potId || pot, stand: st, stone: sn, x, base, ref: base, az: 0 })
 
   const open = useCallback(async (src, horizon = 0.5, camH = 140, at = [0.5, 0.86], floor = 0) => {
     setBusy(true); setNote('')
@@ -455,7 +461,9 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
     if (file) open(URL.createObjectURL(file))
   }
 
-  // --- Sürükleme: bitki yerde kayar, boyu kendiliğinden değişir.
+  const measure = () => { setItems((l) => l.map((i) => ({ ...i, ref: i.base }))); setMode('measure') }
+
+  // --- Sürükleme: bitki yerde kayar, boyu sabit kalır.
   const toLocal = (e) => {
     const r = stage.current.getBoundingClientRect()
     return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
@@ -501,6 +509,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
     const n = items.length
     const x = clamp((selected?.x ?? 0.5) + (n % 2 ? 0.24 : -0.24) * Math.ceil(n / 2), 0.1, 0.9)
     const it = newItem(p, x, clamp(selected?.base ?? 0.85, minBase(scene), 1), selected?.pot, '', '')
+    if (items[0]) it.ref = items[0].ref // yan yana bitkiler aynı ölçekte durur
     setItems((l) => [...l, it]); setSel(it.uid); setAdded(false); setMode('edit')
   }
   const remove = () => {
@@ -623,7 +632,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
             </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
               <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur" role="group" aria-label="Görünüm">
-                {[['front', 'Önden'], ['top', 'Üstten'], ['pot', 'Saksı']].map(([v, t]) => (
+                {[['front', 'Önden'], ['top', 'Üstten']].map(([v, t]) => (
                   <button key={v} onClick={() => { setView(v); setTour(false) }} aria-pressed={view === v && !tour} className={`rounded-full px-3.5 py-1.5 font-ui text-xs font-medium transition-colors ${view === v && !tour ? 'bg-moss text-cream' : 'text-moss hover:bg-moss/10'}`}>{t}</button>
                 ))}
               </div>
@@ -719,7 +728,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
                 </div>
               )}
               {hint && mode === 'edit' && (
-                <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-max max-w-[92%] rounded-full bg-black/60 px-4 py-2 text-center font-ui text-xs text-white backdrop-blur">Bitkiyi sürükleyin ya da yere dokunun · uzaklaştıkça küçülür</p>
+                <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-max max-w-[92%] rounded-full bg-black/60 px-4 py-2 text-center font-ui text-xs text-white backdrop-blur">Bitkiyi sürükleyin ya da yere dokunun · boyu sabit kalır</p>
               )}
             </div>
           )}
@@ -732,7 +741,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
             {swatches(selected.pot, (id) => update({ pot: id }))}
             <div className="flex items-center gap-1.5">
               <button onClick={() => update({ az: (selected.az + 45) % 360 })} aria-label="Döndür" title="Döndür" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.rotate} /></button>
-              <button onClick={() => setMode('measure')} aria-label="Ölçüyü ayarla" title="Ölçüyü ayarla" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.ruler} /></button>
+              <button onClick={measure} aria-label="Ölçüyü ayarla" title="Ölçüyü ayarla" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.ruler} /></button>
               {items.length > 1 && <button onClick={remove} aria-label="Bu bitkiyi kaldır" title="Kaldır" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.trash} /></button>}
             </div>
           </div>
@@ -755,7 +764,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
 
       {mode === 'measure' && scene && (
         <div className="space-y-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
-          <p className="mx-auto max-w-2xl font-ui text-sm leading-relaxed text-cream/75">Turuncu çizgiyi duvarda, telefonun fotoğrafı çektiği yüksekliğe getirin. Telefonu dik ve düz tuttuysanız çizgi ortada kalır. Boylar buna göre hesaplanır.</p>
+          <p className="mx-auto max-w-2xl font-ui text-sm leading-relaxed text-cream/75">Turuncu çizgiyi duvarda, telefonun fotoğrafı çektiği yüksekliğe getirin. Telefonu dik ve düz tuttuysanız çizgi ortada kalır. Boy, bitkinin şu an durduğu yere göre yeniden hesaplanır ve öyle kalır.</p>
           <div className="mx-auto max-w-2xl">
             <p className="font-ui text-xs text-cream/55">Fotoğrafı hangi yükseklikten çektiniz?</p>
             <div className="mt-2 grid grid-cols-4 gap-2">

@@ -60,7 +60,7 @@ export function SickPlant({ kind, heal = false, className = '' }) {
 
 // Toprağa batırılan parmak: kuru, nemli, ıslak.
 export function SoilArt({ kind, className = '' }) {
-  const soil = { kuru: '#B99470', nemli: '#80583B', islak: '#4D3323' }[kind]
+  const soil = { kuru: '#B99470', nemli: '#80583B', islak: '#4D3323', emin: '#A98C70' }[kind]
   return (
     <svg viewBox="0 0 160 130" className={className} aria-hidden="true">
       <path d="M14 56H146L134 124H26Z" fill="#E3D5BC" />
@@ -68,6 +68,7 @@ export function SoilArt({ kind, className = '' }) {
       {kind === 'kuru' && <path d="M40 62L48 78L42 92M112 62L104 76L112 90M128 70L120 84" stroke="#8A6746" strokeWidth="2" fill="none" strokeLinecap="round" />}
       {kind === 'nemli' && <g fill="#5E3E28">{[[42, 76], [56, 98], [108, 74], [122, 92], [98, 106], [38, 100]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.6" />)}</g>}
       {kind === 'islak' && <><path d="M20 62H140L139 68Q129 63 119 68T99 68T80 68T60 68T40 68T21 68Z" fill="#8FC0D0" /><g fill="#8FC0D0">{[[44, 88], [114, 84], [104, 106], [56, 108]].map(([x, y]) => <path key={x} d={`M${x} ${y - 7}q-5 7 0 10q5-3 0-10Z`} />)}</g></>}
+      {kind === 'emin' && <text x="116" y="104" textAnchor="middle" fontSize="40" fontFamily="'Cormorant Garamond', Georgia, serif" fill="#FBF8F2">?</text>}
       <path d="M68 2V84Q68 96 78 96T88 84V2Z" fill="#E7BFA0" stroke="#B98F70" strokeWidth="1.6" />
       <path d="M72 84Q72 91 78 91T84 84V77H72Z" fill="#F4DAC6" />
       <path d="M69 40Q78 44 87 40" stroke="#B98F70" strokeWidth="1.4" fill="none" />

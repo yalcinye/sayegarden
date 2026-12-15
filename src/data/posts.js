@@ -103,7 +103,7 @@ export const posts = [
       { art: 'fill', caption: 'Suyu saksının kenarındaki hilal biçimli dolum ağzından dökün.' },
       { ol: [
         'Saksının kenarındaki hilal biçimli kapağı, yani dolum ağzını bulun ve kaldırın.',
-        'Oda sıcaklığındaki suyu dolum ağzından yavaşça dökün. Musluk suyu kireçliyse bir gece bekletilmiş su daha iyidir.',
+        'Oda sıcaklığındaki suyu dolum ağzından yavaşça dökün. Musluk suyunuz çok kireçliyse yağmur suyu ya da arıtılmış su daha iyidir.',
         'Hazneyi taşırmayın: ilk dolumda saksınızın ne kadar su aldığını görün, sonraki dolumlarda o kadar su verin. Bitince kapağı yerine takın.',
       ] },
 

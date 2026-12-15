@@ -286,7 +286,7 @@ export default function Home() {
       <section className="container-x space-y-6 py-16 lg:py-24"><SeasonCard /><DoctorBanner /></section>
 
       <section className="container-x space-y-16 pb-16 lg:space-y-28 lg:pb-28">
-        <Split photo="care" alt="Sulanan bir şeflera" title="Bitkinizle baş başa kalmazsınız" text="Yaprağı mı sarardı, yerini mi sevmedi? Her bitkinin bakım rehberi kütüphanemizde. Takılırsanız fotoğrafını gönderin, birlikte bakalım." reverse>
+        <Split photo="care" alt="Sulanan bir şeflera" title="Bitkiniz büyürken yanınızdayız" text="Yaprağı mı sarardı, yerini mi sevmedi? Her bitkinin bakım rehberi ve Bitki Doktoru elinizin altında. Takılırsanız fotoğrafını gönderin, birlikte bakalım." reverse>
           <div className="flex flex-wrap gap-3">
             <Link to="/bakim" className="btn-primary">Bakım Kütüphanesi</Link>
             <a href={wa('Merhaba, bitki bakımı hakkında bir sorum var.')} {...ext} className="btn-ghost">WhatsApp’tan sorun</a>

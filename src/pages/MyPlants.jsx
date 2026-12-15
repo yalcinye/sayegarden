@@ -112,7 +112,7 @@ function PlantCard({ x, plant, say, i }) {
           {f.left <= 0 && <button onClick={() => { patchPlant(x.id, { fed: now }); say(`${title}: besin verildi.`) }} className="shrink-0 rounded-full bg-moss px-4 py-2 text-xs font-medium text-cream">Verdim</button>}
         </div>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-ui text-sm text-moss">
-          <Link to={`/bakim/${x.slug}`} className="underline underline-offset-4">Bakım rehberi</Link>
+          <Link to={plant ? `/bakim/${x.slug}` : '/bakim'} className="underline underline-offset-4">Bakım rehberi</Link>
           <Link to={`/bitki-doktoru?bitki=${x.slug}`} className="underline underline-offset-4">Bir sorunu var</Link>
           <button onClick={() => { downloadCareCalendar(title, x.weeks, x.slug, { next: w.left > 0 ? w.due : today(), since: toDate(x.since) }); say('Takvim dosyası indirildi. Açınca hatırlatmalar takviminize eklenir.') }} className="underline underline-offset-4">Takvimime ekle</button>
         </div>

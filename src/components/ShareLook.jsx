@@ -36,7 +36,7 @@ async function picture(product, cfg, evening) {
   c.width = W; c.height = H
   const g = c.getContext('2d')
   backdrop(g, evening)
-  getStage().snapshot(product, potHex(cfg.pot), opts3d(cfg.stand, cfg.stone), evening, W, H, (info) => viewFor('front', info, W, H, { top: 70, bottom: 270 }), (canvas) => g.drawImage(canvas, 0, 0, W, H))
+  getStage().snapshot(product, potHex(cfg.pot), opts3d(cfg.stand, cfg.stone), evening, W, H, (info) => viewFor('front', info, W, H, { top: 70, bottom: 270, solo: true }), (canvas) => g.drawImage(canvas, 0, 0, W, H))
   g.textAlign = 'center'
   g.fillStyle = evening ? '#FBF8F2' : '#1F3529'
   let size = 78

@@ -7,7 +7,7 @@ import { potColors, stands } from '../data/products.js'
 import { Close } from './Icons.jsx'
 
 const noop = () => {}
-const PAD = { top: 14, bottom: 14 }
+const PAD = { top: 14, bottom: 14, solo: true }
 
 // Ürünün 3B modeli tam ekranda: bitki, saksı ve standın tamamı görünür; renk ve stand buradan da değişir.
 export default function FullView({ product, cfg, setPot, setStand, evening, setEvening, onClose }) {

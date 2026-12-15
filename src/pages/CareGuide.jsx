@@ -18,8 +18,8 @@ const general = {
   temp: '18–25 °C',
   climate: 'Soğuk cereyandan, klima üflemesinden ve kalorifer üstünden uzak tutun.',
   problems: [
-    ['Yapraklar sararıyor', 'En sık nedeni fazla sudur. Toprak kuruyana kadar hazneyi doldurmayın.'],
-    ['Yaprak uçları kahverengi', 'Kuru hava, kireçli su ya da düzensiz sulama yapar. Isıtıcıdan uzaklaştırın, dinlenmiş su kullanın.'],
+    ['Yapraklar sararıyor', 'Önce toprağa dokunun. Islaksa fazla su, kupkuruysa susuzluk, nemi yerindeyse az ışık ya da azalan besin düşünün.'],
+    ['Yaprak uçları kahverengi', 'Kuru hava, kireçli su ya da düzensiz sulama yapar. Isıtıcıdan uzaklaştırın, yağmur suyu ya da arıtılmış su kullanın.'],
     ['Seyrek ve cılız büyüyor', 'Işık yetmiyordur. Pencereye biraz daha yaklaştırın.'],
   ],
 }

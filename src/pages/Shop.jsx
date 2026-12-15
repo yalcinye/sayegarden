@@ -10,7 +10,6 @@ import { ICONS } from '../components/FinderIcons.jsx'
 import { recentIds } from '../lib/recent.js'
 import useTitle from '../lib/useTitle.js'
 import { Search } from '../components/Icons.jsx'
-import FinderBanner from '../components/FinderBanner.jsx'
 
 // Işık filtresi: bitkinin bakım rehberindeki yerlerine göre (a: güneşli pencere … d: lamba ışığı)
 const LIGHTS = [['a', 'Güneşli', 'Güneşli pencereler için'], ['b', 'Aydınlık', 'Aydınlık odalar için'], ['c', 'Loş köşe', 'Loş köşeler için'], ['d', 'Lamba ışığı', 'Az ışıklı odalar için']]
@@ -73,8 +72,6 @@ export default function Shop() {
           ))}
         </div>
       </div>
-
-      {!cat && !size && !query && !light && !loading && <FinderBanner className="mt-8" />}
 
       {cat === 'hediye' && (
         <><Link to="/hediye-sihirbazi" className="mt-8 flex items-center justify-between gap-5 rounded-lg bg-moss p-5 text-cream transition-colors hover:bg-moss-dark sm:p-7">

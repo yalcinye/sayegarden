@@ -71,10 +71,9 @@ class Stage {
     scene.add(floor, contact)
 
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 30)
-    // Sayfa içindeyken fare tekerleği sayfayı kaydırır; yakınlaştırma yalnızca tam ekranda (telefonda iki parmakla her yerde)
-    canvas.addEventListener('wheel', (e) => { if (!this.free && !e.ctrlKey) e.stopImmediatePropagation() }, { capture: true, passive: true })
     const c = new OrbitControls(this.camera, canvas)
     c.enablePan = false
+    c.enableZoom = false // bitkinin boyu ekranda hep aynı kalır; çevrilir ama büyüyüp küçülmez
     c.enableDamping = true
     c.dampingFactor = 0.09
     c.rotateSpeed = 0.75

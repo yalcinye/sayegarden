@@ -22,7 +22,7 @@ export const careGuides = {
     temp: '18–27 °C', climate: 'Orta ve yüksek nemi sever. 15 °C’nin altından, kapı cereyanından ve kalorifer üstünden uzak tutun.',
     toxic: OXALATE,
     problems: [
-      ['Yapraklar sararıyor', 'En sık nedeni fazla sudur. Toprak kuruyana kadar hazneyi doldurmayın.'],
+      ['Yapraklar sararıyor', 'Önce toprağa dokunun. Islaksa fazla su, kupkuruysa susuzluk, nemi yerindeyse az ışık ya da azalan besin düşünün.'],
       ['Yeni yapraklar yarılmıyor', 'Bitki henüz gençtir ya da ışığı azdır. Pencereye biraz daha yaklaştırın.'],
       ['Yaprak kenarları kuruyor', 'Hava kuru ya da sulama düzensizdir. Isıtıcıdan uzaklaştırın, diğer bitkilerle yan yana koyun.'],
     ],
@@ -65,7 +65,7 @@ export const careGuides = {
     temp: '18–27 °C', climate: 'Normal ev nemi yeterlidir. 12 °C’nin altından ve soğuk cam kenarından koruyun.',
     toxic: OXALATE,
     problems: [
-      ['Dallar sararıyor', 'Neredeyse her zaman fazla sudandır. Hazneyi boş bırakın ve toprağın tamamen kurumasını bekleyin.'],
+      ['Dallar sararıyor', 'Birden çok dal sararıyorsa çoğunlukla fazla sudandır; hazneyi boş bırakın ve toprağın tamamen kurumasını bekleyin. Yalnızca en yaşlı dal sararıyorsa olağandır.'],
       ['Dallar uzayıp seyrekleşti', 'Işık az geliyordur. Pencereye bir iki metre yaklaştırın.'],
       ['Yaprakçıklar dökülüyor', 'Çok uzun susuzluk ya da soğuk buna yol açar. Toprağı ve bulunduğu yerin sıcaklığını kontrol edin.'],
     ],
@@ -106,7 +106,7 @@ export const careGuides = {
     temp: '18–27 °C', climate: 'Nemi sever. Kış aylarında kalorifer ve klimadan uzak tutun; yanına başka bitkiler ya da su dolu bir çakıl tepsisi koymak işe yarar. 13 °C’nin altına inmemeli.',
     toxic: '',
     problems: [
-      ['Yaprak uçları kahverengi', 'Kuru hava ya da kireçli su yapar. Dinlenmiş veya filtrelenmiş su kullanın, ısıtıcıdan uzaklaştırın.'],
+      ['Yaprak uçları kahverengi', 'Kuru hava ya da kireçli su yapar. Yağmur suyu ya da arıtılmış su kullanın, ısıtıcıdan uzaklaştırın.'],
       ['Yapraklar sararıyor', 'Doğrudan güneş ya da ıslak kalan toprak olabilir. En alttaki yaprakların ara sıra sararması ise olağandır.'],
       ['Yapraklarda ince ağ var', 'Kuru havada kırmızı örümcek görülebilir. Bitkiyi ayırın, yaprakları ılık suyla yıkayın ve bize fotoğraf gönderin.'],
     ],
@@ -129,7 +129,7 @@ export const careGuides = {
     problems: [
       ['Yapraklar birden düştü', 'Toprak kuruysa susamıştır. Toprak ıslaksa tersine fazla su almıştır; hazneyi bir süre boş bırakın.'],
       ['Çiçek açmıyor', 'Işık yetmiyordur. Güneş vurmayan ama daha aydınlık bir yere alın.'],
-      ['Yaprak uçları kahverengi', 'Kireçli su, kuru hava ya da fazla besin yapar. Dinlenmiş su kullanın.'],
+      ['Yaprak uçları kahverengi', 'Kireçli su, kuru hava ya da fazla besin yapar. Yağmur suyu ya da arıtılmış su kullanın.'],
     ],
     faq: [
       ['Yılda kaç kez çiçek açar?', 'İyi ışıkta genellikle ilkbaharda ve yaz boyunca, yılda bir iki kez açar.'],
@@ -161,7 +161,7 @@ export const careGuides = {
     spots: 'b', weeks: 4,
     names: ['Ejder ağacı', 'Madagaskar ejder ağacı'],
     about: 'Alt yapraklarını döktükçe ince gövdesi ortaya çıkar ve küçük bir palmiyeyi andırır. Gövdedeki izler, dökülen yaprakların yeridir.',
-    water: 'Toprağın üst yarısı kuruyunca sulayın. Yazın on günde bir, kışın iki üç haftada bir yeterlidir. Kireçli musluk suyuna duyarlıdır, dinlenmiş ya da filtrelenmiş su daha iyidir.',
+    water: 'Toprağın üst yarısı kuruyunca sulayın. Yazın on günde bir, kışın iki üç haftada bir yeterlidir. Kireçli musluk suyuna duyarlıdır, yağmur suyu ya da arıtılmış su daha iyidir.',
     dry: true,
     light: 'Doğu penceresinin yakını ya da aydınlık bir odanın içi idealdir. Işık azaldıkça yapraklarındaki kızıl kenar soluklaşır. Öğle güneşi yapraklarda açık renkli yanıklar bırakır.',
     care: ['Kuruyan alt yaprakları elle hafifçe çekerek alın.', 'Kahverengi uçları yaprağın biçimine uygun, sivri kesin.', 'Saksıyı ayda bir çevirin, gövde düz kalsın.', 'Yaprak tozunu ılık duşla alabilirsiniz.'],
@@ -182,7 +182,7 @@ export const careGuides = {
     spots: 'bcd', weeks: 4,
     names: ['Dracaena Janet Craig Compacta', 'Kompakt ejder ağacı'],
     about: 'Koyu yeşil, parlak yaprakları gövdeye sık sık dizilir ve ananas tepesini andırır. Yavaş büyümesi sayesinde yıllarca aynı derli toplu görünümde kalır.',
-    water: 'Toprağın üst yarısı kuruyunca sulayın. Yazın iki haftada bir, kışın üç dört haftada bir yeterlidir. Dinlenmiş ya da filtrelenmiş su yaprak uçlarını korur.',
+    water: 'Toprağın üst yarısı kuruyunca sulayın. Yazın iki haftada bir, kışın üç dört haftada bir yeterlidir. Yağmur suyu ya da arıtılmış su yaprak uçlarını korur.',
     dry: true,
     light: 'Kuzey cepheli odalara ve ofis aydınlığına uyum sağlar, en iyi orta dolaylı ışıkta durur. Doğrudan güneş koyu yapraklarında açık lekeler bırakır.',
     care: ['Sık yapraklarının arasındaki tozu yumuşak bir fırçayla alın.', 'Yaprak demetinin ortasında su biriktirmeyin.', 'Sararan alt yaprakları çekerek temizleyin.', 'Yavaş büyüdüğü için az besin yeter.'],
@@ -190,8 +190,8 @@ export const careGuides = {
     temp: '18–27 °C', climate: 'Normal ev ve ofis nemi yeterlidir. 13 °C’nin altından ve klima üflemesinden koruyun.',
     toxic: SAPONIN,
     problems: [
-      ['Yaprak uçları kahverengi', 'Kireçli, florürlü su ya da kuru hava yapar. Dinlenmiş veya filtrelenmiş suya geçin.'],
-      ['Yapraklar sararıyor', 'Toprak çok ıslak kalıyordur. Hazneyi boş bırakın ve kurumasını bekleyin.'],
+      ['Yaprak uçları kahverengi', 'Kireçli, florürlü su ya da kuru hava yapar. Yağmur suyuna ya da arıtılmış suya geçin.'],
+      ['Yapraklar sararıyor', 'Toprak ıslaksa hazneyi boş bırakın ve kurumasını bekleyin. Toprak kuruysa soğuk hava ya da çok az ışık da sarartabilir.'],
       ['Yapraklarda açık renkli lekeler', 'Güneş yanığıdır. Güneş almayan bir yere çekin; lekeli yaprak düzelmez ama yenileri sağlıklı çıkar.'],
     ],
     faq: [
@@ -210,7 +210,7 @@ export const careGuides = {
     temp: '18–29 °C', climate: 'Normal ev nemi yeterlidir, nemli banyoyu da sever. 12 °C’nin altından koruyun.',
     toxic: `${OXALATE} Sarkan dallar ilgi çeker, yüksek bir rafı tercih edin.`,
     problems: [
-      ['Yapraklar sararıyor', 'Çoğunlukla fazla sudandır. Toprak kurumadan hazneyi doldurmayın.'],
+      ['Yapraklar sararıyor', 'Önce toprağa dokunun. Islaksa fazla su, kupkuruysa susuzluk yapmıştır. Yalnızca en alttaki bir iki yaprak sararıyorsa olağandır.'],
       ['Dallar çıplak kaldı', 'Işık azdır. Daha aydınlık bir yere alın ve çıplak dalları kısaltın, dipten sıklaşır.'],
       ['Desenler kayboldu', 'Bitki az ışıkta daha çok yeşil üretir. Işığı artırınca yeni yapraklar desenli gelir.'],
     ],
@@ -231,7 +231,7 @@ export const careGuides = {
     toxic: 'En çok tohum ve meyvesi etkilidir. Kedi ve köpeklerde bulantı, kusma ve uyuşukluk yapabilir.',
     problems: [
       ['Yapraklar içe kıvrılıyor', 'Susamıştır ya da hava çok kurudur. Önce hazneyi kontrol edin.'],
-      ['Yaprak kenarları kahverengi', 'Kuru hava, düzensiz sulama ya da kireçli su yapar. Dinlenmiş su kullanın.'],
+      ['Yaprak kenarları kahverengi', 'Kuru hava, düzensiz sulama ya da kireçli su yapar. Yağmur suyu ya da arıtılmış su kullanın.'],
       ['Yeni yaprak açılmakta zorlanıyor', 'Hava kuru kalmıştır. Yaprağı elle açmayın, çevresindeki nemi artırın.'],
     ],
     faq: [
@@ -290,7 +290,7 @@ export const careGuides = {
     temp: '18–27 °C', climate: 'Orta ve yüksek nemi sever, normal ev havasına alışır. 12 °C’nin altından ve cereyandan koruyun.',
     toxic: '',
     problems: [
-      ['Yapraklar sararıp dökülüyor', 'Fazla su ya da ani yer değişikliği yapar. Toprağı kurutun ve yerini sabitleyin.'],
+      ['Yapraklar sararıp dökülüyor', 'Ani yer değişikliği, cereyan ya da fazla su yapar. Yerini sabitleyin; toprak ıslaksa kurumasını bekleyin.'],
       ['Gövdelerden biri yumuşadı', 'O gövde çürüyor olabilir. Sulamayı kesin ve bize fotoğraf gönderin; diğer gövdeler çoğu zaman kurtulur.'],
       ['Yaprak kenarları kuruyor', 'Hava kurudur ya da sulama düzensizdir. Isıtıcıdan uzaklaştırın.'],
     ],

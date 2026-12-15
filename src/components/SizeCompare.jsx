@@ -134,13 +134,25 @@ export default function SizeCompare({ product, potColor, pot, stand = '', stone 
           <line x1={label - 12} x2={label - 4} y1={floor} y2={floor} />
           <line x1={x0} x2={label - 12} y1={floor - total * U} y2={floor - total * U} strokeDasharray="1.5 2.5" strokeOpacity=".5" />
         </g>
+        {lift > 0 && (
+          <g>
+            <line x1={x0 - potW * 0.5 - 7} x2={x0 - potW * 0.5 - 7} y1={floor - lift * U} y2={floor - 1} stroke="#1F3529" strokeWidth=".9" />
+            <line x1={x0 - potW * 0.5 - 10} x2={x0 - potW * 0.5 + 4} y1={floor - lift * U} y2={floor - lift * U} stroke="#1F3529" strokeWidth=".9" />
+            <text x={x0} y={floor + 24} textAnchor="middle" className="font-ui" fill="#1F3529" fontSize="8.5" fontWeight="600">stand {lift} cm</text>
+          </g>
+        )}
         <g transform={`translate(${label - 2} ${floor - (total * U) / 2})`}>
           <rect x="0" y="-11" width="46" height="22" rx="11" fill="#1F3529" />
           <text x="23" y="3.6" textAnchor="middle" fill="#FBF8F2" className="font-ui" fontSize="10" fontWeight="600">{total} cm</text>
         </g>
       </svg>
+      {lift > 0 && (
+        <dl className="grid grid-cols-3 divide-x divide-ink/10 bg-sand/70 pt-4 text-center font-ui">
+          {[['Bitki boyu', total - lift], ['Stand boyu', lift], ['Toplam boy', total]].map(([t, v]) => <div key={t}><dd className="font-serif text-2xl leading-none text-ink">{v} cm</dd><dt className="mt-1 text-xs text-ink/65">{t}</dt></div>)}
+        </dl>
+      )}
       <figcaption className="bg-sand/70 px-4 py-3 text-center font-ui text-xs leading-relaxed text-ink/65">
-        Saksısıyla birlikte yaklaşık {sp ? total - lift : plantCm} cm{lift ? `; standla yerden ${total} cm` : ''}. Yanındaki silüet 170 cm. Her bitki doğal olarak biraz farklı büyür; ölçüler yaklaşıktır.
+        {lift ? 'Bitki boyu saksısıyla birlikte ölçülür.' : `Bitki boyu saksısıyla birlikte yaklaşık ${total} cm.`} Yanındaki silüet 170 cm. Her bitki doğal olarak biraz farklı büyür; ölçüler yaklaşıktır.
       </figcaption>
     </figure>
   )
