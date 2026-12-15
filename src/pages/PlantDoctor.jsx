@@ -5,6 +5,7 @@ import { Check } from '../components/Icons.jsx'
 import { SYMPTOMS, DETAILS, SOILS, PLACES, CAUSES, diagnose, notesFor } from '../data/diagnosis.js'
 import { useProducts } from '../products.jsx'
 import { toPlants } from '../lib/plants.js'
+import { downloadRecheck, recheckDate } from '../lib/calendar.js'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 
@@ -51,10 +52,12 @@ export default function PlantDoctor() {
   const known = asked === OTHER || Boolean(plant) || (asked && loading)
   const step = !symptom ? 0 : !detail ? 1 : !soil ? 2 : !placed ? 3 : !known ? 4 : LAST
   const [copied, setCopied] = useState(false)
+  const [reminded, setReminded] = useState(false)
   const top = useRef(null)
   const first = useRef(true)
   useEffect(() => {
     setCopied(false)
+    setReminded(false)
     if (first.current) { first.current = false; return }
     window.scrollTo({ top: 0 })
     top.current?.focus({ preventScroll: true })
@@ -78,6 +81,15 @@ export default function PlantDoctor() {
   const main = CAUSES[causes[0]?.id]
   const notes = step === LAST ? notesFor(plant?.guide, symptom, causes[0].id) : []
   const ask = wa(`Merhaba, Bitki Doktoru’nu kullandım.\nBitkim: ${plant?.name || 'Listede yok'}\nBelirti: ${symptomText} (${detailText})\nToprak: ${soilText}${placeText.length ? `\nOrtam: ${placeText.join(', ')}` : ''}\nOlası neden: ${main?.title}\nFotoğrafını da gönderiyorum, birlikte bakabilir miyiz?`)
+  const remind = () => {
+    const name = plant?.name || 'Bitkiniz'
+    downloadRecheck(plant?.slug || 'bitki', {
+      name, cause: main.title, time: main.time,
+      link: `https://sayegarden.vercel.app/bitki-doktoru${window.location.search}`,
+      help: wa(`Merhaba, bir hafta önce Bitki Doktoru’nu kullandım.\nBitkim: ${plant?.name || 'Listede yok'}\nBelirti: ${symptomText}\nÇıkan sonuç: ${main.title}\nSorun ilerliyor. Fotoğrafını gönderiyorum, birlikte bakabilir miyiz?`),
+    })
+    setReminded(true)
+  }
   const share = async () => {
     const data = { title: 'Saye Bitki Doktoru', url: window.location.href }
     try {
@@ -223,6 +235,15 @@ export default function PlantDoctor() {
                 </ol>
                 {main.link && <Link to={main.link[1]} className="btn-ghost mt-6">{main.link[0]}</Link>}
                 <p className="mt-7 rounded-2xl bg-sand p-5 font-ui text-sm leading-relaxed text-ink/80"><b className="font-medium text-ink">Ne zaman düzelir?</b> {main.time}</p>
+                {causes[0].id !== 'dogal' && (
+                  <div className="mt-4 flex flex-col gap-4 rounded-2xl bg-mint p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="font-ui text-sm leading-relaxed text-ink/75">
+                      <p className="font-serif text-2xl leading-tight text-ink">Bir hafta sonra yeniden bakın</p>
+                      <p className="mt-1" aria-live="polite">{reminded ? 'Takvim dosyası hazır. Açıp “Ekle”ye dokunun; o gün telefonunuz haber verir.' : `${recheckDate().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })} günü telefonunuz hatırlatsın. Sorun ilerliyorsa oradan tek dokunuşla bize yazarsınız.`}</p>
+                    </div>
+                    <button onClick={remind} className="btn-primary shrink-0">{reminded ? 'Yeniden indirin' : 'Takvimime ekle'}</button>
+                  </div>
+                )}
               </div>
               <div className="space-y-8">
                 {causes.length > 1 && (
