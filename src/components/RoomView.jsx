@@ -143,6 +143,19 @@ const VIEWS = {
   front: { orbit: '18deg 76deg auto', target: 'auto auto auto' },
   top: { orbit: '30deg 28deg auto', target: 'auto auto auto' },
 }
+// Önden görünüm: bitki, saksı ve stand çerçeveye tam sığar; üstteki ve alttaki düğmelerin altında kalmaz.
+const frontView = ({ box, potRadiusCm }, el, p) => {
+  const w = el.clientWidth || 340, h = el.clientHeight || 420
+  const pad = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
+  const H = box.max[1]
+  const R = Math.max(potRadiusCm / 100, ...[box.min[0], box.max[0], box.min[2], box.max[2]].map(Math.abs)) // model dönerken de sığsın
+  const t = Math.tan(Math.PI / 12) // 30 derecelik görüş açısının yarısı
+  const usable = Math.max(0.5, (h - pad.top - pad.bottom) / h)
+  const d = 0.35 * R + Math.max((H * 0.97 + R * 0.24) / (2 * t * usable), R / (t * (w / h) * 0.95))
+  const y = H / 2 - ((pad.bottom - pad.top) / 2) * ((2 * t * d) / h)
+  return { orbit: `18deg 76deg ${d.toFixed(2)}m`, target: `0m ${y.toFixed(3)}m 0m`, fov: '30deg' }
+}
+const PAD = { top: 52, bottom: 68 }
 const potView = (info) => ({
   orbit: `28deg 70deg ${Math.max(0.6, (info.potRadiusCm * 5.6) / 100).toFixed(2)}m`,
   target: `0m ${((info.liftCm + info.potHeightCm * 0.62) / 100).toFixed(3)}m 0m`,
@@ -154,7 +167,7 @@ const dimsView = ({ box }) => {
 }
 const vec = (a) => a.map((v) => `${v.toFixed(4)}m`).join(' ')
 
-export function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStatus, id = 'saye-3d' }) {
+export function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStatus, id = 'saye-3d', pad = PAD }) {
   const mv = useRef(null)
   const svg = useRef(null)
   const [model, setModel] = useState(null) // { url, info }
@@ -201,12 +214,24 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStat
   useEffect(() => {
     const el = mv.current
     if (!el || !model || (view === 'free' && !tour)) return
-    const v = view === 'pot' || tour ? potView(model.info) : dims ? dimsView(model.info) : VIEWS[view] || VIEWS.front
+    const look = () => (view === 'pot' || tour ? potView(model.info) : dims ? dimsView(model.info) : view === 'top' ? VIEWS.top : frontView(model.info, el, pad))
+    const v = look()
     el.resetTurntableRotation?.(0) // otomatik dönüş modeli çevirir; noktalar modelle birlikte doğru yere gelsin
     el.cameraTarget = v.target
     el.cameraOrbit = v.orbit
-    el.fieldOfView = 'auto'
-  }, [view, tour, dims, model])
+    el.fieldOfView = v.fov || 'auto'
+    // Ekran döner ya da boyutu değişirse yeniden sığdır
+    const ro = new ResizeObserver(() => { const n = look(); el.cameraTarget = n.target; el.cameraOrbit = n.orbit })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [view, tour, dims, model, pad])
+  // Stand ya da saksı değişince, elle çevrilmiş olsa bile ürünün tamamı yeniden görünsün
+  const lastCfg = useRef(cfg)
+  useEffect(() => {
+    if (lastCfg.current === cfg) return
+    lastCfg.current = cfg
+    if (view === 'free') setView('front')
+  }, [cfg, view, setView])
   useEffect(() => { if (!tour) setSpot(null) }, [tour])
 
   const info = model?.info

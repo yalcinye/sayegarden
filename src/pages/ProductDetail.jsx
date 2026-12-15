@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes, SAME_DAY_CUTOFF } from '../data/products.js'
 import RoomView, { Viewer3D } from '../components/RoomView.jsx'
+import FullView, { MiniPreview } from '../components/FullView.jsx'
 import FavButton from '../components/FavButton.jsx'
 import CalendarButton from '../components/CalendarButton.jsx'
 import { useProducts } from '../products.jsx'
@@ -109,6 +110,7 @@ function BuyBar({ target, name, price, onAdd }) {
 }
 
 const noop = () => {}
+const PAD3D = { top: 52, bottom: 68, wide: 14 }
 
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -116,6 +118,9 @@ export default function ProductDetail() {
   const p = products.find((x) => x.slug === slug)
   const { add } = useCart()
   const buy = useRef(null)
+  const gallery = useRef(null)
+  const [full, setFull] = useState(false)
+  const closeFull = useCallback(() => setFull(false), [])
   useTitle(p?.name)
   useDescription(p && `${p.name}: ${p.blurb || ''} Kendi kendini sulayan saksısında, toprağı ve bakım kartıyla hazır gelir.`.replace(/\s+/g, ' '))
   // Son bakılanlar: ilk açılışta önceki listeyi al, sonra bu bitkiyi ekle
@@ -173,15 +178,17 @@ export default function ProductDetail() {
   return (
     <>
       {room && <RoomView product={p} pot={pot} stand={stand} stone={stone} onChange={(c) => { setPot(c.pot); setStand(c.stand); setStone(c.stone) }} onClose={() => setRoom(false)} />}
+      {full && <FullView product={p} cfg={cfg3d} setPot={setPot} setStand={setStand} onClose={closeFull} />}
+      <MiniPreview key={p.id} product={p} cfg={cfg3d} gallery={gallery} onOpen={() => setFull(true)} />
       <BuyBar target={buy} name={p.name} price={unitPrice * qty} onAdd={addToCart} />
       <section className="container-x py-8 lg:py-10">
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{p.name}</span></nav>
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
-          <div className="md:sticky md:top-48 md:self-start">
-            <div className="relative">
+          <div className="md:sticky md:top-44 md:self-start">
+            <div ref={gallery} className="relative">
               {active === '3d' ? (
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)]">
-                  {!room && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg3d} view={view3d} setView={setView3d} dims={dims3d} tour={false} onAr={noop} onStatus={noop} />}
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg md:aspect-auto md:h-[clamp(340px,calc(100svh-18.5rem),46rem)] bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)]">
+                  {!room && !full && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg3d} view={view3d} setView={setView3d} dims={dims3d} tour={false} pad={PAD3D} onAr={noop} onStatus={noop} />}
                   <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
                     <span className="rounded-full bg-white/85 px-3 py-1.5 font-ui text-[11px] font-medium text-moss shadow-sm backdrop-blur">3B · seçiminizle</span>
                     <button onClick={() => { setDims3d(!dims3d); setView3d('front') }} aria-pressed={dims3d} className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-ui text-xs font-medium shadow-sm backdrop-blur transition-colors ${dims3d ? 'bg-moss text-cream' : 'bg-white/85 text-moss hover:bg-white'}`}>
@@ -196,8 +203,11 @@ export default function ProductDetail() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg>
                 Odanızda görün <span className="rounded-full bg-moss px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-cream">3B</span>
               </button>
+              <button onClick={() => setFull(true)} aria-label="Tam ekran" title="Tam ekran" className="absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-cream/95 text-moss shadow-lg shadow-black/15 backdrop-blur transition hover:bg-white">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+              </button>
             </div>
-            <div className="mt-3 grid grid-cols-4 gap-3">
+            <div className="mt-3 grid grid-cols-4 gap-3 md:grid-cols-6">
               {p.gallery.map((g, i) => (
                 <button key={g} onClick={() => setActive(i)} className={`overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-cream ${i === active ? 'ring-moss' : 'ring-transparent'}`} aria-label={`Görsel ${i + 1}`}>
                   <img src={g} alt="" className="aspect-square w-full object-cover" />
