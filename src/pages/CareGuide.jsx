@@ -105,7 +105,7 @@ export default function CareGuide() {
             <dl className="mt-7 grid grid-cols-2 gap-x-4 gap-y-5 font-ui text-sm">
               {facts.map(([I, t, v]) => <div key={t} className="flex items-start gap-3"><I className="shrink-0 text-brass-dark" strokeWidth={1.4} /><div><dt className="text-ink/60">{t}</dt><dd className="font-medium">{v}</dd></div></div>)}
             </dl>
-            <a href="#satin-al" className="btn-primary mt-8">Bu bitkiyi satın alın</a>
+            <div className="mt-8 flex flex-wrap gap-3"><a href="#satin-al" className="btn-primary">Bu bitkiyi satın alın</a><Link to={`/bitkilerim?ekle=${slug}`} className="btn-ghost">Bende var, takibe al</Link></div>
           </div>
         </div>
       </section>

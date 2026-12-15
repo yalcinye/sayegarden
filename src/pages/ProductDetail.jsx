@@ -16,6 +16,8 @@ import PhotoCredit from '../components/PhotoCredit.jsx'
 import { family, plantName, careUrl, lightText, guideFor } from '../lib/plants.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 import SizeCompare from '../components/SizeCompare.jsx'
+import SetCard from '../components/SetCard.jsx'
+import { buildSets } from '../data/sets.js'
 import { rememberView, recentIds } from '../lib/recent.js'
 import { Collapse } from '../components/Accordion.jsx'
 import NotFound from './NotFound.jsx'
@@ -165,6 +167,7 @@ export default function ProductDetail() {
   const siblings = sizes.map((s) => products.find((x) => x.size === s && family(x) === family(p))).filter(Boolean)
   const addToCart = () => add(p.id, pot, qty, stand, picked, stone)
   const common = (x) => x.categories.filter((c) => p.categories.includes(c)).length
+  const inSet = buildSets(products).find((s) => s.items.some((i) => i.p.id === p.id))
   const related = products.filter((x) => family(x) !== family(p)).sort((a, b) => common(b) - common(a)).slice(0, 4)
 
   return (
@@ -315,6 +318,12 @@ export default function ProductDetail() {
         </div>
       </section>
 
+      {inSet && (
+        <section className="container-x pt-16">
+          <h2 className="h-display mb-8 text-3xl text-moss">Bu bitkiyle yakışanlar</h2>
+          <SetCard set={inSet} wide />
+        </section>
+      )}
       {related.length > 0 && (
         <section className="container-x py-16">
           <h2 className="h-display text-3xl text-moss">Bunları da sevebilirsiniz</h2>

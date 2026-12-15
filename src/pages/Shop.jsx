@@ -77,10 +77,14 @@ export default function Shop() {
       {!cat && !size && !query && !light && !loading && <FinderBanner className="mt-8" />}
 
       {cat === 'hediye' && (
-        <Link to="/hediye-karti" className="mt-8 flex items-center gap-5 rounded-lg bg-sand p-5 transition-colors hover:bg-mint sm:gap-8 sm:p-6">
+        <><Link to="/hediye-sihirbazi" className="mt-8 flex items-center justify-between gap-5 rounded-lg bg-moss p-5 text-cream transition-colors hover:bg-moss-dark sm:p-7">
+          <span><span className="block font-serif text-2xl leading-tight sm:text-3xl">Hediyenizi birlikte hazırlayalım</span><span className="mt-1 block font-ui text-sm text-cream/80">Dört kısa soruda bitkisi, saksı rengi ve notu hazır.</span></span>
+          <span className="shrink-0 rounded-full bg-cream px-5 py-2.5 font-ui text-sm font-medium text-moss">Başlayın</span>
+        </Link>
+        <Link to="/hediye-karti" className="mt-3 flex items-center gap-5 rounded-lg bg-sand p-5 transition-colors hover:bg-mint sm:gap-8 sm:p-6">
           <span className="w-24 shrink-0 sm:w-36"><GiftCardArt design="orman" small /></span>
           <span><span className="block font-serif text-2xl leading-tight sm:text-3xl">Karar veremediniz mi?</span><span className="mt-1 block font-ui text-sm text-ink/75">Hediye kartı gönderin, bitkisini kendisi seçsin.</span></span>
-        </Link>
+        </Link></>
       )}
 
       <div className="mt-8 flex items-center justify-between gap-4 font-ui text-sm">

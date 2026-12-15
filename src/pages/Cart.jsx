@@ -4,12 +4,14 @@ import CartLines from '../components/CartLines.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { SAME_DAY_CUTOFF } from '../data/products.js'
 import { wa, ext } from '../lib/whatsapp.js'
+import { readGiftNote, saveGiftNote } from '../data/giftNotes.js'
 import useTitle from '../lib/useTitle.js'
 
 export default function Cart() {
   const { items, subtotal, plantTotal, shipping } = useCart()
   useTitle('Sepet')
-  const [note, setNote] = useState('')
+  const [note, setNoteState] = useState(readGiftNote)
+  const setNote = (v) => { setNoteState(v); saveGiftNote(v) }
   const [code, setCode] = useState('')
   const [codeInfo, setCodeInfo] = useState(false)
   const [placed, setPlaced] = useState(false)

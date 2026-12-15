@@ -18,11 +18,12 @@ const fold = (line) => {
 }
 const addMonths = (d, m) => new Date(d.getFullYear(), d.getMonth() + m, d.getDate())
 
-export function feedDates(from = new Date()) {
+// today verilirse (Bitkilerim) bitkinin geldiği günden hesaplanır, geçmiş tarihler atılır.
+export function feedDates(from = new Date(), today = from) {
   const start = new Date(from.getFullYear(), from.getMonth(), from.getDate())
   const res = []
   let next = addMonths(start, 3)
-  const end = addMonths(start, 27)
+  const end = addMonths(today, 27)
   while (next < end) {
     const m = next.getMonth() + 1
     if (m >= 3 && m <= 9) {
@@ -32,13 +33,13 @@ export function feedDates(from = new Date()) {
       next = new Date(m > 9 ? next.getFullYear() + 1 : next.getFullYear(), 2, 1) // sonraki 1 Mart
     }
   }
-  return res
+  return res.filter((f) => f.date >= new Date(today.getFullYear(), today.getMonth(), today.getDate()))
 }
 
-export function careCalendar(name, weeks = 4, from = new Date()) {
+export function careCalendar(name, weeks = 4, from = new Date(), { next, since } = {}) {
   const now = stamp(new Date())
   const uid = (k) => `${k}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@sayeplant`
-  const first = new Date(from.getFullYear(), from.getMonth(), from.getDate() + weeks * 7)
+  const first = next || new Date(from.getFullYear(), from.getMonth(), from.getDate() + weeks * 7)
   const ev = (k, d, title, desc, extra = []) => [
     'BEGIN:VEVENT', `UID:${uid(k)}`, `DTSTAMP:${now}`,
     `DTSTART;VALUE=DATE:${day(d)}`, `DTEND;VALUE=DATE:${day(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))}`,
@@ -53,15 +54,15 @@ export function careCalendar(name, weeks = 4, from = new Date()) {
     ...ev('su', first, `💧 ${name}: su haznesine bakın`,
       `Dolum ağzının hilal kapağını kaldırın; hazne boşsa oda sıcaklığında suyla doldurun. Hâlâ su varsa bir sonraki hatırlatmayı bekleyin.\nBakım rehberi: https://sayegarden.vercel.app/bakim\nBir sorun mu var? https://sayegarden.vercel.app/bitki-doktoru`,
       [`RRULE:FREQ=WEEKLY;INTERVAL=${weeks};COUNT=${Math.ceil(104 / weeks)}`]),
-    ...feedDates(from).flatMap((f, i) => ev(`besin${i}`, f.date, `🌱 ${name}: sıvı besin (${f.dose} doz)`,
+    ...feedDates(since || from, from).flatMap((f, i) => ev(`besin${i}`, f.date, `🌱 ${name}: sıvı besin (${f.dose} doz)`,
       `Sıvı besini etiketteki dozun ${f.part} kadar, bir şişede suyla karıştırın, sonra hazneye dökün. Konsantre besini doğrudan hazneye dökmeyin.\nYaprak uçları kahverengileşir ya da toprakta beyaz kabuk görürseniz bir sonraki besini atlayın.\nBesin yalnızca mart–eylül arası verilir.`)),
     'END:VCALENDAR',
   ]
   return lines.map(fold).join('\r\n') + '\r\n'
 }
 
-export function downloadCareCalendar(name, weeks, slug = 'bitki') {
-  const ics = careCalendar(name, weeks)
+export function downloadCareCalendar(name, weeks, slug = 'bitki', opts) {
+  const ics = careCalendar(name, weeks, new Date(), opts)
   const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')

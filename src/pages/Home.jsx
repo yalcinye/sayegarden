@@ -9,6 +9,9 @@ import StandArt from '../components/StandArt.jsx'
 import FinderBanner from '../components/FinderBanner.jsx'
 import SeasonCard from '../components/SeasonCard.jsx'
 import DoctorBanner from '../components/DoctorBanner.jsx'
+import MyPlantsStrip from '../components/MyPlantsStrip.jsx'
+import SetCard from '../components/SetCard.jsx'
+import { buildSets } from '../data/sets.js'
 import PlantArt from '../components/PlantArt.jsx'
 import { img, stands, potColors, SAME_DAY_CUTOFF } from '../data/products.js'
 import { FREE_SHIPPING, tl } from '../cart.jsx'
@@ -119,6 +122,7 @@ export default function Home() {
   useTitle()
   const { products } = useProducts()
   const featured = [...FEATURED.map((s) => products.find((p) => p.slug === s)).filter(Boolean), ...products.filter((p) => !FEATURED.includes(p.slug) && p.badge), ...products.filter((p) => !FEATURED.includes(p.slug) && !p.badge)].slice(0, 8)
+  const sets = buildSets(products)
   const pic = (fn, key) => products.find(fn)?.image ?? img(key, 300, 300)
   const cats = [
     { label: 'Tüm bitkiler', to: '/bitkiler', image: img('size-hepsi', 300, 300) },
@@ -142,6 +146,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <MyPlantsStrip />
 
       <section className="container-x pt-12 lg:pt-16">
         <h2 className="section-title">Kategorilere göz atın</h2>
@@ -201,6 +207,12 @@ export default function Home() {
       </section>
 
       <Shelf title="Büyük bitkiler" to="/bitkiler?boyut=Büyük" list={products.filter((p) => p.size === 'Büyük')} />
+      {sets[0] && (
+        <section className="container-x py-12 lg:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="section-title">Köşenizi tamamlayın</h2><Link to="/setler" className="link-line">Tüm setler</Link></div>
+          <div className="mt-7"><SetCard set={sets[0]} wide /></div>
+        </section>
+      )}
       <Shelf title="Bakımı kolay olanlar" to="/bitkiler?kategori=kolay" list={products.filter((p) => p.categories.includes('kolay') && p.size !== 'Büyük')} />
 
       <section className="bg-moss text-cream">
@@ -283,7 +295,7 @@ export default function Home() {
         <Split photo="gift" alt="Beyaz çiçeğiyle barış çiçeği" title="Kalıcı bir hediye" text="Kesme çiçek birkaç gün yaşar, iyi bakılan bir bitki yıllarca. Kişisel notunuzu da ekleriz.">
           <div className="flex flex-wrap gap-3">
             <Link to="/bitkiler?kategori=hediye" className="btn-primary">Hediyelik bitkiler</Link>
-            <Link to="/hediye-karti" className="btn-ghost">Hediye kartı</Link>
+            <Link to="/hediye-sihirbazi" className="btn-ghost">Hediye sihirbazı</Link>
           </div>
         </Split>
       </section>

@@ -86,7 +86,7 @@ export default function GiftCard() {
       <section className="container-x py-20 text-center">
         <h2 className="section-title">Bitkiyi siz mi seçmek istersiniz?</h2>
         <p className="mt-4 font-ui text-ink/75">Kişisel notunuzu ücretsiz ekleriz.</p>
-        <Link to="/bitkiler?kategori=hediye" className="btn-ghost mt-8">Hediyelik bitkiler</Link>
+        <Link to="/hediye-sihirbazi" className="btn-ghost mt-8">Hediye sihirbazını açın</Link>
       </section>
     </>
   )

@@ -9,13 +9,16 @@ import { Heart } from './FavButton.jsx'
 const links = [
   { to: '/bitkiler', label: 'Tüm Bitkiler' },
   { to: '/bitki-bulucu', label: 'Bitki Bulucu' },
+  { to: '/setler', label: 'Hazır Setler' },
   { to: '/bitkiler?kategori=kolay', label: 'Bakımı Kolay' },
   { to: '/bitkiler?kategori=az-isik', label: 'Az Işık Sever' },
   { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Hayvan Dostu' },
   { to: '/bitkiler?boyut=Büyük', label: 'Büyük Bitkiler' },
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
+  { to: '/hediye-sihirbazi', label: 'Hediye Sihirbazı' },
   { to: '/hediye-karti', label: 'Hediye Kartı' },
   { to: '/saksi-degisimi', label: 'Saksı Değişimi' },
+  { to: '/bitkilerim', label: 'Bitkilerim' },
   { to: '/bakim', label: 'Bakım Kütüphanesi' },
   { to: '/bitki-doktoru', label: 'Bitki Doktoru' },
   { to: '/blog', label: 'Blog' },
@@ -33,6 +36,7 @@ const cats = [
   { to: '/bitkiler?boyut=Büyük', label: 'Büyük Bitkiler' },
   { to: '/bitkiler?kategori=kolay', label: 'Bakımı Kolay' },
   { to: '/bitkiler?kategori=az-isik', label: 'Az Işık Sever' },
+  { to: '/setler', label: 'Setler' },
   { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Dostu' },
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
   { to: '/saksi-degisimi', label: 'Saksı Değişimi' },
@@ -92,9 +96,9 @@ export default function Header() {
           </div>
         </div>
         <nav aria-label="Kategoriler" className="border-t border-ink/5">
-          <ul className="no-scrollbar container-x flex gap-1.5 overflow-x-auto py-2 justify-[safe_center]">
+          <ul className="no-scrollbar container-x flex gap-1.5 overflow-x-auto py-2 justify-[safe_center] lg:gap-0 2xl:gap-2">
             {cats.map((c) => {
-              const on = (c.to === '/bitki-doktoru' && pathname === c.to) || pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to || (['/bakim', '/blog'].includes(c.to) && pathname.startsWith(`${c.to}/`))
+              const on = (['/bitki-doktoru', '/bitki-bulucu'].includes(c.to) && pathname === c.to) || pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to || (['/bakim', '/blog'].includes(c.to) && pathname.startsWith(`${c.to}/`))
               return (
                 <li key={c.to} className="shrink-0">
                   <Link to={c.to} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-3 ${on ? 'bg-moss text-cream' : c.star ? 'bg-mint text-moss hover:bg-moss hover:text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.star && <span aria-hidden="true" className="text-brass">✦</span>}{c.label}</Link>
@@ -112,12 +116,12 @@ export default function Header() {
             <Logo />
             <button onClick={() => setMenu(false)} aria-label="Menüyü kapat"><Close width={22} height={22} /></button>
           </div>
-          <nav className="flex flex-col px-6 py-4">
+          <nav className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6 py-3">
             {links.map((l) => (
-              <NavLink key={l.label} to={l.to} className="border-b border-ink/5 py-3 font-serif text-2xl text-ink hover:text-moss">{l.label}</NavLink>
+              <NavLink key={l.label} to={l.to} className="border-b border-ink/5 py-2 font-serif text-2xl text-ink hover:text-moss">{l.label}</NavLink>
             ))}
           </nav>
-          <p className="mt-auto px-6 pb-8 font-ui text-sm text-ink/60">Sorunuz mu var? Sağ alttaki WhatsApp butonundan bize yazın.</p>
+          <p className="shrink-0 border-t border-ink/10 px-6 py-5 pr-24 font-ui text-sm text-ink/60">Sorunuz mu var? Sağ alttaki WhatsApp butonundan bize yazın.</p>
         </aside>
       </div>
     </header>

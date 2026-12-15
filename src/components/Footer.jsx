@@ -3,8 +3,8 @@ import Logo from './Logo.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 
 const cols = [
-  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Bitki Bulucu', '/bitki-bulucu'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Hediyelik', '/bitkiler?kategori=hediye'], ['Hediye kartı', '/hediye-karti']] },
-  { t: 'Saye Plant', l: [['Hakkımızda', '/hakkimizda'], ['Bakım kütüphanesi', '/bakim'], ['Bitki Doktoru', '/bitki-doktoru'], ['Blog', '/blog'], ['Saksı değişimi', '/saksi-degisimi'], ['Sıkça sorulanlar', '/sss'], ['Sepetim', '/sepet']] },
+  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Bitki Bulucu', '/bitki-bulucu'], ['Hazır setler', '/setler'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Hediyelik', '/bitkiler?kategori=hediye'], ['Hediye sihirbazı', '/hediye-sihirbazi'], ['Hediye kartı', '/hediye-karti']] },
+  { t: 'Saye Plant', l: [['Hakkımızda', '/hakkimizda'], ['Bakım kütüphanesi', '/bakim'], ['Bitki Doktoru', '/bitki-doktoru'], ['Bitkilerim', '/bitkilerim'], ['Blog', '/blog'], ['Saksı değişimi', '/saksi-degisimi'], ['Sıkça sorulanlar', '/sss'], ['Sepetim', '/sepet']] },
 ]
 
 export default function Footer() {
