@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes, SAME_DAY_CUTOFF } from '../data/products.js'
 import RoomView, { Viewer3D, preload3d } from '../components/RoomView.jsx'
 import MoodToggle, { EveningWall } from '../components/Mood.jsx'
+import ShareLook from '../components/ShareLook.jsx'
 import FullView, { MiniPreview } from '../components/FullView.jsx'
 import FavButton from '../components/FavButton.jsx'
 import CalendarButton from '../components/CalendarButton.jsx'
@@ -111,6 +112,8 @@ function BuyBar({ target, name, price, onAdd }) {
 }
 
 const noop = () => {}
+// Geçici fotoğrafın kırpılmamış aslı (admin panelinden yüklenenler zaten olduğu gibi gelir)
+const wholePhoto = (url) => url.replace('?w=800&h=1000&fit=crop', '?w=1200')
 const PAD3D = { top: 52, bottom: 68, wide: 14 }
 
 export default function ProductDetail() {
@@ -150,14 +153,14 @@ export default function ProductDetail() {
   const [stone, setStone] = useState(() => (stones.some((s) => s.id === q.get('tas')) ? q.get('tas') : ''))
   const [picked, setPicked] = useState([])
   const [qty, setQty] = useState(1)
-  const [active, setActive] = useState(0)
+  const [active, setActive] = useState(() => (q.get('gor') === '3b' ? '3d' : 0))
   const [closed, setClosed] = useState([])
   const [room, setRoom] = useState(() => new URLSearchParams(window.location.search).get('oda') === '1')
   // Galerideki canlı 3B: seçilen saksı rengi, stand ve taş anında modelde görünür.
   const cfg3d = useMemo(() => ({ pot, stand, stone }), [pot, stand, stone])
   const [view3d, setView3d] = useState('front')
   const [dims3d, setDims3d] = useState(false)
-  const [evening, setEvening] = useState(false)
+  const [evening, setEvening] = useState(() => q.get('isik') === 'aksam')
   const lastCfg = useRef(cfg3d)
   useEffect(() => {
     if (lastCfg.current === cfg3d) return
@@ -201,12 +204,17 @@ export default function ProductDetail() {
                   </div>
                 </div>
               ) : (
-                <img key={active} src={p.gallery[active] || p.gallery[0]} alt={p.name} className="animate-[pagein_0.4s_ease] aspect-[4/5] w-full rounded-lg bg-sand object-cover" />
+                // Bilgisayarda fotoğraf ekran yüksekliğine sığar, bitki hiç kesilmez; yanlarını fotoğrafın kendi tonları doldurur.
+                <div key={active} className="relative aspect-[4/5] w-full animate-[pagein_0.4s_ease] overflow-hidden rounded-lg bg-sand md:aspect-auto md:h-[clamp(340px,calc(100svh-18.5rem),46rem)]">
+                  <img src={p.gallery[active] || p.gallery[0]} alt="" aria-hidden="true" className="absolute inset-0 hidden h-full w-full scale-125 object-cover blur-2xl md:block" />
+                  <img src={wholePhoto(p.gallery[active] || p.gallery[0])} alt={p.name} className="photo-whole relative h-full w-full object-cover md:mx-auto md:w-auto md:max-w-full md:object-contain" />
+                </div>
               )}
               <button onClick={() => setRoom(true)} className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-cream/95 px-4 py-2.5 font-ui text-sm font-medium text-moss shadow-lg shadow-black/15 backdrop-blur transition hover:bg-white">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg>
                 Odanızda görün <span className="rounded-full bg-moss px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-cream">3B</span>
               </button>
+              {active === '3d' && <ShareLook product={p} cfg={cfg3d} evening={evening} className="absolute bottom-[4.25rem] right-4" />}
               <button onClick={() => setFull(true)} aria-label="Tam ekran" title="Tam ekran" className="absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-cream/95 text-moss shadow-lg shadow-black/15 backdrop-blur transition hover:bg-white">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
               </button>

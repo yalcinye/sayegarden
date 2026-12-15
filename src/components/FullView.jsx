@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Viewer3D, sprite } from './RoomView.jsx'
 import MoodToggle, { EveningWall } from './Mood.jsx'
+import ShareLook from './ShareLook.jsx'
 import { potColors, stands } from '../data/products.js'
 import { Close } from './Icons.jsx'
 
@@ -26,7 +27,7 @@ export default function FullView({ product, cfg, setPot, setStand, evening, setE
         <MoodToggle evening={evening} setEvening={setEvening} compact="phone" />
         <button autoFocus onClick={onClose} aria-label="Tam ekranı kapat" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/85 text-moss shadow-sm hover:bg-white"><Close /></button>
       </div>
-      <div className="min-h-0 flex-1"><Viewer3D id="saye-3d-full" product={product} cfg={cfg} view={view} setView={setView} dims={false} tour={false} evening={evening} pad={PAD} free onStatus={noop} /></div>
+      <div className="relative min-h-0 flex-1"><Viewer3D id="saye-3d-full" product={product} cfg={cfg} view={view} setView={setView} dims={false} tour={false} evening={evening} pad={PAD} free onStatus={noop} /><ShareLook product={product} cfg={cfg} evening={evening} className="absolute bottom-2 right-5 sm:right-8" /></div>
       <div className="flex flex-col items-center gap-4 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 md:flex-row md:justify-center md:gap-10">
         <div className="flex gap-3" role="group" aria-label="Saksı rengi">
           {potColors.map((c) => <button key={c.id} onClick={() => setPot(c.id)} aria-label={c.name} aria-pressed={cfg.pot === c.id} className={`h-9 w-9 rounded-full border border-ink/10 ring-2 ring-offset-2 transition ${evening ? 'ring-offset-[#33261C]' : 'ring-offset-[#E9E1D3]'} ${cfg.pot === c.id ? (evening ? 'ring-cream' : 'ring-moss') : 'ring-transparent hover:ring-moss/30'}`} style={{ background: c.hex }} />)}

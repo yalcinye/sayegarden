@@ -288,6 +288,30 @@ class Stage {
     this.onFrame?.(this)
   }
 
+  // Paylaşma resmi: ürünü önden, istenen boyutta bir kez çizer; ekrandaki görünüm aynı anda eski hâline döner.
+  snapshot(product, potColor, opts, evening, w, h, viewOf, take) {
+    const info = this.show(product, potColor, opts)
+    if (this.lift) { this.lift.pot.position.y = this.lift.to; if (this.lift.stand) this.lift.stand.scale.y = 1; this.lift = null }
+    const r = this.renderer, cam = this.camera, pos = cam.position.clone(), rot = cam.quaternion.clone(), aspect = cam.aspect
+    this.dusk = null
+    this.evening = evening ? 1 : 0
+    this.light()
+    const v = viewOf(info)
+    cam.aspect = w / h
+    cam.updateProjectionMatrix()
+    cam.position.setFromSpherical(new THREE.Spherical(v.r, v.polar, v.az)).add(new THREE.Vector3(...v.target))
+    cam.lookAt(...v.target)
+    r.setPixelRatio(1)
+    r.setSize(w, h, false)
+    r.render(this.scene, cam)
+    take(this.canvas)
+    cam.position.copy(pos); cam.quaternion.copy(rot); cam.aspect = aspect
+    cam.updateProjectionMatrix()
+    r.setPixelRatio(this.ratio)
+    r.setSize(this.w || 64, this.h || 64, false)
+    this.draw()
+  }
+
   // Dünya noktası (m) → tuvaldeki piksel
   project(p) {
     const v = new THREE.Vector3(...p).project(this.camera)

@@ -42,8 +42,8 @@ const noop = () => {}
 const minBase = (sc) => Math.max(sc.floor || 0, sc.horizon + 0.04)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const cm = (n) => (n >= 100 ? `${(n / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} m` : `${n} cm`)
-const potHex = (id) => potColors.find((c) => c.id === id)?.hex ?? potColors[0].hex
-const opts3d = (stand, stone) => ({ stand: stands.find((s) => s.id === stand)?.hex || '', stone: stones.find((s) => s.id === stone)?.hex || '' })
+export const potHex = (id) => potColors.find((c) => c.id === id)?.hex ?? potColors[0].hex
+export const opts3d = (stand, stone) => ({ stand: stands.find((s) => s.id === stand)?.hex || '', stone: stones.find((s) => s.id === stone)?.hex || '' })
 const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
 function loadImage(src) {
@@ -147,7 +147,7 @@ const RAD = Math.PI / 180
 const TAN = Math.tan(15 * RAD) // 30 derecelik görüş açısının yarısı
 const PAD = { top: 52, bottom: 68 }
 // Açılar: bitki, saksı ve stand çerçeveye tam sığar; üstteki ve alttaki düğmelerin altında kalmaz.
-function viewFor(kind, { box, potRadiusCm, liftCm, potHeightCm }, w, h, p) {
+export function viewFor(kind, { box, potRadiusCm, liftCm, potHeightCm }, w, h, p) {
   const base = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
   const pad = kind === 'dims' ? { top: base.top + 26, bottom: base.bottom + 34 } : base // ölçü etiketlerine yer
   const H = box.max[1]
