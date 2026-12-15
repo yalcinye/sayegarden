@@ -18,8 +18,8 @@ const SIGNS = [
 const STEPS = [
   ['Hazırlayın', 'Bir gün önce toprağı hafifçe nemlendirin: kök topu dağılmadan çıkar, kökler daha az zorlanır.'],
   ['Çıkarın', 'Saksıyı yan yatırın, gövdeden tutup bitkiyi kök topuyla birlikte nazikçe çekin.'],
-  ['Yerleştirin', 'Pamuk fitilin ucu toprağın içinde kalacak şekilde saksıya biraz toprak koyun. Bitkiyi ortalayın, kenarlarını taze toprakla doldurun.'],
-  ['Besleyin, sulayın, örtün', 'Besini toprağa karıştırın, üstten bir kez sulayın. En son pomzayı toprağın üstüne serin: toprağı örter, nemini korur. Hazneyi doldurun, gerisini saksı halleder.'],
+  ['Yerleştirin', 'İç saksının en altına drenaj için bir kat pomza serin; pamuk fitilin ucu pomzanın üstünde, toprağın içinde kalsın. Biraz toprak koyup bitkiyi ortalayın, kenarlarını taze toprakla doldurun.'],
+  ['Besleyin, sulayın, örtün', 'Besini toprağa karıştırın, üstten bir kez sulayın. En son, kalan pomzayı toprağın üstüne serin: toprağı örter, nemini korur. Hazneyi doldurun, gerisini saksı halleder.'],
 ]
 
 export default function Repot() {

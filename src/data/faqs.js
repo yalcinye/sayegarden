@@ -64,7 +64,7 @@ export const faqGroups = [
       main.where,
       { q: 'Siparişim ne zaman gelir?', a: `Hafta içi saat ${SAME_DAY_CUTOFF}’e kadar verilen siparişler aynı gün kargoya çıkar, çoğu şehre 1–3 iş gününde ulaşır. Bursa içindeki siparişleri aynı gün kendi ekibimizle teslim ediyoruz.` },
       { q: 'Bursa’da aynı gün teslimat var mı?', a: `Evet. Bursa içinde hafta içi saat ${SAME_DAY_CUTOFF}’e kadar verilen siparişleri aynı gün, kendi ekibimizle kapınıza getiriyoruz. Sepette teslimat seçeneği olarak “Bursa içi aynı gün”ü seçmeniz yeterli; ücreti kargoyla aynıdır.` },
-      { q: 'Bitkim büyüdü, saksısını değiştirebilir miyim?', a: 'Evet. [Saksı Değişim Paketi](/saksi-degisimi) ile bir boy büyük Saye saksısını, taze toprağı, üstüne serilecek pomza taşını ve besini birlikte gönderiyoruz. İsterseniz boşalan saksınız için yeni bir bitki de ekleyebilirsiniz.' },
+      { q: 'Bitkim büyüdü, saksısını değiştirebilir miyim?', a: 'Evet. [Saksı Değişim Paketi](/saksi-degisimi) ile bir boy büyük Saye saksısını, taze toprağı, pomza taşını (altta drenaj, üstte örtü için) ve besini birlikte gönderiyoruz. İsterseniz boşalan saksınız için yeni bir bitki de ekleyebilirsiniz.' },
       main.safe,
       { q: 'Teslimatta evde olmam gerekir mi?', a: 'Bitkiniz canlı olduğu için kutuda ne kadar az beklerse o kadar iyidir; teslimat günü evde olmanızı ya da teslim alacak birini ayarlamanızı öneririz.' },
       { q: 'Bitki garantiniz var mı?', a: 'Evet. Bitkiniz hasarlı gelirse ya da teslimattan sonraki 30 gün içinde solarsa fotoğrafını gönderin, ücretsiz yenisini yollayalım. Bitkiler canlıdır; küçük lekeler ya da yeni evine alışırken birkaç yaprak dökmesi bu kapsama girmez.' },

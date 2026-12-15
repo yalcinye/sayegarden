@@ -179,7 +179,7 @@ export const repotFrom = [
 export const repotContents = [
   'Bir boy büyük, kendi kendini sulayan Saye saksısı',
   'Taze, havalandırılmış bitki toprağı',
-  'Toprağın üstüne sermek için pomza taşı',
+  'Pomza taşı: en alta drenaj, en üste örtü için',
   '12 ay etkili, yavaş salınımlı bitki besini',
   'Adım adım saksı değiştirme kartı',
 ]
