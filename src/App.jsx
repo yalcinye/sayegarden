@@ -26,6 +26,7 @@ const PlantDoctor = lazy(() => import('./pages/PlantDoctor.jsx'))
 const MyPlants = lazy(() => import('./pages/MyPlants.jsx'))
 const Sets = lazy(() => import('./pages/Sets.jsx'))
 const GiftWizard = lazy(() => import('./pages/GiftWizard.jsx'))
+const Accessories = lazy(() => import('./pages/Accessories.jsx'))
 const Favorites = lazy(() => import('./pages/Favorites.jsx'))
 const prefetch = () => { pageShop(); pageProduct() }
 if (typeof window !== 'undefined') (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(prefetch)
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="/bitkilerim" element={<MyPlants />} />
           <Route path="/setler" element={<Sets />} />
           <Route path="/hediye-sihirbazi" element={<GiftWizard />} />
+          <Route path="/aksesuarlar" element={<Accessories />} />
           <Route path="/favoriler" element={<Favorites />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="*" element={<NotFound />} />

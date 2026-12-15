@@ -17,6 +17,7 @@ const links = [
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
   { to: '/hediye-sihirbazi', label: 'Hediye Sihirbazı' },
   { to: '/hediye-karti', label: 'Hediye Kartı' },
+  { to: '/aksesuarlar', label: 'Aksesuarlar' },
   { to: '/saksi-degisimi', label: 'Saksı Değişimi' },
   { to: '/bitkilerim', label: 'Bitkilerim' },
   { to: '/bakim', label: 'Bakım Kütüphanesi' },
@@ -39,6 +40,7 @@ const cats = [
   { to: '/setler', label: 'Setler' },
   { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Dostu' },
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
+  { to: '/aksesuarlar', label: 'Aksesuarlar' },
   { to: '/saksi-degisimi', label: 'Saksı Değişimi' },
   { to: '/bakim', label: 'Bakım' },
   { to: '/bitki-doktoru', label: 'Bitki Doktoru' },
@@ -96,12 +98,12 @@ export default function Header() {
           </div>
         </div>
         <nav aria-label="Kategoriler" className="border-t border-ink/5">
-          <ul className="no-scrollbar container-x flex gap-1.5 overflow-x-auto py-2 justify-[safe_center] lg:gap-0 2xl:gap-2">
+          <ul className="no-scrollbar mx-auto flex max-w-[1440px] gap-1.5 overflow-x-auto px-5 py-2 justify-[safe_center] lg:px-4 lg:gap-0 2xl:gap-2">
             {cats.map((c) => {
               const on = (['/bitki-doktoru', '/bitki-bulucu'].includes(c.to) && pathname === c.to) || pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to || (['/bakim', '/blog'].includes(c.to) && pathname.startsWith(`${c.to}/`))
               return (
                 <li key={c.to} className="shrink-0">
-                  <Link to={c.to} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-3 ${on ? 'bg-moss text-cream' : c.star ? 'bg-mint text-moss hover:bg-moss hover:text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.star && <span aria-hidden="true" className="text-brass">✦</span>}{c.label}</Link>
+                  <Link to={c.to} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-2.5 xl:px-3 ${on ? 'bg-moss text-cream' : c.star ? 'bg-mint text-moss hover:bg-moss hover:text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.star && <span aria-hidden="true" className="text-brass">✦</span>}{c.label}</Link>
                 </li>
               )
             })}

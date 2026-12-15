@@ -12,6 +12,8 @@ import DoctorBanner from '../components/DoctorBanner.jsx'
 import MyPlantsStrip from '../components/MyPlantsStrip.jsx'
 import SetCard from '../components/SetCard.jsx'
 import { buildSets } from '../data/sets.js'
+import AccessoryArt from '../components/AccessoryArt.jsx'
+import { accessories } from '../data/accessories.js'
 import PlantArt from '../components/PlantArt.jsx'
 import { img, stands, potColors, SAME_DAY_CUTOFF } from '../data/products.js'
 import { FREE_SHIPPING, tl } from '../cart.jsx'
@@ -132,6 +134,7 @@ export default function Home() {
     { label: 'Az ışık sever', to: '/bitkiler?kategori=az-isik', image: pic((p) => p.categories.includes('az-isik'), 'shade') },
     { label: 'Evcil dostu', to: '/bitkiler?kategori=evcil-dostu', image: pic((p) => p.categories.includes('evcil-dostu'), 'pet') },
     { label: 'Hediyelik', to: '/bitkiler?kategori=hediye', image: pic((p) => p.categories.includes('hediye'), 'gift') },
+    { label: 'Aksesuarlar', to: '/aksesuarlar', art: accessories[0] },
     { label: 'Saksı değişimi', to: '/saksi-degisimi', image: img('care', 300, 300) },
   ]
   return (
@@ -151,12 +154,14 @@ export default function Home() {
 
       <section className="container-x pt-12 lg:pt-16">
         <h2 className="section-title">Kategorilere göz atın</h2>
-        <ul className="no-scrollbar -mx-5 mt-7 flex gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:gap-5 lg:px-0">
+        <ul className="no-scrollbar -mx-5 mt-7 flex gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-9 lg:gap-5 lg:px-0">
           {cats.map((c) => (
             <li key={c.label} className="w-[84px] shrink-0 sm:w-28 lg:w-auto">
               <Link to={c.to} className="group block text-center">
                 <span className="block aspect-square overflow-hidden rounded-full bg-sand ring-1 ring-ink/10 transition group-hover:ring-2 group-hover:ring-moss">
-                  <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  {c.art
+                    ? <AccessoryArt item={c.art} option={c.art.options[2]} className="mx-auto mt-[7%] h-[84%] w-auto transition-transform duration-700 group-hover:scale-110" />
+                    : <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />}
                 </span>
                 <span className="mt-2.5 block font-ui text-[13px] font-medium leading-tight text-ink sm:text-sm">{c.label}</span>
               </Link>

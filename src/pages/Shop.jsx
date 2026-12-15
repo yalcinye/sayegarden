@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import GiftCardArt from '../components/GiftCardArt.jsx'
+import AccessoryArt from '../components/AccessoryArt.jsx'
+import { accessories } from '../data/accessories.js'
 import ProductCard from '../components/ProductCard.jsx'
 import { categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
@@ -36,6 +38,10 @@ export default function Shop() {
   }, [products, cat, size, sort, query, light])
   const [recent] = useState(recentIds)
   const seen = recent.map((id) => products.find((p) => p.id === id)).filter(Boolean).slice(0, 4)
+
+  // Aramada aksesuarlar da çıkar (toprak, taş, besin…)
+  const q = plain(query.trim())
+  const hits = q.length > 1 ? accessories.filter((a) => plain(`${a.name} ${a.keys}`).includes(q)) : []
 
   const title = categories.find((c) => c.id === cat)?.name || (size ? `${size} Bitkiler` : light ? LIGHTS.find(([id]) => id === light)[2] : 'Tüm Bitkiler')
   useTitle(title)
@@ -85,7 +91,7 @@ export default function Shop() {
       )}
 
       <div className="mt-8 flex items-center justify-between gap-4 font-ui text-sm">
-        <span className="text-ink/60">{loading ? '' : `${list.length} bitki`}</span>
+        <span className="text-ink/60">{loading || (!list.length && hits.length) ? '' : `${list.length} bitki`}</span>
         <label className="flex items-center gap-2">
           <span className="text-ink/60">Sırala:</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-md border border-ink/15 bg-transparent px-3 py-1.5 focus:outline-none">
@@ -94,11 +100,27 @@ export default function Shop() {
         </label>
       </div>
 
+      {hits.length > 0 && (
+        <div className="mt-6">
+          <h2 className="font-serif text-2xl">Aksesuarlar</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {hits.map((a) => (
+              <li key={a.slug}>
+                <Link to="/aksesuarlar" className="flex items-center gap-4 rounded-2xl bg-sand p-3 transition-colors hover:bg-mint">
+                  <AccessoryArt item={a} className="h-20 w-auto shrink-0" />
+                  <span><span className="block font-serif text-xl leading-tight">{a.name}</span><span className="mt-1 block font-ui text-sm text-ink/65">{a.options.filter((o) => o.liters).map((o) => o.label).join(', ') || 'İncele'}</span></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {loading ? (
         <p className="py-20 text-center font-ui text-ink/50">Bitkiler yükleniyor…</p>
       ) : failed && products.length === 0 ? (
         <div className="py-20 text-center"><p className="font-serif text-2xl">Bitkileri şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></div>
-      ) : list.length === 0 ? (
+      ) : list.length === 0 && hits.length > 0 ? null : list.length === 0 ? (
         <p className="py-20 text-center font-serif text-2xl text-ink/70">Bu seçime uyan bitki yok.</p>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">

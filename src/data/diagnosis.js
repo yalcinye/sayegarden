@@ -151,6 +151,7 @@ export const CAUSES = {
     check: 'Aynı toprakta bir yılı geçtiyse ve son aylarda besin almadıysa bu ihtimal güçlenir.',
     steps: ['Önce ışığın ve suyun yerinde olduğundan emin olun; sorun oradaysa besin çözüm olmaz.', 'Mart–eylül arasında sıvı besini önerilenin dörtte biri kadar sulandırıp iki ayda bir verin.', 'Kışın besin vermeyin, ilkbaharı bekleyin.', 'Toprağı iki yıldan eskiyse ilkbaharda yenileyin.'],
     time: 'Yeni yapraklar üç dört haftada daha koyu yeşil gelir. Sararan eski yapraklar düzelmez.',
+    link: ['Bitki besinini görün', '/aksesuarlar'],
   },
   demir: {
     title: 'Demiri alamıyor',
