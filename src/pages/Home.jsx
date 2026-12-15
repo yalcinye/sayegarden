@@ -130,12 +130,12 @@ export default function Home() {
   const cats = [
     { label: 'Tüm bitkiler', to: '/bitkiler', image: img('size-hepsi', 300, 300) },
     { label: 'Büyük bitkiler', to: '/bitkiler?boyut=Büyük', image: pic((p) => p.size === 'Büyük', 'size-buyuk') },
+    { label: 'Toprak ve bakım', to: '/toprak-ve-bakim', art: accessories[0] },
     { label: 'Orta boy', to: '/bitkiler?boyut=Orta', image: pic((p) => p.size === 'Orta', 'size-orta') },
     { label: 'Bakımı kolay', to: '/bitkiler?kategori=kolay', image: pic((p) => p.categories.includes('kolay') && p.size !== 'Büyük', 'care') },
     { label: 'Az ışık sever', to: '/bitkiler?kategori=az-isik', image: pic((p) => p.categories.includes('az-isik'), 'shade') },
     { label: 'Evcil dostu', to: '/bitkiler?kategori=evcil-dostu', image: pic((p) => p.categories.includes('evcil-dostu'), 'pet') },
     { label: 'Hediyelik', to: '/bitkiler?kategori=hediye', image: pic((p) => p.categories.includes('hediye'), 'gift') },
-    { label: 'Toprak ve bakım', to: '/toprak-ve-bakim', art: accessories[0] },
     { label: 'Saksı değişimi', to: '/saksi-degisimi', image: img('care', 300, 300) },
   ]
   return (
@@ -189,6 +189,32 @@ export default function Home() {
         </section>
       )}
 
+      <section className="container-x pb-14 pt-6 lg:pb-20 lg:pt-10">
+        <div className="grid items-end overflow-hidden rounded-3xl bg-gradient-to-br from-sand to-[#E2D8C6] md:grid-cols-[1.1fr_1fr]">
+          <div className="min-w-0 p-7 sm:p-10 lg:p-14">
+            <p className="eyebrow">Yeni kategori</p>
+            <h2 className="h-display mt-2 text-5xl lg:text-6xl">Toprak ve Bakım</h2>
+            <p className="mt-4 max-w-md font-ui leading-relaxed text-ink/75">Saye Plant özel toprağı, saksı taşları, bitki besini ve yaprak bakım seti. Bitki almadan da sipariş verebilirsiniz.</p>
+            <Link to="/toprak-ve-bakim" className="btn-primary mt-7">Kategoriyi gezin</Link>
+          </div>
+          <Link to="/toprak-ve-bakim" tabIndex={-1} aria-hidden="true" className="flex min-w-0 items-end justify-center px-3 pb-6 sm:pb-8 md:pr-10">
+            {[[1, 0, 'w-[25%]'], [0, 2, 'z-10 -mx-[3%] w-[39%]'], [2, 0, 'w-[25%]'], [4, 0, '-ml-[4%] w-[25%]']].map(([n, o, c]) => <AccessoryArt key={n} item={accessories[n]} option={accessories[n].options[o]} className={`relative h-auto shrink-0 ${c}`} />)}
+          </Link>
+        </div>
+        <ul className="no-scrollbar -mx-5 mt-7 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-6 lg:gap-4">
+          {accessories.map((a) => (
+            <li key={a.slug} className="w-[42%] shrink-0 snap-start sm:w-auto">
+              <Link to="/toprak-ve-bakim" className="group block">
+                <span className="flex aspect-[4/5] items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-sand to-[#E6DECF] pb-4"><AccessoryArt item={a} option={a.options[0]} className="h-[78%] w-auto transition-transform duration-700 group-hover:-translate-y-1" /></span>
+                <span className="mt-3 block font-serif text-xl leading-tight">{a.name}</span>
+                <span className="mt-1 block font-ui text-sm text-ink/70">{a.options[0].liters ? `${a.options.map((o) => o.liters).join(', ')} litre · ` : ''}{tl(a.options[0].price)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <LiterCalc className="mt-10" />
+      </section>
+
       <section className="container-x grid gap-4 pb-4 md:grid-cols-3 lg:gap-6">
         <Link to="/bitkiler" className="group relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-2xl bg-moss p-6 text-cream">
           <img src={img('shade', 900, 700)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-60 transition-transform duration-1000 group-hover:scale-105" />
@@ -220,22 +246,6 @@ export default function Home() {
         </section>
       )}
       <Shelf title="Bakımı kolay olanlar" to="/bitkiler?kategori=kolay" list={products.filter((p) => p.categories.includes('kolay') && p.size !== 'Büyük')} />
-
-      <section className="container-x pb-16 pt-12 lg:pb-24 lg:pt-16">
-        <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="section-title">Toprak ve bakım</h2><Link to="/toprak-ve-bakim" className="link-line">Tüm ürünler</Link></div>
-        <ul className="no-scrollbar -mx-5 mt-7 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-6 lg:gap-4">
-          {accessories.map((a) => (
-            <li key={a.slug} className="w-[42%] shrink-0 snap-start sm:w-auto">
-              <Link to="/toprak-ve-bakim" className="group block">
-                <span className="flex aspect-[4/5] items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-sand to-[#E6DECF] pb-4"><AccessoryArt item={a} option={a.options[0]} className="h-[78%] w-auto transition-transform duration-700 group-hover:-translate-y-1" /></span>
-                <span className="mt-3 block font-serif text-xl leading-tight">{a.name}</span>
-                <span className="mt-1 block font-ui text-sm text-ink/70">{a.options[0].liters ? `${a.options.map((o) => o.liters).join(', ')} litre · ` : ''}{tl(a.options[0].price)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <LiterCalc className="mt-10" />
-      </section>
 
       <section className="bg-moss text-cream">
         <div className="grid md:grid-cols-2">
