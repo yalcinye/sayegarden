@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
 import { STAND_LIFT_CM } from '../data/products.js'
 import { rng, mix, shape, plantKind, stemCount, plantHeightCm, PAL, KIND_PAL, GLOSS } from '../components/PlantArt.jsx'
 
@@ -42,14 +41,14 @@ function leafCanvas(sh, w, { dark, light, edge, edgeK = 0.72, veins = 'side', sl
     const gr = g.createLinearGradient(-half, 0, half, 0)
     gr.addColorStop(0, '#E9E6DA'); gr.addColorStop(0.5, '#FFFFFC'); gr.addColorStop(1, '#E2DFD2')
     g.fillStyle = gr; g.fill(path)
-    return c
+    return cutOut(g, c, sh, false, '#E9E6DA')
   }
   if (edge) {
     g.fillStyle = edge; g.fill(path)
     g.save(); g.scale(edgeK, 1)
   }
   const gr = g.createLinearGradient(-half, 0, half, 0)
-  const lo = mix(dark, '#000000', 0.1), hi = mix(dark, light, 0.85), mid = mix(dark, light, 0.45)
+  const lo = mix(dark, '#000000', 0.1), hi = mix(dark, light, 0.62), mid = mix(dark, light, 0.34)
   gr.addColorStop(0, lo); gr.addColorStop(0.38, hi); gr.addColorStop(0.5, mid); gr.addColorStop(0.62, hi); gr.addColorStop(1, lo)
   g.fillStyle = gr; g.fill(path)
   g.save(); g.clip(path)
@@ -89,7 +88,7 @@ function leafCanvas(sh, w, { dark, light, edge, edgeK = 0.72, veins = 'side', sl
       // Gerçek deve tabanı gibi: her yanda 4 yarık, kenarda geniş, orta damara doğru incelir, uca doğru eğik kıvrılır.
       const s = half / 57
       ;[-1, 1].forEach((d) => [0, 1, 2, 3].forEach((i) => {
-        const y0 = 16 + i * 18 + (d > 0 ? 5 : 0) + (r() - 0.5) * 4
+        const y0 = 16 + i * 18 + (d > 0 ? 5 : 0) + (r() - 0.5) * 2
         const x0 = d * (12 + r() * 4) * s, xe = d * 95 * s
         const rise = 20 + i * 3, wide = 6 + r() * 3
         g.beginPath()
@@ -100,7 +99,7 @@ function leafCanvas(sh, w, { dark, light, edge, edgeK = 0.72, veins = 'side', sl
         g.closePath(); g.fill()
       }))
       // orta damar yanında küçük oval delikler
-      ;[[-1, 30], [1, 46], [-1, 64]].forEach(([d, y]) => { g.beginPath(); g.ellipse(d * 24 * s, -y, 3.2 * s, 5.5, d * 0.5, 0, Math.PI * 2); g.fill() })
+      ;[[-1, 29], [1, 51.5], [-1, 65]].forEach(([d, y]) => { g.beginPath(); g.ellipse(d * 21 * s, -y, 2.8 * s, 3.8, d * 0.5, 0, Math.PI * 2); g.fill() })
     }
     if (notches) {
       for (let i = 0; i < 4; i++) {
@@ -108,37 +107,205 @@ function leafCanvas(sh, w, { dark, light, edge, edgeK = 0.72, veins = 'side', sl
         g.beginPath(); g.moveTo(d * half * 0.15, y); g.lineTo(d * half * 1.2, y - 5); g.lineTo(d * half * 1.2, y - 2); g.closePath(); g.fill()
       }
     }
+    if (slits) roundEdges(g, c)
     g.globalCompositeOperation = 'source-over'
   }
+  return cutOut(g, c, sh, slits || notches, edge || lo)
+}
+
+// Yarıkların kenardaki sivri köşelerini yuvarlar: saydamlık küçük ölçekte yumuşatılıp maske olarak geri uygulanır.
+function roundEdges(g, c) {
+  const w = Math.round(c.width / 4), h = Math.round(c.height / 4)
+  const m = document.createElement('canvas')
+  m.width = w; m.height = h
+  const x = m.getContext('2d', { willReadFrequently: true })
+  x.drawImage(c, 0, 0, w, h)
+  const img = x.getImageData(0, 0, w, h), R = 4
+  let a = new Float32Array(w * h)
+  for (let i = 0; i < a.length; i++) a[i] = img.data[i * 4 + 3]
+  for (const [dx, dy] of [[1, 0], [0, 1], [1, 0], [0, 1]]) {
+    const o = new Float32Array(w * h)
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      let s = 0
+      for (let k = -R; k <= R; k++) { const p = i + dx * k, q = j + dy * k; if (p >= 0 && q >= 0 && p < w && q < h) s += a[q * w + p] }
+      o[j * w + i] = s / (2 * R + 1)
+    }
+    a = o
+  }
+  for (let i = 0; i < a.length; i++) { img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = 0; img.data[i * 4 + 3] = Math.max(0, Math.min(255, (a[i] - 128) * 3 + 128)) }
+  x.putImageData(img, 0, 0)
+  g.save()
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  g.globalCompositeOperation = 'destination-in'
+  g.drawImage(m, 0, 0, c.width, c.height)
+  g.restore()
+}
+
+// Yaprağın dış hattı çizimden çıkarılır ve yaprak gerçekten o biçimde kesilir (saydamlık yok): kenarlar her ekranda pürüzsüz.
+// Tek parça yapraklar için satır satır genişlik; yarıklı ve loblu yapraklar için tam dış hat.
+function cutOut(g, c, sh, pierced, under) {
+  const outline = pierced || sh === 'heart' || sh === 'arrow'
+  const w = outline ? Math.round(c.width / 4) : 64, h = outline ? Math.round(c.height / 4) : 256
+  const m = document.createElement('canvas')
+  m.width = w; m.height = h
+  const x = m.getContext('2d', { willReadFrequently: true })
+  x.imageSmoothingQuality = 'high'
+  x.drawImage(c, 0, 0, w, h)
+  const px = x.getImageData(0, 0, w, h).data
+  const at = (i, j) => (i < 0 || j < 0 || i >= w || j >= h ? 0 : px[(j * w + i) * 4 + 3])
+  c.cut = outline ? { loops: trace(at, w, h) } : { rows: rowsOf(at, w, h) }
+  c.grids = new Map()
+  // Dokunun boş kalan yeri yaprak rengiyle dolar; küçülünce kenarda açık ya da koyu iz kalmaz.
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  g.globalAlpha = 1
+  g.globalCompositeOperation = 'destination-over'
+  g.fillStyle = under
+  g.fillRect(0, 0, c.width, c.height)
+  g.globalCompositeOperation = 'source-over'
   return c
+}
+function rowsOf(at, w, h) {
+  const rows = []
+  for (let j = 0; j < h; j++) {
+    let sum = 0
+    for (let i = 0; i < w; i++) sum += at(i, j)
+    rows.push(sum / 255 / w / 2) // yarım genişlik (uv)
+  }
+  const on = rows.map((v, j) => (v > 0.004 ? j : -1)).filter((j) => j >= 0)
+  return { half: rows, top: on[0], bottom: on[on.length - 1], h }
+}
+// Yürüyen kareler: 128 eşiğinde dış hat ve delikler, uv cinsinden kapalı halkalar
+function trace(at, w, h) {
+  const next = new Map()
+  const mix01 = (a, b) => (128 - a) / (b - a)
+  for (let j = -1; j < h; j++) for (let i = -1; i < w; i++) {
+    const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1)
+    const k = (a > 128 ? 1 : 0) | (b > 128 ? 2 : 0) | (c > 128 ? 4 : 0) | (d > 128 ? 8 : 0)
+    if (k === 0 || k === 15) continue
+    const T = [i + mix01(a, b), j, `h${i},${j}`], B = [i + mix01(d, c), j + 1, `h${i},${j + 1}`]
+    const Le = [i, j + mix01(a, d), `v${i},${j}`], Ri = [i + 1, j + mix01(b, c), `v${i + 1},${j}`]
+    const seg = { 1: [Le, T], 2: [T, Ri], 3: [Le, Ri], 4: [Ri, B], 5: [Le, T, Ri, B], 6: [T, B], 7: [Le, B], 8: [B, Le], 9: [B, T], 10: [T, Ri, B, Le], 11: [B, Ri], 12: [Ri, Le], 13: [Ri, T], 14: [T, Le] }[k]
+    for (let q = 0; q < seg.length; q += 2) next.set(seg[q][2], { p: seg[q], to: seg[q + 1][2] })
+  }
+  const loops = []
+  while (next.size) {
+    const start = next.keys().next().value
+    const pts = []
+    let key = start
+    while (next.has(key)) { const n = next.get(key); next.delete(key); pts.push([n.p[0], n.p[1]]); key = n.to }
+    if (pts.length > 10) {
+      const half = pts.length >> 1
+      const L = [...thin(pts.slice(0, half + 1), 0.45).slice(0, -1), ...thin([...pts.slice(half), pts[0]], 0.45).slice(0, -1)]
+      if (L.length > 3) loops.push(L.map(([x, y]) => new THREE.Vector2(Math.min(1, Math.max(0, (x + 0.5) / w)), Math.min(1, Math.max(0, 1 - (y + 0.5) / h)))))
+    }
+  }
+  return loops.sort((a, b) => Math.abs(THREE.ShapeUtils.area(b)) - Math.abs(THREE.ShapeUtils.area(a)))
+}
+// Düz giden noktaları atar (Douglas–Peucker)
+function thin(p, eps) {
+  if (p.length < 3) return p
+  const [ax, ay] = p[0], [bx, by] = p[p.length - 1], L = Math.hypot(bx - ax, by - ay) || 1e-6
+  let m = 0, at = 0
+  for (let i = 1; i < p.length - 1; i++) { const d = Math.abs((by - ay) * (p[i][0] - ax) - (bx - ax) * (p[i][1] - ay)) / L; if (d > m) { m = d; at = i } }
+  return m <= eps ? [p[0], p[p.length - 1]] : [...thin(p.slice(0, at + 1), eps).slice(0, -1), ...thin(p.slice(at), eps)]
+}
+// Düz yaprak ağı (uv + üçgenler); bükülebilmesi için enine ve boyuna bölünür. Yaprak başına değil, tür başına bir kez.
+function leafGrid(c, segX, segY) {
+  const key = `${segX}|${segY}`
+  if (c.grids.has(key)) return c.grids.get(key)
+  const uv = [], index = []
+  if (c.cut.rows) {
+    const { half, top, bottom, h } = c.cut.rows
+    for (let j = 0; j <= segY; j++) {
+      const y = bottom + ((top - bottom) * j) / segY
+      const r = half[Math.round(y)]
+      for (let i = 0; i <= segX; i++) uv.push(0.5 + r * ((2 * i) / segX - 1), 1 - (y + 0.5) / h)
+    }
+    const n = segX + 1
+    for (let j = 0; j < segY; j++) for (let i = 0; i < segX; i++) { const a = j * n + i; index.push(a, a + 1, a + n, a + 1, a + n + 1, a + n) }
+  } else {
+    const outer = []
+    for (const L of c.cut.loops) {
+      const into = outer.find((o) => inside(L[0], o.pts))
+      if (into) into.holes.push(L); else outer.push({ pts: L, holes: [] })
+    }
+    let tris = []
+    for (const o of outer) {
+      const all = [o.pts, ...o.holes].flat()
+      for (const t of THREE.ShapeUtils.triangulateShape(o.pts, o.holes)) tris.push(t.map((i) => [all[i].x, all[i].y]))
+    }
+    for (let i = 1; i < segX; i++) tris = slice(tris, 0, i / segX)
+    for (let j = 1; j < segY; j++) tris = slice(tris, 1, j / segY)
+    const ids = new Map()
+    for (const t of tris) {
+      if ((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1]) < 0) t.reverse()
+      for (const p of t) {
+        const k = `${p[0].toFixed(5)},${p[1].toFixed(5)}`
+        if (!ids.has(k)) { ids.set(k, uv.length / 2); uv.push(p[0], p[1]) }
+        index.push(ids.get(k))
+      }
+    }
+  }
+  const G = { uv: new Float32Array(uv), index }
+  c.grids.set(key, G)
+  return G
+}
+function inside(p, poly) {
+  let on = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j]
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) on = !on
+  }
+  return on
+}
+// Üçgenleri x ya da y = v çizgisinden böler
+function slice(tris, ax, v) {
+  const res = []
+  for (const t of tris) {
+    const lo = [], hi = []
+    for (let i = 0; i < 3; i++) {
+      const a = t[i], b = t[(i + 1) % 3], da = a[ax] - v, db = b[ax] - v
+      if (da <= 1e-7) lo.push(a)
+      if (da >= -1e-7) hi.push(a)
+      if ((da > 1e-7 && db < -1e-7) || (da < -1e-7 && db > 1e-7)) { const k = da / (da - db), p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; p[ax] = v; lo.push(p); hi.push(p) }
+    }
+    for (const q of [lo, hi]) for (let i = 2; i < q.length; i++) {
+      const A = q[0], B = q[i - 1], C = q[i]
+      if (Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])) > 1e-9) res.push([A, B, C])
+    }
+  }
+  return res
 }
 
 // Yaprak geometrisi: taban (0,0,0), uç +Y. Yüzey +Z'ye bakar. droop ucu aşağı büker, fold orta damardan katlar.
-function leafGeo(sh, w, len, { droop = 0.2, fold = 0.12, twist = 0, segX = 4, segY = 10 } = {}) {
-  const half = SPAN[sh](w), ymax = YMAX[sh]
+function leafGeo(canvas, sh, w, len, { droop = 0.2, fold = 0.12, twist = 0, segX = 4, segY = 12 } = {}) {
+  const half = SPAN[sh](w), ymax = YMAX[sh], span = ymax - YMIN
   const k = len / 100
-  const g = new THREE.PlaneGeometry(2 * half * k, (ymax - YMIN) * k, segX, segY)
-  g.translate(0, ((ymax - YMIN) / 2 - ymax) * k, 0)
-  const p = g.attributes.position
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i)
+  const { uv, index } = leafGrid(canvas, Math.max(2, segX), segY)
+  const p = new Float32Array((uv.length / 2) * 3)
+  for (let i = 0; i < uv.length / 2; i++) {
+    const x = (uv[i * 2] - 0.5) * 2 * half * k, y = (uv[i * 2 + 1] * span - ymax) * k
     const t = Math.max(0, y / len)
     const z = -droop * len * t * t + fold * Math.abs(x)
     const a = twist * t
-    p.setXYZ(i, x * Math.cos(a), y - droop * len * 0.25 * t * t * t, z + x * Math.sin(a))
+    p[i * 3] = x * Math.cos(a); p[i * 3 + 1] = y - droop * len * 0.25 * t * t * t; p[i * 3 + 2] = z + x * Math.sin(a)
   }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3))
+  g.setAttribute('uv', new THREE.BufferAttribute(uv.slice(), 2))
+  g.setIndex(index)
   g.computeVertexNormals()
   return g
 }
 
 // --- Bitkiyi kuran yardımcı: yaprak ve sapları malzemeye göre toplar, sonunda birleştirir.
 class Builder {
-  constructor(seed) { this.r = rng(seed); this.groups = new Map(); this.textures = new Map() }
-  add(mat, geo) { if (!this.groups.has(mat)) this.groups.set(mat, []); this.groups.get(mat).push(geo) }
+  constructor(seed) { this.r = rng(seed); this.c = rng(seed + 'ton'); this.groups = new Map(); this.textures = new Map() }
+  add(mat, geo, tint = [1, 1, 1], leaf = false) { geo.userData = { tint, leaf }; if (!this.groups.has(mat)) this.groups.set(mat, []); this.groups.get(mat).push(geo) }
   // Yaprağı p noktasına, d yönünde koy. Yüzü olabildiğince yukarı baksın.
   leaf(mat, p, d, len, sh, w, opts = {}) {
     d = d.clone().normalize()
-    const geo = leafGeo(sh, w, len, opts)
+    const geo = leafGeo(mat.map.image, sh, w, len, opts)
     let X = new THREE.Vector3().crossVectors(d, opts.normal || UP)
     if (X.lengthSq() < 0.01) X.set(Math.cos(opts.spin || 0), 0, Math.sin(opts.spin || 0))
     X.normalize()
@@ -147,7 +314,9 @@ class Builder {
     if (opts.roll) { const q = new THREE.Quaternion().setFromAxisAngle(d, opts.roll); X.applyQuaternion(q); Z.applyQuaternion(q) }
     const m = new THREE.Matrix4().makeBasis(X, d, Z).setPosition(p)
     geo.applyMatrix4(m)
-    this.add(mat, geo)
+    // Her yaprağın tonu biraz farklı: kimi koyu, kimi taze ve sarımsı
+    const v = 0.76 + this.c() * 0.34, warm = this.c() * 0.12
+    this.add(mat, geo, mat.name === 'flower' ? [1, 1, 1] : [v * (0.94 + warm), v, v * (1 - warm)], true)
   }
   tube(mat, pts, r0, r1 = r0, seg = 8) {
     const curve = new THREE.CatmullRomCurve3(pts)
@@ -170,9 +339,25 @@ class Builder {
   }
   mesh() {
     const root = new THREE.Group()
+    // Bitkinin içi ve dibi gölgede kalır, dışa ve yukarı doğru aydınlanır (köşe renkleriyle, çizim maliyeti yok).
+    let R = 1, H = 1
+    for (const geos of this.groups.values()) for (const g of geos) {
+      const p = g.attributes.position
+      for (let i = 0; i < p.count; i += 3) { R = Math.max(R, Math.hypot(p.getX(i), p.getZ(i))); H = Math.max(H, p.getY(i)) }
+    }
+    const sm = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t) }
     for (const [mat, geos] of this.groups) {
-      const clean = geos.map((g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n })
-      const m = new THREE.Mesh(mergeGeometries(clean), mat)
+      for (const g of geos) {
+        const { tint, leaf } = g.userData, p = g.attributes.position, uv = g.attributes.uv
+        const col = new Float32Array(p.count * 3)
+        for (let i = 0; i < p.count; i++) {
+          const rad = Math.hypot(p.getX(i), p.getZ(i)) / R, y = p.getY(i) / H
+          const ao = leaf ? (0.52 + 0.48 * sm(Math.max(rad * 1.25, y * 1.02))) * (0.72 + 0.28 * sm(uv.getY(i) / 0.3)) : 0.5 + 0.5 * sm(y * 2.2)
+          for (let k = 0; k < 3; k++) col[i * 3 + k] = Math.min(1, tint[k] * ao)
+        }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3))
+      }
+      const m = new THREE.Mesh(mergeGeometries(geos), mat)
       m.name = mat.name
       root.add(m)
     }
@@ -186,11 +371,50 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z)
 const out = (az, up = 0) => V(Math.cos(deg(az)), up, Math.sin(deg(az))).normalize()
 const side = (az) => V(-Math.sin(deg(az)), 0, Math.cos(deg(az)))
 
-function leafMat(name, canvas, rough) {
+// Yaprak kabartması: orta damar çöker, yan damarların arası hafifçe şişer.
+const bumpCache = new Map()
+function leafBump(veins) {
+  if (bumpCache.has(veins)) return bumpCache.get(veins)
+  const W = 128, H = 256
+  const hgt = (x, y) => {
+    const u = Math.abs((x / W) * 2 - 1), v = y / H
+    const mid = -1.6 * Math.exp(-((u / 0.05) ** 2))
+    if (veins === 'side') return mid + 1.15 * Math.sqrt(Math.abs(Math.sin(Math.PI * (v * 11.5 + u * 1.7))))
+    if (veins === 'mid') return mid + 0.25 * Math.sin(u * 26)
+    return 0.4 * Math.sin(u * 34) + 0.5 * Math.cos(u * 5)
+  }
+  const c = document.createElement('canvas')
+  c.width = W; c.height = H
+  const g = c.getContext('2d'), img = g.createImageData(W, H)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = hgt(x - 1, y) - hgt(x + 1, y), dy = hgt(x, y + 1) - hgt(x, y - 1)
+    const l = Math.hypot(dx, dy, 1), i = (y * W + x) * 4
+    img.data[i] = (dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255
+  }
+  g.putImageData(img, 0, 0)
+  const t = new THREE.CanvasTexture(c)
+  t.anisotropy = 4
+  bumpCache.set(veins, t)
+  return t
+}
+// Işığı geçiren yaprak: güneş arkadan vurunca sarı-yeşil parlar.
+const translucent = (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  #if NUM_DIR_LIGHTS > 0
+    float sayeBack = saturate( dot( - normal, directionalLights[ 0 ].direction ) * 0.85 + 0.15 );
+    reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1.25, 1.3, 0.5 ) * directionalLights[ 0 ].color * sayeBack * 0.15;
+  #endif`)
+}
+
+function leafMat(name, canvas, rough, veins) {
   const t = new THREE.CanvasTexture(canvas)
   t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 4
-  const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: rough, metalness: 0 })
+  t.anisotropy = 8
+  const m = new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: rough, metalness: 0, vertexColors: true })
+  if (veins) { m.normalMap = leafBump(veins); m.normalScale.setScalar(0.55) }
+  m.envMapIntensity = 0.55
+  m.onBeforeCompile = translucent
+  m.customProgramCacheKey = () => 'saye-yaprak'
   m.name = name
   return m
 }
@@ -199,16 +423,16 @@ const plain = (name, color, rough = 0.85) => { const m = new THREE.MeshStandardM
 // --- Türler (birim: çizimdeki birim; bitki tabanı 0) -------------------------------
 const S = {
   monstera(b, n, M) {
-    const count = 7 + n * 2
+    // Uzun saplar dışa kıvrılır; yapraklar yüzünü dışarı ve yukarı döner, uçları sarkar.
+    const count = 10 + n * 2
     for (let i = 0; i < count; i++) {
       const az = i * GOLD + b.r() * 20
-      const tilt = 6 + b.r() * 30
-      const len = 100 + b.r() * 300
-      const d = dir(az, tilt)
-      const end = along(V(0, 0, 0), d, len)
-      end.y += len * 0.04
-      b.tube(M.stem, [V(0, 0, 0), along(V(0, 0, 0), dir(az, tilt * 0.6), len * 0.5), end], 4.2, 2.8)
-      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az + (b.r() - 0.5) * 30, tilt + 38 + b.r() * 34), 185 + b.r() * 60, 'heart', 0.95, { droop: -0.1, fold: 0.1, segX: 6, segY: 12 })
+      const t = i / (count - 1) // 0: ortadaki uzun, 1: dıştaki kısa
+      const tilt = 5 + t * 36 + b.r() * 8
+      const len = 430 - t * 190 + b.r() * 50
+      const end = along(V(0, 0, 0), dir(az, tilt), len)
+      b.tube(M.stem, [V(0, 0, 0), along(V(0, 0, 0), dir(az, tilt * 0.45), len * 0.55), end], 4.6, 2.8, 10)
+      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az + (b.r() - 0.5) * 40, 96 + t * 14 + b.r() * 18), 180 + b.r() * 55, 'heart', 0.95, { droop: 0.16, fold: -0.1, segX: 8, segY: 12, normal: out(az, 0.75), roll: (b.r() - 0.5) * 0.5 })
     }
   },
   sansevieria(b, n, M) {
@@ -244,74 +468,75 @@ const S = {
   schefflera(b, n, M) {
     const trunks = 3 + n
     const umbrella = (p, az0, s) => {
-      for (let j = 0; j < 7; j++) b.leaf(j % 2 ? M.leaf : M.leaf2, p, dir(az0 + j * (360 / 7) + b.r() * 12, 62 + b.r() * 22), (60 + b.r() * 18) * s, 'lance', 0.36, { droop: 0.18, fold: 0.1, segY: 5 })
+      for (let j = 0; j < 8; j++) b.leaf(j % 2 ? M.leaf : M.leaf2, p, dir(az0 + j * 45 + b.r() * 10, 74 + b.r() * 22), (88 + b.r() * 22) * s, 'lance', 0.42, { droop: 0.22, fold: 0.1, segX: 2, segY: 6 })
     }
     for (let i = 0; i < trunks; i++) {
       const az = i * (360 / trunks) + b.r() * 30
-      const h = 560 + b.r() * 140
-      const base = V(Math.cos(deg(az)) * 8, 0, Math.sin(deg(az)) * 8)
-      const top = along(base, dir(az, 7 + b.r() * 5), h)
-      b.tube(M.trunk, [base, along(base, dir(az, 4), h * 0.5), top], 4.5, 2.5)
-      for (let j = 0; j < 5; j++) {
-        const t = 0.42 + j * 0.13
+      const h = 470 + b.r() * 190
+      const base = V(Math.cos(deg(az)) * 10, 0, Math.sin(deg(az)) * 10)
+      const top = along(base, dir(az, 6 + b.r() * 6), h)
+      b.tube(M.trunk, [base, along(base, dir(az, 4), h * 0.5), top], 5, 2.5)
+      for (let j = 0; j < 9; j++) {
+        const t = 0.26 + j * 0.082
         const bp = base.clone().lerp(top, t)
         const paz = az + j * GOLD
-        const ep = along(bp, dir(paz, 45 + b.r() * 25), 70 + b.r() * 40)
+        const ep = along(bp, dir(paz, 42 + b.r() * 20), 66 + b.r() * 36)
         b.tube(M.stem, [bp, ep], 1.6, 1.2, 2)
-        umbrella(ep, paz, 1)
+        umbrella(ep, paz, 0.95)
       }
       umbrella(top, az, 1.1)
     }
   },
   areca(b, n, M) {
-    const canes = 6 + n
+    const canes = 8 + n * 2
     for (let i = 0; i < canes; i++) {
       const az = i * GOLD
-      const rr = 4 + b.r() * 22
+      const rr = 4 + b.r() * 26
       const base = V(Math.cos(deg(az)) * rr, 0, Math.sin(deg(az)) * rr)
-      const h = 340 + b.r() * 220 - rr * 3
-      const top = along(base, dir(az, 4 + rr * 0.5), h)
-      b.tube(M.trunk, [base, top], 3.8, 2.4, 3)
-      for (let k = 0; k < 2; k++) {
-        const faz = az + (k ? 140 + b.r() * 80 : (b.r() - 0.5) * 40)
-        const reach = 200 + b.r() * 110
-        const out = V(Math.cos(deg(faz)), 0, Math.sin(deg(faz)))
-        const ctrl = top.clone().addScaledVector(out, reach * 0.35).add(V(0, 170 + b.r() * 80, 0))
-        const end = top.clone().addScaledVector(out, reach).add(V(0, -40 + b.r() * 130, 0))
+      const h = 250 + b.r() * 230 - rr * 3
+      const top = along(base, dir(az, 4 + rr * 0.55), h)
+      b.tube(M.trunk, [base, top], 4, 2.6, 3)
+      for (let k = 0; k < 3; k++) {
+        const faz = az + k * 120 + (b.r() - 0.5) * 60
+        const reach = 150 + b.r() * 110
+        const o = V(Math.cos(deg(faz)), 0, Math.sin(deg(faz)))
+        const ctrl = top.clone().addScaledVector(o, reach * 0.34).add(V(0, 190 + b.r() * 110, 0))
+        const end = top.clone().addScaledVector(o, reach).add(V(0, 10 + b.r() * 150, 0))
         const curve = new THREE.QuadraticBezierCurve3(top, ctrl, end)
-        b.tube(M.stem, curve.getPoints(8), 1.6, 0.6, 8)
-        for (let j = 1; j < 22; j++) {
-          const u = j / 22
+        b.tube(M.stem, curve.getPoints(8), 1.8, 0.6, 8)
+        for (let j = 3; j < 25; j++) {
+          const u = j / 25
           const p = curve.getPoint(u), T = curve.getTangent(u)
-          const L = (1 - Math.abs(u - 0.4)) * 92
+          const L = (1 - Math.abs(u - 0.42) * 0.95) * 118
           for (const s of [-1, 1]) {
-            const dd = T.clone().multiplyScalar(0.55).addScaledVector(side(faz), s * 0.8).add(V(0, -0.25, 0))
-            b.leaf(s > 0 ? M.leaf : M.leaf2, p, dd, L, 'lance', 0.09, { droop: 0.25, fold: 0.3, segX: 1, segY: 4 })
+            const dd = T.clone().multiplyScalar(0.62).addScaledVector(side(faz), s * 0.8).add(V(0, -0.2 - b.r() * 0.18, 0))
+            b.leaf(s > 0 ? M.leaf : M.leaf2, p, dd, L, 'lance', 0.12, { droop: 0.3, fold: 0.3, segX: 1, segY: 4 })
           }
         }
       }
     }
   },
   peace(b, n, M) {
-    const count = 14 + n * 3
+    const count = 24 + n * 4
     for (let i = 0; i < count; i++) {
       const az = i * GOLD
-      const tilt = 18 + b.r() * 45
-      const plen = 150 + b.r() * 120 - tilt
+      const t = i / count
+      const tilt = 10 + t * 48 + b.r() * 8
+      const plen = 215 - t * 120 + b.r() * 50
       const end = along(V(0, 0, 0), dir(az, tilt), plen)
-      b.tube(M.stem, [V(0, 0, 0), along(V(0, 0, 0), dir(az, tilt * 0.5), plen * 0.5), end], 1.8, 1.4, 4)
-      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az, tilt + 22 + b.r() * 15), 170 + b.r() * 60, 'lance', 0.36, { droop: 0.3, fold: 0.18 })
+      b.tube(M.stem, [V(0, 0, 0), along(V(0, 0, 0), dir(az, tilt * 0.5), plen * 0.5), end], 1.9, 1.4, 4)
+      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az, tilt + 16 + b.r() * 18), 175 + b.r() * 55, 'lance', 0.42, { droop: 0.42, fold: 0.16, segY: 12, normal: out(az, 1.1) })
     }
-    for (let i = 0; i < 2 + n; i++) {
-      const az = i * 140 + 30
-      const top = along(V(0, 0, 0), dir(az, 6 + b.r() * 12), 330 + b.r() * 70)
-      b.tube(M.stem, [V(0, 0, 0), top], 1.6, 1.4, 3)
-      b.leaf(M.flower, top.clone().add(V(0, -14, 0)), dir(az, 8), 110, 'lance', 0.56, { droop: -0.1, fold: 0.45, segY: 6, normal: out(az, 0.2) })
-      b.tube(M.spadix, [top.clone().add(V(0, -6, 0)), top.clone().add(V(0, 28, 0))], 2.6, 1.8, 2)
+    for (let i = 0; i < 3 + n; i++) {
+      const az = i * 130 + 30
+      const top = along(V(0, 0, 0), dir(az, 7 + b.r() * 13), 400 + b.r() * 70)
+      b.tube(M.stem, [V(0, 0, 0), top], 1.7, 1.4, 3)
+      b.leaf(M.flower, top.clone().add(V(0, -14, 0)), dir(az, 8), 118, 'lance', 0.6, { droop: -0.1, fold: 0.45, segY: 6, normal: out(az, 0.2) })
+      b.tube(M.spadix, [top.clone().add(V(0, -6, 0)).addScaledVector(out(az), 5), top.clone().add(V(0, 46, 0)).addScaledVector(out(az), 10)], 4.2, 3, 2)
     }
   },
-  yucca(b, n, M) { trunked(b, n, M, 470, 34, 16, (p) => rosette(b, M, p, 26, 170, 0.09, 110)) },
-  marginata(b, n, M) { trunked(b, n, M, 560, 24, 5.5, (p) => rosette(b, M, p, 34, 150, 0.065, 125), true) },
+  yucca(b, n, M) { trunked(b, n, M, 470, 34, 16, (p) => rosette(b, M, p, 48, 190, 0.1, 125)) },
+  marginata(b, n, M) { trunked(b, n, M, 560, 24, 5.5, (p) => rosette(b, M, p, 64, 165, 0.075, 135), true) },
   compacta(b, n, M) {
     trunked(b, n, M, 540, 30, 7, (top, base) => {
       for (let j = 0; j < 64; j++) {
@@ -322,11 +547,13 @@ const S = {
     })
   },
   pothos(b, n, M) {
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 52; i++) {
       const az = i * GOLD
-      const tilt = 15 + b.r() * 70
-      const p = along(V(0, 0, 0), dir(az, tilt), 40 + b.r() * 120 - tilt * 0.5)
-      b.leaf(i % 2 ? M.leaf : M.leaf2, p, dir(az, Math.min(150, tilt + 60 + b.r() * 20)), 75 + b.r() * 25, 'heart', 0.78, { droop: -0.08, fold: 0.1, segY: 6 })
+      const t = i / 52
+      const tilt = 8 + t * 74
+      const p = along(V(0, 0, 0), dir(az, tilt), 175 - t * 85 + b.r() * 30)
+      b.tube(M.stem, [V(0, 0, 0), along(V(0, 0, 0), dir(az, tilt * 0.6), p.length() * 0.6), p], 1.5, 1.1, 4)
+      b.leaf(i % 2 ? M.leaf : M.leaf2, p, dir(az + (b.r() - 0.5) * 50, 80 + t * 45 + b.r() * 16), 80 + b.r() * 32, 'heart', 0.78, { droop: 0.14, fold: -0.12, segY: 7, normal: out(az, 0.8), roll: (b.r() - 0.5) * 0.6 })
     }
   },
   strelitzia(b, n, M) {
@@ -338,18 +565,19 @@ const S = {
       const base = V(Math.cos(deg(az)) * 6, 0, Math.sin(deg(az)) * 6)
       const end = along(base, dir(az, tilt), len)
       b.tube(M.stem, [base, along(base, dir(az, tilt * 0.6), len * 0.55), end], 3.5, 2.2, 6)
-      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az, tilt + 12 + b.r() * 14), 175 + b.r() * 55, 'lance', 0.42, { droop: 0.12, fold: 0.2, twist: (b.r() - 0.5) * 0.5 })
+      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az, tilt + 12 + b.r() * 14), 235 + b.r() * 70, 'lance', 0.5, { droop: 0.14, fold: 0.16, segX: 6, segY: 12, normal: out(az, 0.5), twist: (b.r() - 0.5) * 0.5 })
     }
   },
   alocasia(b, n, M) {
-    const count = 5 + n * 2
+    const count = 7 + n * 2
     for (let i = 0; i < count; i++) {
       const az = i * GOLD
-      const tilt = 8 + b.r() * 34
-      const len = 370 + b.r() * 150 - tilt * 2
+      const t = i / (count - 1)
+      const tilt = 3 + t * 25 + b.r() * 5
+      const len = 480 - t * 210 + b.r() * 60
       const end = along(V(0, 0, 0), dir(az, tilt), len)
-      b.tube(M.stem, [V(0, 0, 0), along(V(0, 0, 0), dir(az, tilt * 0.4), len * 0.6), end], 4, 2.4, 6)
-      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az, Math.min(150, tilt + 80 + b.r() * 30)), 180 + b.r() * 40, 'arrow', 0.82, { droop: -0.1, fold: 0.1 })
+      b.tube(M.stem, [V(0, 0, 0), along(V(0, 0, 0), dir(az, tilt * 0.4), len * 0.6), end], 5, 2.6, 8)
+      b.leaf(i % 2 ? M.leaf : M.leaf2, end, dir(az, 116 + b.r() * 28), 240 + b.r() * 55, 'arrow', 0.82, { droop: 0.12, fold: -0.12, segX: 8, segY: 12, normal: out(az, 0.6), roll: (b.r() - 0.5) * 0.4 })
     }
   },
   lyrata(b, n, M) {
@@ -378,11 +606,12 @@ const S = {
       b.tube(M.trunk, pts, 7, 5, 16)
     }
     const top = V(0, h, 0)
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 17; i++) {
       const az = i * GOLD
-      const end = along(top, dir(az, 40 + b.r() * 40), 190 + b.r() * 90)
+      const t = i / 16
+      const end = along(top, dir(az, 10 + t * 78 + b.r() * 8), 235 - t * 70 + b.r() * 50)
       b.tube(M.stem, [top, along(top, dir(az, 25), 80), end], 1.5, 1.1, 4)
-      for (let j = 0; j < 5; j++) b.leaf(j % 2 ? M.leaf : M.leaf2, end, dir(az - 64 + j * 32, 78 + b.r() * 14), 104 + b.r() * 26, 'lance', 0.36, { droop: 0.18, fold: 0.1, segY: 6 })
+      for (let j = 0; j < 6; j++) b.leaf(j % 2 ? M.leaf : M.leaf2, end, dir(az + j * 60, 82 + b.r() * 22), 132 + b.r() * 34, 'lance', 0.4, { droop: 0.24, fold: 0.1, segX: 2, segY: 7 })
     }
   },
 }
@@ -402,30 +631,31 @@ function rosette(b, M, p, count, len, w, maxTilt) {
   for (let j = 0; j < count; j++) {
     const tilt = (maxTilt * (j + 0.5)) / count + (b.r() - 0.5) * 10
     const l = len * (0.65 + 0.35 * Math.cos(deg(tilt * 0.6))) * (0.85 + b.r() * 0.3)
-    b.leaf(j % 3 ? M.leaf : M.leaf2, p, dir(j * GOLD, tilt), l, 'sword', w, { droop: 0.05 + tilt / 600, fold: 0.3, segX: 1, segY: 6, spin: deg(j * GOLD) })
+    b.leaf(j % 3 ? M.leaf : M.leaf2, p, dir(j * GOLD, tilt), l, 'sword', w, { droop: 0.06 + tilt / 420, fold: 0.3, segX: 1, segY: 6, spin: deg(j * GOLD) })
   }
 }
 
 // Türe göre malzemeler
 function materials(kind, seed) {
   const [dark, light] = PAL[KIND_PAL[kind]]
-  const rough = 0.86 - (GLOSS[kind] || 0.3) * 0.26
-  const L = (sh, w, o = {}) => [leafMat('leaf', leafCanvas(sh, w, { dark, light, seed, ...o }), rough), leafMat('leaf2', leafCanvas(sh, w, { dark: mix(dark, '#000000', 0.1), light: mix(dark, light, 0.75), seed: seed + 'b', ...o }), rough)]
+  const rough = 0.8 - (GLOSS[kind] || 0.3) * 0.28
+  const L = (sh, w, o = {}) => [leafMat('leaf', leafCanvas(sh, w, { dark, light, seed, ...o }), rough, o.veins || 'side'), leafMat('leaf2', leafCanvas(sh, w, { dark: mix(dark, '#000000', 0.1), light: mix(dark, light, 0.75), seed: seed + 'b', ...o }), rough, o.veins || 'side')]
   const spec = {
     monstera: ['heart', 0.95, { slits: true }], sansevieria: ['sword', 0.15, { edge: '#C9B75A', edgeK: 0.82, bands: true, veins: 'none' }],
     zamia: ['lance', 0.42, { veins: 'mid' }], schefflera: ['lance', 0.36, { veins: 'mid' }], areca: ['lance', 0.09, { veins: 'mid' }],
-    peace: ['lance', 0.36], yucca: ['sword', 0.09, { veins: 'mid' }], marginata: ['sword', 0.065, { edge: '#8E3F3A', edgeK: 0.7, veins: 'none' }],
+    peace: ['lance', 0.36], yucca: ['sword', 0.09, { veins: 'mid' }], marginata: ['sword', 0.065, { edge: '#8A4A40', edgeK: 0.84, veins: 'none' }],
     compacta: ['lance', 0.24, { veins: 'mid' }], pothos: ['heart', 0.78, { variegate: true }], strelitzia: ['lance', 0.42, { notches: true }],
     alocasia: ['arrow', 0.82], lyrata: ['fiddle', 0.78], pachira: ['lance', 0.36],
   }[kind]
   const [leaf, leaf2] = L(...spec)
   const brown = { yucca: '#9C8460', marginata: '#8C8270', compacta: '#7D7458', lyrata: '#857553', pachira: '#8A7A58', schefflera: '#6B6E3F', areca: '#A9A94F' }[kind] || '#4E7B3C'
+  const vc = (m) => { m.vertexColors = true; return m }
   return {
     leaf, leaf2,
-    stem: plain('stem', { areca: '#9AA84A', schefflera: '#6E8A45', pachira: '#6B8A45' }[kind] || mix(dark, light, 0.55), 0.7),
-    trunk: plain('trunk', brown, 0.95),
+    stem: vc(plain('stem', { areca: '#9AA84A', schefflera: '#6E8A45', pachira: '#6B8A45' }[kind] || mix(dark, light, 0.55), 0.6)),
+    trunk: vc(plain('trunk', brown, 0.95)),
     flower: leafMat('flower', leafCanvas('lance', 0.5, { white: true, dark, light }), 0.5),
-    spadix: plain('spadix', '#E8DFA8', 0.9),
+    spadix: vc(plain('spadix', '#E8DFA8', 0.9)),
   }
 }
 
@@ -445,8 +675,10 @@ export function potDims(size) {
   return { r, h, t, rb: r * 0.93, hs: h * 0.36, rl, ri: rl - 0.85, soil: h - 3.4 }
 }
 
-// Mat seramik dokusu: ince taneli normal haritası (her çizimde yeniden üretilir; atılınca birlikte gider).
+// Mat seramik dokusu: ince taneli normal haritası (bir kez üretilir, hep aynısı kullanılır).
+let grain = null
 function grainNormal(strength = 3) {
+  if (grain) return grain
   const N = 256
   let hg = new Float32Array(N * N).map(() => Math.random())
   for (let k = 0; k < 2; k++) {
@@ -471,7 +703,8 @@ function grainNormal(strength = 3) {
   g.putImageData(img, 0, 0)
   const t = new THREE.CanvasTexture(c)
   t.wrapS = t.wrapT = THREE.RepeatWrapping
-  return t
+  t.repeat.set(12, 7)
+  return (grain = t)
 }
 
 function soilTexture(seed) {
@@ -511,7 +744,6 @@ function potMesh(size, color, seed) {
   const { r, h, t, rb, hs, rl, ri, soil } = potDims(size)
   const P = (pts) => pts.map(([x, y]) => new THREE.Vector2(x, y))
   const potMat = new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, normalMap: grainNormal(), normalScale: new THREE.Vector2(0.45, 0.45) })
-  potMat.normalMap.repeat.set(12, 7)
   potMat.name = 'pot'
   const g = new THREE.Group()
   const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; g.add(m); return m }
@@ -613,13 +845,18 @@ function vines(M, size, scale, seed) {
   return b.mesh()
 }
 
-// Ürün → three.js sahnesi (metre). Saksının (ya da standın) tabanı (0,0,0).
-// opts: { stand: ahşap rengi (hex) | '', stone: taş rengi (hex) | '' }
-export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = '' } = {}) {
+// Parçalar bir kez üretilir: aynı bitkinin rengi, standı ya da taşı değişince yeniden hesap yapılmaz.
+const cache = new Map()
+const once = (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key) }
+const plants = new Map()
+function plantParts(product) {
   const kind = plantKind(product)
   const size = product?.size === 'Büyük' ? 'Büyük' : 'Orta'
   const n = stemCount(product)
   const seed = (product?.slug || product?.name || kind) + kind
+  const key = `${seed}|${size}|${n}`
+  let P = plants.get(key)
+  if (P) { plants.delete(key); plants.set(key, P); return P }
   const M = materials(kind, seed)
   const b = new Builder(seed)
   S[kind](b, n, M)
@@ -629,16 +866,59 @@ export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = 
   const scale = (plantHeightCm(product) - D.soil) / Math.max(1, pbox.max.y)
   plant.scale.setScalar(scale)
   plant.position.y = D.soil
+  P = { kind, size, seed, D, plant, vines: kind === 'pothos' ? vines(M, size, scale, seed) : null }
+  plants.set(key, P)
+  if (plants.size > 8) { // en eski bitkiyi bırak
+    const [k, old] = plants.entries().next().value
+    plants.delete(k)
+    for (const g of [old.plant, old.vines]) g?.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose() } })
+  }
+  return P
+}
+export const prepare = (product) => { plantParts(product) }
+
+// Stüdyo ortamı: tepede geniş yumuşak ışık, solda pencere, sağda zayıf yansıtıcı. Yapraklara ve sırlı saksıya gerçek parlama verir.
+export function studioEnv(renderer) {
+  const s = new THREE.Scene()
+  const c = document.createElement('canvas')
+  c.width = 8; c.height = 128
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128)
+  gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(0.5, '#D6D5D0'); gr.addColorStop(0.56, '#A3A099'); gr.addColorStop(1, '#86827A')
+  g.fillStyle = gr; g.fillRect(0, 0, 8, 128)
+  const sky = new THREE.CanvasTexture(c)
+  sky.colorSpace = THREE.SRGBColorSpace
+  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); s.add(m); return m }
+  add(new THREE.SphereGeometry(10, 24, 16), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide }))
+  const box = (w, h, power, p, tint = '#FFFFFF') => {
+    const m = add(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(power), side: THREE.DoubleSide }))
+    m.position.set(...p); m.lookAt(0, 0, 0)
+  }
+  box(5, 5, 5, [0, 7, 1]); box(3.2, 5, 7, [-6, 3, 3], '#FFFAF2'); box(2.5, 4, 2.4, [6, 2, 2], '#EAF2FF'); box(4, 2, 2.2, [1, 3, -7])
+  const pm = new THREE.PMREMGenerator(renderer)
+  const t = pm.fromScene(s, 0.03).texture
+  pm.dispose()
+  s.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose() } })
+  sky.dispose()
+  return t
+}
+
+// Ürün → three.js sahnesi (metre). Saksının (ya da standın) tabanı (0,0,0).
+// opts: { stand: ahşap rengi (hex) | '', stone: taş rengi (hex) | '' }
+export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = '' } = {}) {
+  const { kind, size, D, plant, vines: hang } = plantParts(product)
   const pot = new THREE.Group()
-  pot.add(potMesh(size, potColor, seed), plant)
-  if (kind === 'pothos') pot.add(vines(M, size, scale, seed))
-  if (stone) pot.add(stonesMesh(D, stone, seed))
+  pot.name = 'pot-group'
+  pot.add(once(`pot|${size}|${potColor}`, () => potMesh(size, potColor, 'saye')).clone(), plant.clone())
+  if (hang) pot.add(hang.clone())
+  if (stone) pot.add(once(`tas|${size}|${stone}`, () => stonesMesh(D, stone, 'saye')).clone())
   const root = new THREE.Group()
   root.add(pot)
   let lift = 0, w = 0
   if (stand) {
-    const st = standMesh(D, stand)
-    root.add(st.group)
+    const st = once(`stand|${size}|${stand}`, () => standMesh(D, stand))
+    const sg = st.group.clone()
+    sg.name = 'stand-group'
+    root.add(sg)
     lift = st.lift; w = st.w
     pot.position.y = lift
   }
@@ -668,29 +948,27 @@ export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = 
 }
 
 export async function plantGLB(product, potColor, opts) {
+  const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js')
   const scene = new THREE.Scene()
   const root = buildPlant(product, potColor, opts)
+  // Telefondaki canlı görünüm dosyası küçük kalsın: ince kabartmalar gönderilmez
+  root.traverse((o) => { if (o.isMesh && o.material.normalMap) { o.material = o.material.clone(); o.material.normalMap = null } })
   scene.add(root)
-  const buf = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 1024 })
-  scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose() } })
+  const buf = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 512 })
   return { blob: new Blob([buf], { type: 'model/gltf-binary' }), info: root.userData }
 }
 
 // Fotoğraf modu için: bitkinin seçilen açıdan, şeffaf zeminli resmi.
 // Döner: { canvas, footY } — footY, saksı tabanının merkezinin resimdeki dikey yeri (0–1).
-let renderer = null
+let renderer = null, env = null
 export function renderSprite(product, potColor, azimuth = 0, px = 900, opts) {
   const root = buildPlant(product, potColor, opts)
   root.rotation.y = deg(azimuth)
   const scene = new THREE.Scene()
   scene.add(root)
-  scene.add(new THREE.HemisphereLight('#FFFDF5', '#8A8470', 1.7))
-  const sun = new THREE.DirectionalLight('#FFF6E8', 2.8)
+  const sun = new THREE.DirectionalLight('#FFFAF2', 2.2)
   sun.position.set(-1.5, 2.5, 2)
   scene.add(sun)
-  const fill = new THREE.DirectionalLight('#E8F0FF', 0.6)
-  fill.position.set(2, 1, 1)
-  scene.add(fill)
   const box = new THREE.Box3().setFromObject(root)
   const size = box.getSize(new THREE.Vector3())
   const elev = deg(8)
@@ -710,9 +988,12 @@ export function renderSprite(product, potColor, azimuth = 0, px = 900, opts) {
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.05
+    renderer.toneMapping = THREE.NeutralToneMapping
+    renderer.toneMappingExposure = 1.04
+    env = studioEnv(renderer)
   }
+  scene.environment = env
+  scene.environmentIntensity = 0.85
   renderer.setPixelRatio(1)
   renderer.setSize(W, H, false)
   renderer.setClearColor(0x000000, 0)
@@ -724,7 +1005,5 @@ export function renderSprite(product, potColor, azimuth = 0, px = 900, opts) {
   const footY = (cam.top - foot.y) / (cam.top - cam.bottom)
   const footX = (foot.x - cam.left) / (cam.right - cam.left)
   const topY = (cam.top - V(0, box.max.y, 0).applyMatrix4(cam.matrixWorldInverse).y) / (cam.top - cam.bottom)
-  const totalCm = root.userData.totalCm
-  scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose() } })
   return { canvas: out, footX, footY, topY, heightCm: root.userData.totalCm }
 }

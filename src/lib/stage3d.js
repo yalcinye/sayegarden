@@ -1,0 +1,264 @@
+import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { buildPlant, studioEnv } from './plant3d.js'
+
+// Ürün sayfasındaki canlı 3B sahne. Tek bir tuval vardır; galeri, tam ekran ve "Odanızda görün" aynı tuvali paylaşır.
+// Bitki bir kez kurulur; saksı, stand ve taş değişince yalnızca o parça değişir. Yalnızca gerektiğinde çizim yapılır.
+
+const FOV = 30
+const ease = (t) => 1 - (1 - t) ** 3
+const narrow = () => window.innerWidth < 768
+
+// Saksının altındaki yumuşak temas gölgesi
+function contactTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  gr.addColorStop(0, 'rgba(40,28,16,.62)'); gr.addColorStop(0.42, 'rgba(40,28,16,.46)'); gr.addColorStop(0.7, 'rgba(40,28,16,.12)'); gr.addColorStop(1, 'rgba(40,28,16,0)')
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+class Stage {
+  constructor() {
+    const canvas = document.createElement('canvas')
+    canvas.style.cssText = 'display:block;width:100%;height:100%;outline:none;cursor:grab'
+    this.canvas = canvas
+    const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
+    r.outputColorSpace = THREE.SRGBColorSpace
+    r.toneMapping = THREE.NeutralToneMapping
+    r.toneMappingExposure = 1.04
+    r.shadowMap.enabled = true
+    r.shadowMap.type = THREE.PCFShadowMap
+    r.shadowMap.autoUpdate = false
+    this.renderer = r
+    this.ratio = Math.min(window.devicePixelRatio || 1, 2)
+    r.setPixelRatio(this.ratio)
+
+    const scene = new THREE.Scene()
+    scene.environment = studioEnv(r)
+    scene.environmentIntensity = 1
+    this.scene = scene
+    // Pencereden gelen güneş: sol üstten, hafif sıcak
+    const sun = new THREE.DirectionalLight('#FFFAF2', 2.3)
+    sun.castShadow = true
+    sun.shadow.mapSize.setScalar(narrow() ? 1024 : 2048)
+    sun.shadow.bias = -0.0006
+    sun.shadow.normalBias = 0.006
+    sun.shadow.radius = 9
+    scene.add(sun, sun.target)
+    this.sun = sun
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: '#3A2A18', opacity: 0.13 }))
+    floor.receiveShadow = true
+    const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: contactTexture(), transparent: true, depthWrite: false, toneMapped: false }))
+    contact.position.y = 0.0015
+    contact.renderOrder = 1
+    this.contact = contact
+    scene.add(floor, contact)
+
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 30)
+    // Sayfa içindeyken fare tekerleği sayfayı kaydırır; yakınlaştırma yalnızca tam ekranda (telefonda iki parmakla her yerde)
+    canvas.addEventListener('wheel', (e) => { if (!this.free && !e.ctrlKey) e.stopImmediatePropagation() }, { capture: true, passive: true })
+    const c = new OrbitControls(this.camera, canvas)
+    c.enablePan = false
+    c.enableDamping = true
+    c.dampingFactor = 0.09
+    c.rotateSpeed = 0.75
+    c.minPolarAngle = 0.3
+    c.maxPolarAngle = 1.56
+    c.addEventListener('start', () => { this.tween = null; this.spinning = false; canvas.style.cursor = 'grabbing'; this.onGrab?.() })
+    c.addEventListener('end', () => { canvas.style.cursor = 'grab' })
+    c.addEventListener('change', () => this.wake())
+    this.controls = c
+
+    this.ro = new ResizeObserver(() => this.resize())
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault())
+    canvas.addEventListener('webglcontextrestored', () => { this.scene.environment = studioEnv(r); r.shadowMap.needsUpdate = true; this.wake() })
+    this.slow = 0
+    this.loop = this.loop.bind(this)
+  }
+
+  attach(host, { free = false, onFrame, onGrab, onResize } = {}) {
+    if (this.host && this.host !== host) this.ro.unobserve(this.host)
+    this.host = host
+    this.free = free
+    this.onFrame = onFrame
+    this.onGrab = onGrab
+    this.onResize = onResize
+    host.appendChild(this.canvas)
+    this.canvas.style.touchAction = free ? 'none' : 'pan-y'
+    this.ro.observe(host)
+    this.resize()
+  }
+
+  detach(host) {
+    if (this.host !== host) return
+    this.ro.unobserve(host)
+    this.canvas.remove()
+    this.host = this.onFrame = this.onGrab = this.onResize = null
+    this.spinning = false
+    cancelAnimationFrame(this.raf)
+    this.raf = 0
+  }
+
+  resize() {
+    if (!this.host) return
+    const w = this.host.clientWidth, h = this.host.clientHeight
+    if (!w || !h) return
+    if (w !== this.w || h !== this.h) {
+      this.w = w; this.h = h
+      this.renderer.setSize(w, h, false)
+      this.camera.aspect = w / h
+      this.camera.updateProjectionMatrix()
+      this.onResize?.()
+    }
+    this.draw()
+  }
+
+  // Ürünü ve seçimi sahneye koyar; ölçü bilgilerini döndürür.
+  show(product, potColor, opts) {
+    const key = `${product.id}|${product.size}|${potColor}|${opts.stand}|${opts.stone}`
+    if (key === this.key) return this.root.userData
+    const same = this.productId === product.id
+    const before = this.root?.userData.liftCm ?? 0
+    if (this.root) this.scene.remove(this.root)
+    const root = buildPlant(product, potColor, opts)
+    root.traverse((o) => { if (o.isMesh) { o.castShadow = o.name !== 'soil' && o.name !== 'notch'; o.receiveShadow = true } })
+    this.scene.add(root)
+    this.root = root
+    this.key = key
+    this.productId = product.id
+    const u = root.userData
+    // Stand eklenince bitki yumuşakça yükselir
+    const pot = root.getObjectByName('pot-group'), stand = root.getObjectByName('stand-group')
+    this.lift = same && this.placed && before !== u.liftCm ? { t0: performance.now(), from: before, to: u.liftCm, pot, stand } : null
+    this.contact.scale.setScalar((u.potRadiusCm / 100) * (u.liftCm ? 3.1 : 2.9))
+    this.contact.material.opacity = u.liftCm ? 0.6 : 0.95
+    const b = u.box, R = Math.max(...[b.min[0], b.max[0], b.min[2], b.max[2]].map(Math.abs)), H = b.max[1]
+    const s = this.sun, half = Math.hypot(R, H / 2) * 1.08
+    s.target.position.set(0, H / 2, 0)
+    s.position.set(-0.5, 1.35, 0.6).normalize().multiplyScalar(half + 2).add(s.target.position)
+    Object.assign(s.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 0.5, far: half * 2 + 4 })
+    s.shadow.camera.updateProjectionMatrix()
+    s.target.updateMatrixWorld()
+    this.renderer.shadowMap.needsUpdate = true
+    this.controls.minDistance = Math.max(0.35, H * 0.35)
+    this.controls.maxDistance = 12
+    this.wake()
+    return u
+  }
+
+  // İlk kare takılmadan gelsin diye ekran kartı programlarını önden derler (tarayıcıyı bekletmeden).
+  compile() {
+    if (this.compiledFor !== this.productId) {
+      this.compiledFor = this.productId
+      this.compiled = this.renderer.compileAsync(this.scene, this.camera).catch(() => {})
+    }
+    return this.compiled
+  }
+  async warm() {
+    await this.compile()
+    this.draw()
+  }
+  // Sayfa boştayken, daha ekranda değilken: küçük bir kare çizilir; dokular ve gölge de hazır olur.
+  async prewarm(product, potColor, opts) {
+    if (this.host) return
+    this.show(product, potColor, opts)
+    await this.compile()
+    if (this.host) return
+    if (!this.w) this.renderer.setSize(64, 64, false)
+    this.renderer.render(this.scene, this.camera)
+  }
+
+  // Kamerayı bir açıya götürür: { az, polar, r, target }
+  look({ az, polar, r, target }, instant = false) {
+    const to = { s: new THREE.Spherical(r, polar, az), t: new THREE.Vector3(...target) }
+    const c = this.controls
+    if (instant || !this.placed) {
+      this.placed = true
+      this.tween = null
+      c.target.copy(to.t)
+      this.camera.position.setFromSpherical(to.s).add(to.t)
+      c.update()
+      this.wake()
+      return
+    }
+    const from = { s: new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(c.target)), t: c.target.clone() }
+    let d = (to.s.theta - from.s.theta) % (Math.PI * 2)
+    if (d > Math.PI) d -= Math.PI * 2
+    if (d < -Math.PI) d += Math.PI * 2
+    this.tween = { from, to, d, t0: performance.now() }
+    this.wake()
+  }
+
+  spin(on) {
+    this.spinning = on
+    this.spinFrom = performance.now() + 1800
+    if (on) this.wake()
+  }
+
+  wake() { if (!this.raf && this.host) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop) } }
+
+  loop(now) {
+    this.raf = 0
+    if (!this.host) return
+    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000))
+    this.last = now
+    let busy = false
+    if (this.tween) {
+      const { from, to, d, t0 } = this.tween
+      const k = ease(Math.min(1, Math.max(0, now - t0) / 650))
+      const s = new THREE.Spherical(from.s.radius + (to.s.radius - from.s.radius) * k, from.s.phi + (to.s.phi - from.s.phi) * k, from.s.theta + d * k)
+      this.controls.target.lerpVectors(from.t, to.t, k)
+      this.camera.position.setFromSpherical(s).add(this.controls.target)
+      if (k >= 1) this.tween = null
+      busy = true
+    } else if (this.spinning && now > this.spinFrom) {
+      const v = Math.min(1, (now - this.spinFrom) / 900) * 0.24 * dt
+      this.camera.position.sub(this.controls.target).applyAxisAngle(this.camera.up, v).add(this.controls.target)
+    }
+    if (this.lift) {
+      const L = this.lift, k = ease(Math.min(1, Math.max(0, now - L.t0) / 420))
+      L.pot.position.y = L.from + (L.to - L.from) * k
+      if (L.stand) L.stand.scale.y = Math.max(0.02, k)
+      this.renderer.shadowMap.needsUpdate = true
+      if (k >= 1) this.lift = null
+      busy = true
+    }
+    if (this.spinning) busy = true
+    this.controls.update() // 'change' olayı gerekiyorsa yeni kare ister
+    const b = this.host.getBoundingClientRect()
+    if (b.bottom > 0 && b.top < window.innerHeight) {
+      this.draw()
+      // Cihaz zorlanıyorsa çözünürlüğü bir kademe düşür: akıcılık önce gelir
+      if (dt > 0.034) this.slow++; else this.slow = Math.max(0, this.slow - 0.5)
+      if (this.slow > 14 && this.ratio > 1) {
+        this.ratio = Math.max(1, this.ratio - 0.35)
+        this.renderer.setPixelRatio(this.ratio)
+        this.renderer.setSize(this.w, this.h, false)
+        this.slow = 0
+      }
+    }
+    if (busy) this.wake()
+  }
+
+  draw() {
+    if (!this.root || !this.w) return
+    this.renderer.render(this.scene, this.camera)
+    this.onFrame?.(this)
+  }
+
+  // Dünya noktası (m) → tuvaldeki piksel
+  project(p) {
+    const v = new THREE.Vector3(...p).project(this.camera)
+    return [((v.x + 1) / 2) * this.w, ((1 - v.y) / 2) * this.h]
+  }
+
+  faces(p, n) { return new THREE.Vector3(...n).dot(this.camera.position.clone().sub(new THREE.Vector3(...p))) > 0 }
+}
+
+let stage = null
+export const getStage = () => (stage ??= new Stage())

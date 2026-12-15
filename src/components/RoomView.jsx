@@ -15,6 +15,7 @@ import { plantName, guideFor } from '../lib/plants.js'
 // Fotoğraflar yalnızca tarayıcıda işlenir; hiçbir yere yüklenmez.
 
 const load3d = () => import('../lib/plant3d.js')
+const loadStage = () => import('../lib/stage3d.js')
 const loadViewer = () => import('@google/model-viewer')
 
 const sample = () => {
@@ -36,6 +37,7 @@ const I = {
   info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8h.01',
   ar: 'M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5', room: 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6',
 }
+const noop = () => {}
 const minBase = (sc) => Math.max(sc.floor || 0, sc.horizon + 0.04)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const cm = (n) => (n >= 100 ? `${(n / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} m` : `${n} cm`)
@@ -58,9 +60,10 @@ const spriteCache = new Map()
 export function sprite(product, pot, az, stand = '', stone = '') {
   const key = `${product.id}|${product.size}|${pot}|${az}|${stand}|${stone}`
   if (!spriteCache.has(key)) {
-    spriteCache.set(key, load3d().then(({ renderSprite }) => {
+    spriteCache.set(key, load3d().then(async ({ renderSprite }) => {
       const s = renderSprite(product, potHex(pot), az, 1000, opts3d(stand, stone))
-      return { url: s.canvas.toDataURL('image/png'), w: s.canvas.width, h: s.canvas.height, footY: s.footY, footX: s.footX, topY: s.topY, heightCm: s.heightCm }
+      const blob = await new Promise((ok) => s.canvas.toBlob(ok, 'image/png'))
+      return { url: URL.createObjectURL(blob), w: s.canvas.width, h: s.canvas.height, footY: s.footY, footX: s.footX, topY: s.topY, heightCm: s.heightCm }
     }))
   }
   return spriteCache.get(key)
@@ -138,103 +141,116 @@ function Placed({ item, sp, box, scene, selected, onDown }) {
 }
 
 // --- 3B görüntüleyici + canlı AR -------------------------------------------------
-// Stüdyo zemininde döner model; ölçü çizgileri, saksıyı tanıtan noktalar ve hazır açılar.
-const VIEWS = {
-  front: { orbit: '18deg 76deg auto', target: 'auto auto auto' },
-  top: { orbit: '30deg 28deg auto', target: 'auto auto auto' },
-}
-// Önden görünüm: bitki, saksı ve stand çerçeveye tam sığar; üstteki ve alttaki düğmelerin altında kalmaz.
-const frontView = ({ box, potRadiusCm }, el, p) => {
-  const w = el.clientWidth || 340, h = el.clientHeight || 420
+// Stüdyo ışığında döner model; ölçü çizgileri, saksıyı tanıtan noktalar ve hazır açılar. Sahne: lib/stage3d.js
+const RAD = Math.PI / 180
+const TAN = Math.tan(15 * RAD) // 30 derecelik görüş açısının yarısı
+const PAD = { top: 52, bottom: 68 }
+// Açılar: bitki, saksı ve stand çerçeveye tam sığar; üstteki ve alttaki düğmelerin altında kalmaz.
+function viewFor(kind, { box, potRadiusCm, liftCm, potHeightCm }, w, h, p) {
   const pad = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
   const H = box.max[1]
-  const R = Math.max(potRadiusCm / 100, ...[box.min[0], box.max[0], box.min[2], box.max[2]].map(Math.abs)) // model dönerken de sığsın
-  const t = Math.tan(Math.PI / 12) // 30 derecelik görüş açısının yarısı
+  const R = Math.max(potRadiusCm / 100, ...[box.min[0], box.max[0], box.min[2], box.max[2]].map(Math.abs)) // dönerken de sığsın
   const usable = Math.max(0.5, (h - pad.top - pad.bottom) / h)
-  const d = 0.35 * R + Math.max((H * 0.97 + R * 0.24) / (2 * t * usable), R / (t * (w / h) * 0.95))
-  const y = H / 2 - ((pad.bottom - pad.top) / 2) * ((2 * t * d) / h)
-  return { orbit: `18deg 76deg ${d.toFixed(2)}m`, target: `0m ${y.toFixed(3)}m 0m`, fov: '30deg' }
+  const shift = (d) => ((pad.bottom - pad.top) / 2) * ((2 * TAN * d) / h)
+  const wideFit = R / (TAN * (w / h) * 0.95)
+  if (kind === 'pot') return { az: 28 * RAD, polar: 68 * RAD, r: Math.max(0.6, (potRadiusCm * 5.6) / 100) * Math.max(1, (0.8 * h) / w), target: [0, (liftCm + potHeightCm * 0.62) / 100, 0] }
+  if (kind === 'dims') {
+    const W = box.max[0] - box.min[0]
+    const d = 0.3 * R + Math.max((H * 1.12) / (2 * TAN * usable), (W * 1.12 + 0.12) / (2 * TAN * (w / h) * 0.86))
+    return { az: 0, polar: 84 * RAD, r: d, target: [(box.min[0] + box.max[0]) / 2 - 0.04, H / 2 + 0.03 - shift(d), 0] }
+  }
+  if (kind === 'top') {
+    const d = 0.5 * R + Math.max((H * 0.6 + R * 1.9) / (2 * TAN * usable), wideFit)
+    return { az: 30 * RAD, polar: 34 * RAD, r: d, target: [0, H * 0.52, 0] }
+  }
+  const d = 0.35 * R + Math.max((H * 0.97 + R * 0.24) / (2 * TAN * usable), wideFit)
+  return { az: 18 * RAD, polar: 77 * RAD, r: d, target: [0, H / 2 - shift(d), 0] }
 }
-const PAD = { top: 52, bottom: 68 }
-const potView = (info) => ({
-  orbit: `28deg 70deg ${Math.max(0.6, (info.potRadiusCm * 5.6) / 100).toFixed(2)}m`,
-  target: `0m ${((info.liftCm + info.potHeightCm * 0.62) / 100).toFixed(3)}m 0m`,
-})
-// Ölçü görünümü: etiketler çerçeveye sığsın diye biraz geriden, tam önden.
-const dimsView = ({ box }) => {
-  const w = box.max[0] - box.min[0], h = box.max[1]
-  return { orbit: `0deg 82deg ${(Math.max(h * 1.25, w) * 2.9).toFixed(2)}m`, target: `${((box.min[0] + box.max[0]) / 2 - 0.04).toFixed(3)}m ${(h * 0.5).toFixed(3)}m 0m` }
-}
-const vec = (a) => a.map((v) => `${v.toFixed(4)}m`).join(' ')
 
-export function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStatus, id = 'saye-3d', pad = PAD }) {
-  const mv = useRef(null)
+// Sayfa boştayken 3B parçaları önden hazırlar; müşteri dokununca beklemez.
+export function preload3d(product) {
+  if (navigator.connection?.saveData) return () => {}
+  let live = true
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60))
+  const t = setTimeout(() => {
+    Promise.all([loadStage(), load3d()]).then(([{ getStage }, { prepare }]) => idle(() => { if (!live) return; prepare(product); idle(() => { if (live) getStage().prewarm(product, potHex(potColors[0].id), opts3d(stands[0].id, stones[0].id)) }) })).catch(() => {})
+  }, 900)
+  return () => { live = false; clearTimeout(t) }
+}
+
+export function Viewer3D({ product, cfg, view, setView, dims, tour, onStatus, id = 'saye-3d-view', pad = PAD, free = false }) {
+  const host = useRef(null)
+  const over = useRef(null)
   const svg = useRef(null)
-  const [model, setModel] = useState(null) // { url, info }
+  const stage = useRef(null)
+  const [info, setInfo] = useState(null)
   const [ready, setReady] = useState(false)
-  const [busy, setBusy] = useState(true)
   const [spot, setSpot] = useState(null)
+  const now = useRef({})
+  now.current = { view, setView, dims, tour, pad, info, cfg }
+
+  // Açıyı uygula (ekran boyutu değişince de çağrılır)
+  const aim = useCallback((instant) => {
+    const s = stage.current, n = now.current
+    if (!s || !n.info || !s.w) return
+    const kind = n.view === 'pot' || n.tour ? 'pot' : n.dims ? 'dims' : n.view === 'top' ? 'top' : 'front'
+    if (n.view === 'free' && !n.tour) return
+    s.look(viewFor(kind, n.info, s.w, s.h, n.pad), instant)
+    s.spin(kind === 'front')
+  }, [])
+
   useEffect(() => {
     let live = true
-    setBusy(true)
-    Promise.all([glbUrl(product, cfg), loadViewer()]).then(([m]) => { if (live) setModel(m) }).catch(() => live && onStatus('error'))
-    return () => { live = false }
-  }, [product, cfg, onStatus])
-  useEffect(() => {
-    const el = mv.current
-    if (!el || !model) return
-    const onLoad = () => { setReady(true); setBusy(false); onAr(Boolean(el.canActivateAR)); draw() }
-    const onArStatus = (e) => onStatus(e.detail?.status)
-    el.addEventListener('load', onLoad)
-    el.addEventListener('ar-status', onArStatus)
-    el.addEventListener('camera-change', draw)
-    if (el.loaded) onLoad()
-    return () => { el.removeEventListener('load', onLoad); el.removeEventListener('ar-status', onArStatus); el.removeEventListener('camera-change', draw) }
-  }, [model]) // eslint-disable-line react-hooks/exhaustive-deps
+    const el = host.current
+    loadStage().then(({ getStage }) => {
+      if (!live) return
+      const s = getStage()
+      stage.current = s
+      s.placed = false
+      s.attach(el, {
+        free,
+        onGrab: () => { const n = now.current; if (n.view !== 'free' && !n.tour) n.setView('free') },
+        onResize: () => aim(true),
+        // Etiketler, noktalar ve ölçü çizgileri modelle birlikte hareket eder
+        onFrame: (st) => {
+          over.current?.querySelectorAll('[data-p]').forEach((e) => {
+            const p = e.dataset.p.split(',').map(Number), [x, y] = st.project(p)
+            e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`
+            if (e.dataset.n) e.firstChild.dataset.below = y < 170 // kart yukarıda sığmıyorsa aşağı açılır, yanlardan da taşmaz
+            if (e.dataset.n) e.style.setProperty('--dx', `${Math.max(120 - x, Math.min(0, st.w - 120 - x)).toFixed(0)}px`)
+            if (e.dataset.n) e.firstChild.dataset.visible = st.faces(p, e.dataset.n.split(',').map(Number))
+          })
+          svg.current?.querySelectorAll('line').forEach((l) => {
+            const v = l.dataset.ends.split(',').map(Number), a = st.project(v.slice(0, 3)), b = st.project(v.slice(3))
+            l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1])
+          })
+        },
+      })
+      setInfo(s.show(product, potHex(now.current.cfg.pot), opts3d(now.current.cfg.stand, now.current.cfg.stone)))
+    }).catch(() => live && onStatus('error'))
+    return () => { live = false; stage.current?.detach(el); stage.current = null }
+  }, [product, free]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Ölçü çizgileri: model-viewer noktaların ekrandaki yerini verir, çizgiler SVG ile çizilir.
-  const draw = useCallback(() => {
-    const el = mv.current, s = svg.current
-    if (!el || !s) return
-    for (const line of s.querySelectorAll('line')) {
-      const [a, b] = line.dataset.ends.split(',')
-      const A = el.queryHotspot?.(`hotspot-${a}`), B = el.queryHotspot?.(`hotspot-${b}`)
-      if (!A || !B) continue
-      line.setAttribute('x1', A.canvasPosition.x); line.setAttribute('y1', A.canvasPosition.y)
-      line.setAttribute('x2', B.canvasPosition.x); line.setAttribute('y2', B.canvasPosition.y)
-    }
-  }, [])
-  useEffect(() => {
-    const ts = [0, 80, 300, 900].map((d) => setTimeout(draw, d))
-    window.addEventListener('resize', draw)
-    return () => { ts.forEach(clearTimeout); window.removeEventListener('resize', draw) }
-  }, [dims, model, draw])
-
-  // Açı değişimi
-  useEffect(() => {
-    const el = mv.current
-    if (!el || !model || (view === 'free' && !tour)) return
-    const look = () => (view === 'pot' || tour ? potView(model.info) : dims ? dimsView(model.info) : view === 'top' ? VIEWS.top : frontView(model.info, el, pad))
-    const v = look()
-    el.resetTurntableRotation?.(0) // otomatik dönüş modeli çevirir; noktalar modelle birlikte doğru yere gelsin
-    el.cameraTarget = v.target
-    el.cameraOrbit = v.orbit
-    el.fieldOfView = v.fov || 'auto'
-    // Ekran döner ya da boyutu değişirse yeniden sığdır
-    const ro = new ResizeObserver(() => { const n = look(); el.cameraTarget = n.target; el.cameraOrbit = n.orbit })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [view, tour, dims, model, pad])
-  // Stand ya da saksı değişince, elle çevrilmiş olsa bile ürünün tamamı yeniden görünsün
+  // Seçim değişince yalnızca o parça değişir: beklemeden görünür. Elle çevrilmişse ürünün tamamı yeniden gösterilir.
   const lastCfg = useRef(cfg)
   useEffect(() => {
     if (lastCfg.current === cfg) return
+    const old = lastCfg.current
     lastCfg.current = cfg
-    if (view === 'free') setView('front')
-  }, [cfg, view, setView])
-  useEffect(() => { if (!tour) setSpot(null) }, [tour])
+    if (!stage.current) return
+    setInfo(stage.current.show(product, potHex(cfg.pot), opts3d(cfg.stand, cfg.stone)))
+    if (old.stand !== cfg.stand && now.current.view === 'free') setView('front')
+  }, [cfg, product, setView])
 
-  const info = model?.info
+  const first = useRef(true)
+  useEffect(() => {
+    if (!info) return
+    aim(first.current)
+    if (first.current) { first.current = false; stage.current?.warm().then(() => setReady(true)) }
+  }, [info, view, dims, tour, aim])
+  useEffect(() => { if (!tour) setSpot(null) }, [tour])
+  useEffect(() => { stage.current?.wake() }, [spot])
+
   const box = info?.box
   const g = guideFor(product)
   const standName = stands.find((s) => s.id === cfg.stand)?.name
@@ -247,71 +263,75 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, onAr, onStat
     info.spots.stand && ['stand', `${standName} stand`, `Dikmeler saksının basamağına tam oturur; bitkinizi yerden ${Math.round(info.liftCm)} cm yükseltir.`],
   ].filter(Boolean) : []
   const width = box ? Math.round((box.max[0] - box.min[0]) * 20) * 5 : 0
-  const potD = info ? Math.round(info.potRadiusCm * 2) : 0
-  const potZ = info ? info.potRadiusCm / 100 + 0.04 : 0
+  const potR = info ? info.potRadiusCm / 100 : 0
+  const at = (p) => p.map((v) => v.toFixed(4)).join(',')
+  const spotEl = 'absolute left-0 top-0 will-change-transform'
 
   return (
-    <div className="relative h-full w-full">
-      {model && (
-        <model-viewer
-          ref={mv}
-          id={id}
-          src={model.url}
-          alt={`${product.name}, Saye saksısında 3B model`}
-          ar=""
-          ar-modes="webxr quick-look"
-          ar-scale="fixed"
-          ar-placement="floor"
-          camera-controls=""
-          auto-rotate={view === 'front' && !tour && !dims ? '' : undefined}
-          auto-rotate-delay="2500"
-          rotation-per-second="14deg"
-          interaction-prompt="none"
-          camera-orbit={VIEWS.front.orbit}
-          min-camera-orbit="auto 18deg auto"
-          max-camera-orbit="auto 92deg 12m"
-          interpolation-decay="90"
-          shadow-intensity="1.25"
-          shadow-softness="0.75"
-          environment-image="neutral"
-          exposure="1.02"
-          touch-action="pan-y"
-          style={{ width: '100%', height: '100%', background: 'transparent', '--poster-color': 'transparent' }}
-          onPointerDown={() => view !== 'free' && !tour && setView('free')}
-        >
-          <span slot="ar-button" />
-          {box && dims && (
-            <>
-              <span slot="hotspot-hb" data-position={vec([box.min[0] - 0.05, 0, 0])} />
-              <span slot="hotspot-ht" data-position={vec([box.min[0] - 0.05, box.max[1], 0])} />
-              <span slot="hotspot-wl" data-position={vec([box.min[0], box.max[1] + 0.05, 0])} />
-              <span slot="hotspot-wr" data-position={vec([box.max[0], box.max[1] + 0.05, 0])} />
-              <span slot="hotspot-pl" data-position={vec([-info.potRadiusCm / 100, 0.002, potZ])} />
-              <span slot="hotspot-pr" data-position={vec([info.potRadiusCm / 100, 0.002, potZ])} />
-              <span slot="hotspot-hlab" data-position={vec([box.min[0] - 0.05, box.max[1] / 2, 0])} className="dim-label">{cm(info.totalCm)}<small>boy</small></span>
-              <span slot="hotspot-wlab" data-position={vec([(box.min[0] + box.max[0]) / 2, box.max[1] + 0.05, 0])} className="dim-label">~{cm(width)}<small>yaprak genişliği</small></span>
-              <span slot="hotspot-plab" data-position={vec([0, 0.002, potZ])} className="dim-label dim-label-low">Ø {potD} cm<small>saksı</small></span>
-            </>
-          )}
-          {tour && spots.map(([k, title, text], i) => (
-            <button key={k} slot={`hotspot-${k}`} data-position={vec(info.spots[k].pos)} data-normal={info.spots[k].normal.join(' ')} onClick={() => setSpot(spot === k ? null : k)} aria-label={title} aria-expanded={spot === k} className={`pot-spot ${spot === k ? 'is-on' : ''}`}>
+    <div id={id} className="relative h-full w-full overflow-hidden" role="img" aria-label={`${product.name}, Saye saksısında 3B model`}>
+      <div ref={host} className={`h-full w-full transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`} />
+      {dims && box && <svg ref={svg} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        {[
+          [[box.min[0] - 0.05, 0, 0], [box.min[0] - 0.05, box.max[1], 0]],
+          [[box.min[0], box.max[1] + 0.05, 0], [box.max[0], box.max[1] + 0.05, 0]],
+          [[-potR, 0.002, potR + 0.04], [potR, 0.002, potR + 0.04]],
+        ].map(([a, b], i) => <line key={i} data-ends={`${at(a)},${at(b)}`} stroke="#1C3326" strokeWidth="1.5" strokeDasharray="4 4" strokeLinecap="round" />)}
+      </svg>}
+      <div ref={over} className="pointer-events-none absolute inset-0">
+        {box && dims && (
+          <>
+            <div className={spotEl} data-p={at([box.min[0] - 0.05, box.max[1] / 2, 0])}><span className="dim-label">{cm(info.totalCm)}<small>boy</small></span></div>
+            <div className={spotEl} data-p={at([(box.min[0] + box.max[0]) / 2, box.max[1] + 0.05, 0])}><span className="dim-label">~{cm(width)}<small>yaprak genişliği</small></span></div>
+            <div className={spotEl} data-p={at([0, 0.002, potR + 0.04])}><span className="dim-label dim-label-low">Ø {Math.round(info.potRadiusCm * 2)} cm<small>saksı</small></span></div>
+          </>
+        )}
+        {tour && spots.map(([k, title, text], i) => (
+          <div key={k} className={`${spotEl} pointer-events-auto ${spot === k ? 'z-10' : ''}`} data-p={at(info.spots[k].pos)} data-n={info.spots[k].normal.join(',')}>
+            <button onClick={() => setSpot(spot === k ? null : k)} aria-label={title} aria-expanded={spot === k} className={`pot-spot ${spot === k ? 'is-on' : ''}`}>
               <span>{i + 1}</span>
               {spot === k && <span className="pot-card"><b>{title}</b>{text}</span>}
             </button>
-          ))}
-        </model-viewer>
-      )}
-      {dims && <svg ref={svg} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-        {[['hb', 'ht'], ['wl', 'wr'], ['pl', 'pr']].map(([a, b]) => <line key={a} data-ends={`${a},${b}`} stroke="#1C3326" strokeWidth="1.5" strokeDasharray="4 4" strokeLinecap="round" />)}
-      </svg>}
+          </div>
+        ))}
+      </div>
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <PlantArt product={product} potColor={potHex(cfg.pot)} className="h-3/4 w-auto animate-pulse opacity-25" />
-          <p className="absolute bottom-6 font-ui text-xs text-moss/60">3B model hazırlanıyor…</p>
         </div>
       )}
-      {ready && busy && <span className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-moss/85 px-3 py-1.5 font-ui text-[11px] text-cream backdrop-blur">Güncelleniyor…</span>}
       {tour && !spot && ready && <p className="pointer-events-none absolute inset-x-0 bottom-16 mx-auto w-max max-w-[90%] rounded-full bg-moss/85 px-3.5 py-1.5 text-center font-ui text-[11px] text-cream backdrop-blur">Numaralara dokunun · saksıyı çevirip inceleyin</p>}
+    </div>
+  )
+}
+
+// Telefon kamerasında canlı görünüm: gerçek boyutlu model dosyası arka planda, yalnızca dokunmatik cihazda hazırlanır.
+function ArModel({ product, cfg, onAr, onStatus }) {
+  const ref = useRef(null)
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    let live = true
+    onAr(null)
+    const t = setTimeout(() => {
+      Promise.all([glbUrl(product, cfg), loadViewer()]).then(([m]) => { if (live) setUrl(m.url) }).catch(() => live && onStatus('error'))
+    }, 1100)
+    return () => { live = false; clearTimeout(t) }
+  }, [product, cfg, onAr, onStatus])
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !url) return
+    const onLoad = () => onAr(Boolean(el.canActivateAR))
+    const onState = (e) => onStatus(e.detail?.status)
+    const onError = () => onStatus('error')
+    el.addEventListener('load', onLoad)
+    el.addEventListener('ar-status', onState)
+    el.addEventListener('error', onError)
+    if (el.loaded) onLoad()
+    return () => { el.removeEventListener('load', onLoad); el.removeEventListener('ar-status', onState); el.removeEventListener('error', onError) }
+  }, [url, onAr, onStatus])
+  if (!url) return null
+  return (
+    <div className="pointer-events-none absolute inset-0 opacity-0" aria-hidden="true">
+      <model-viewer ref={ref} id="saye-3d" src={url} loading="eager" reveal="auto" ar="" ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor" interaction-prompt="none" shadow-intensity="1" style={{ width: '100%', height: '100%', background: 'transparent' }}><span slot="ar-button" /></model-viewer>
     </div>
   )
 }
@@ -586,7 +606,8 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
       {mode === 'start' && (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
           <div className="relative mx-3 h-[56vh] min-h-[320px] shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)] sm:mx-6 lg:mr-0 lg:h-auto lg:flex-1">
-            <Viewer3D product={product} cfg={cfg} view={view} setView={setView} dims={dims} tour={tour} onAr={setAr} onStatus={onArStatus} />
+            {touch && <ArModel product={product} cfg={cfg} onAr={setAr} onStatus={onArStatus} />}
+            <Viewer3D free product={product} cfg={cfg} view={view} setView={setView} dims={dims} tour={tour} onStatus={noop} />
             <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
               <span className="whitespace-nowrap rounded-full bg-white/80 px-3 py-1.5 font-ui text-[11px] font-medium tracking-wide text-moss shadow-sm backdrop-blur">3B · <span className="hidden sm:inline">gerçek boy </span>{cm(totalCm)}</span>
               <div className="pointer-events-auto flex gap-1.5">

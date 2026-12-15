@@ -32,12 +32,12 @@ export default function SizeCompare({ product, potColor, pot, stand = '', stone 
   const plantCm = plantHeightCm(product)
 
   // 3B görseli hazırla (aynı seçim için bir kez çizilir, sonra önbellekten gelir)
+  useEffect(() => setSp(null), [product])
   useEffect(() => {
     let live = true
-    setSp(null)
     const t = setTimeout(() => {
       sprite(product, pot, 28, stand, stone).then((s) => { if (live) setSp(s) }).catch(() => {})
-    }, 120)
+    }, 700)
     return () => { live = false; clearTimeout(t) }
   }, [product, pot, stand, stone])
 

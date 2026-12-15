@@ -23,7 +23,7 @@ export default function FullView({ product, cfg, setPot, setStand, onClose }) {
         <p className="min-w-0 truncate font-serif text-2xl text-ink sm:text-3xl">{product.name}</p>
         <button autoFocus onClick={onClose} aria-label="Tam ekranı kapat" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/85 text-moss shadow-sm hover:bg-white"><Close /></button>
       </div>
-      <div className="min-h-0 flex-1"><Viewer3D id="saye-3d-full" product={product} cfg={cfg} view={view} setView={setView} dims={false} tour={false} pad={PAD} onAr={noop} onStatus={noop} /></div>
+      <div className="min-h-0 flex-1"><Viewer3D id="saye-3d-full" product={product} cfg={cfg} view={view} setView={setView} dims={false} tour={false} pad={PAD} free onStatus={noop} /></div>
       <div className="flex flex-col items-center gap-4 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 md:flex-row md:justify-center md:gap-10">
         <div className="flex gap-3" role="group" aria-label="Saksı rengi">
           {potColors.map((c) => <button key={c.id} onClick={() => setPot(c.id)} aria-label={c.name} aria-pressed={cfg.pot === c.id} className={`h-9 w-9 rounded-full border border-ink/10 ring-2 ring-offset-2 ring-offset-[#E9E1D3] transition ${cfg.pot === c.id ? 'ring-moss' : 'ring-transparent hover:ring-moss/30'}`} style={{ background: c.hex }} />)}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes, SAME_DAY_CUTOFF } from '../data/products.js'
-import RoomView, { Viewer3D } from '../components/RoomView.jsx'
+import RoomView, { Viewer3D, preload3d } from '../components/RoomView.jsx'
 import FullView, { MiniPreview } from '../components/FullView.jsx'
 import FavButton from '../components/FavButton.jsx'
 import CalendarButton from '../components/CalendarButton.jsx'
@@ -126,6 +126,7 @@ export default function ProductDetail() {
   // Son bakılanlar: ilk açılışta önceki listeyi al, sonra bu bitkiyi ekle
   const [recent] = useState(recentIds)
   useEffect(() => { if (p) rememberView(p.id) }, [p?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => (p ? preload3d(p) : undefined), [p?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   // Google için ürün bilgisi (schema.org Product)
   useEffect(() => {
     if (!p) return
@@ -188,7 +189,7 @@ export default function ProductDetail() {
             <div ref={gallery} className="relative">
               {active === '3d' ? (
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg md:aspect-auto md:h-[clamp(340px,calc(100svh-18.5rem),46rem)] bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)]">
-                  {!room && !full && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg3d} view={view3d} setView={setView3d} dims={dims3d} tour={false} pad={PAD3D} onAr={noop} onStatus={noop} />}
+                  {!room && !full && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg3d} view={view3d} setView={setView3d} dims={dims3d} tour={false} pad={PAD3D} onStatus={noop} />}
                   <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
                     <span className="rounded-full bg-white/85 px-3 py-1.5 font-ui text-[11px] font-medium text-moss shadow-sm backdrop-blur">3B · seçiminizle</span>
                     <button onClick={() => { setDims3d(!dims3d); setView3d('front') }} aria-pressed={dims3d} className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-ui text-xs font-medium shadow-sm backdrop-blur transition-colors ${dims3d ? 'bg-moss text-cream' : 'bg-white/85 text-moss hover:bg-white'}`}>
