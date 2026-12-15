@@ -1,6 +1,6 @@
 import { extras, stones } from './products.js'
 
-// Aksesuarlar: bitkiden bağımsız da satın alınabilen ürünler (/aksesuarlar).
+// Toprak ve Bakım kategorisi: bitkiden bağımsız da satın alınabilen ürünler (/toprak-ve-bakim).
 // Yeni ürün eklemek için listeye bir satır yazmak yeter. Fiyatlar geçicidir (₺).
 // options: aynı ürünün boyları. Her boyun kendi kodu (id) sepette ayrı satır olur; kodları sonradan değiştirmeyin.
 // keys: aramada bulunması için ek kelimeler.
@@ -14,7 +14,7 @@ const COVER = 'Üst örtü olarak yaklaşık altı Orta ya da üç Büyük saks�
 export const groups = [
   { id: 'toprak', title: 'Toprak', text: 'Saksılarımızda kullandığımız karışım, üç ayrı boyda.' },
   { id: 'tas', title: 'Taşlar', text: 'Toprağın üstünü örter, nemini korur, saksıyı tamamlar.' },
-  { id: 'bakim', title: 'Bakım', text: 'Yaprakları temiz, büyümesi dengeli kalsın.' },
+  { id: 'bakim', title: 'Besin ve yaprak bakımı', text: 'Yaprakları temiz, büyümesi dengeli kalsın.' },
 ]
 
 export const accessories = [

@@ -51,12 +51,12 @@ function Item({ item, wide = false }) {
 }
 
 export default function Accessories() {
-  useTitle('Aksesuarlar')
+  useTitle('Toprak ve Bakım')
   useDescription('Saye Plant özel toprağı, pomza ve dolomit taşları, bitki besini ve yaprak bakım seti. Bitkinizin ihtiyacı olan her şey bir arada.')
   return (
     <section className="container-x py-10 lg:py-16">
       <div className="max-w-2xl">
-        <p className="eyebrow">Aksesuarlar</p>
+        <p className="eyebrow">Toprak ve Bakım</p>
         <h1 className="h-display mt-2 text-5xl sm:text-6xl">Bitkinizin ihtiyacı olan her şey</h1>
         <p className="mt-4 font-ui leading-relaxed text-ink/75">Toprağı, taşı, besini ve bakımı bir arada. Yeni bir bitki almadan da sepetinize ekleyebilirsiniz.</p>
       </div>

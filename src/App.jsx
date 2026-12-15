@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { lazy, Suspense, useEffect } from 'react'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
@@ -82,7 +82,8 @@ export default function App() {
           <Route path="/bitkilerim" element={<MyPlants />} />
           <Route path="/setler" element={<Sets />} />
           <Route path="/hediye-sihirbazi" element={<GiftWizard />} />
-          <Route path="/aksesuarlar" element={<Accessories />} />
+          <Route path="/toprak-ve-bakim" element={<Accessories />} />
+          <Route path="/aksesuarlar" element={<Navigate to="/toprak-ve-bakim" replace />} />
           <Route path="/favoriler" element={<Favorites />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="*" element={<NotFound />} />

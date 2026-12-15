@@ -102,11 +102,11 @@ export default function Shop() {
 
       {hits.length > 0 && (
         <div className="mt-6">
-          <h2 className="font-serif text-2xl">Aksesuarlar</h2>
+          <h2 className="font-serif text-2xl">Toprak ve bakım</h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {hits.map((a) => (
               <li key={a.slug}>
-                <Link to="/aksesuarlar" className="flex items-center gap-4 rounded-2xl bg-sand p-3 transition-colors hover:bg-mint">
+                <Link to="/toprak-ve-bakim" className="flex items-center gap-4 rounded-2xl bg-sand p-3 transition-colors hover:bg-mint">
                   <AccessoryArt item={a} className="h-20 w-auto shrink-0" />
                   <span><span className="block font-serif text-xl leading-tight">{a.name}</span><span className="mt-1 block font-ui text-sm text-ink/65">{a.options.filter((o) => o.liters).map((o) => o.label).join(', ') || 'İncele'}</span></span>
                 </Link>

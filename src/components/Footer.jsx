@@ -3,7 +3,7 @@ import Logo from './Logo.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 
 const cols = [
-  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Bitki Bulucu', '/bitki-bulucu'], ['Hazır setler', '/setler'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Aksesuarlar', '/aksesuarlar'], ['Hediyelik', '/bitkiler?kategori=hediye'], ['Hediye sihirbazı', '/hediye-sihirbazi'], ['Hediye kartı', '/hediye-karti']] },
+  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Bitki Bulucu', '/bitki-bulucu'], ['Hazır setler', '/setler'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Toprak ve bakım', '/toprak-ve-bakim'], ['Hediyelik', '/bitkiler?kategori=hediye'], ['Hediye sihirbazı', '/hediye-sihirbazi'], ['Hediye kartı', '/hediye-karti']] },
   { t: 'Saye Plant', l: [['Hakkımızda', '/hakkimizda'], ['Bakım kütüphanesi', '/bakim'], ['Bitki Doktoru', '/bitki-doktoru'], ['Bitkilerim', '/bitkilerim'], ['Blog', '/blog'], ['Saksı değişimi', '/saksi-degisimi'], ['Sıkça sorulanlar', '/sss'], ['Sepetim', '/sepet']] },
 ]
 

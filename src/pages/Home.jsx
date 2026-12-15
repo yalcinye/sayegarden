@@ -134,7 +134,7 @@ export default function Home() {
     { label: 'Az ışık sever', to: '/bitkiler?kategori=az-isik', image: pic((p) => p.categories.includes('az-isik'), 'shade') },
     { label: 'Evcil dostu', to: '/bitkiler?kategori=evcil-dostu', image: pic((p) => p.categories.includes('evcil-dostu'), 'pet') },
     { label: 'Hediyelik', to: '/bitkiler?kategori=hediye', image: pic((p) => p.categories.includes('hediye'), 'gift') },
-    { label: 'Aksesuarlar', to: '/aksesuarlar', art: accessories[0] },
+    { label: 'Toprak ve bakım', to: '/toprak-ve-bakim', art: accessories[0] },
     { label: 'Saksı değişimi', to: '/saksi-degisimi', image: img('care', 300, 300) },
   ]
   return (

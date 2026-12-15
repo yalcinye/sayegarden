@@ -57,12 +57,12 @@ function RepotLine({ item: { key, repot, plant, unitPrice, qty }, setQty, remove
 function AccessoryLine({ item: { key, option, unitPrice, qty }, setQty, remove, onNavigate }) {
   return (
     <li className="flex gap-4 py-4">
-      <Link to="/aksesuarlar" onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="flex h-24 w-20 shrink-0 items-end justify-center rounded-md bg-sand pb-1">
+      <Link to="/toprak-ve-bakim" onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="flex h-24 w-20 shrink-0 items-end justify-center rounded-md bg-sand pb-1">
         <AccessoryArt item={option.item} option={option} className="h-[88px] w-auto" />
       </Link>
       <div className="flex flex-1 flex-col">
         <div className="flex justify-between gap-2">
-          <Link to="/aksesuarlar" onClick={onNavigate} className="font-serif text-xl leading-tight">{option.item.name}</Link>
+          <Link to="/toprak-ve-bakim" onClick={onNavigate} className="font-serif text-xl leading-tight">{option.item.name}</Link>
           <span className="text-sm font-medium">{tl(unitPrice * qty)}</span>
         </div>
         {option.liters && <span className="mt-0.5 text-xs text-ink/55">{option.label}</span>}
