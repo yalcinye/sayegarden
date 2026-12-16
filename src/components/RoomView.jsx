@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import PlantArt, { plantHeightCm } from './PlantArt.jsx'
 import { potColors, stands, stones, standPrice, stonePrice, STAND_LIFT_CM } from '../data/products.js'
 import BambooArt from './BambooArt.jsx'
-import { BAMBOO, VASE_PRICE, stalks, vaseStones, vaseStone, bambooPrice, bambooExtras, bambooUrl } from '../data/bamboo.js'
+import { BAMBOO, VASE_PRICE, stalks, vaseStones, vaseStone, bambooPrice, bambooExtras, bambooUrl, isSet, SET_OFF } from '../data/bamboo.js'
 import MoodToggle, { EveningWall } from './Mood.jsx'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
@@ -607,6 +607,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
     const pill = (key, on, label, hex, patch) => <button key={key} onClick={() => onPick({ stand: v.stand, stone: v.stone, ...patch })} aria-pressed={on} className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 font-ui text-xs ring-1 transition ${on ? 'bg-cream/[0.14] ring-cream' : 'ring-cream/15 hover:ring-cream/40'}`}>{hex && <span className="h-3.5 w-3.5 rounded-full border border-white/25" style={{ background: hex }} />}{label}</button>
     return (
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Cam vazo ve taş">
+        {pill('set', isSet(v.stand, v.stone), `Hazır set · ${tl(SET_OFF)} indirim`, '', isSet(v.stand, v.stone) ? { stand: '', stone: '' } : { stand: VASE, stone: v.stone || 'beyaz' })}
         {pill('vazo', v.stand === VASE, 'Cam vazo', '', { stand: v.stand ? '' : VASE })}
         {vaseStones.map((s) => pill(s.id, v.stone === s.id, s.name, s.hex, { stone: v.stone === s.id ? '' : s.id }))}
       </div>
@@ -708,7 +709,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-cream/[0.06] px-4 py-3 ring-1 ring-cream/10">
               <div>
                 <p className="font-serif text-2xl leading-none">{tl(price)}</p>
-                <p className="mt-1 font-ui text-[11px] text-cream/50">{bam ? `${bam} dal · ${bambooExtras(stand, stone)}` : [potColors.find((c) => c.id === pot)?.name + ' saksı', stand && 'stand', stone && 'taş'].filter(Boolean).join(' · ')}</p>
+                <p className="mt-1 font-ui text-[11px] text-cream/50">{bam ? `${bam} dal · ${isSet(stand, stone) ? 'hazır set, ' : ''}${bambooExtras(stand, stone)}` : [potColors.find((c) => c.id === pot)?.name + ' saksı', stand && 'stand', stone && 'taş'].filter(Boolean).join(' · ')}</p>
               </div>
               {added ? (
                 <Link to="/sepet" onClick={onClose} className={`${btn} shrink-0 bg-[#C3CFBC] px-5 py-3 text-moss`}>Sepete git</Link>

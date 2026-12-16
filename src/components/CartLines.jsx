@@ -6,7 +6,7 @@ import { potColors, stands, stones, extras, repotFrom } from '../data/products.j
 import PlantArt from './PlantArt.jsx'
 import AccessoryArt from './AccessoryArt.jsx'
 import BambooArt from './BambooArt.jsx'
-import { BAMBOO, stalkOf, vaseStone, bambooUrl, bambooExtras } from '../data/bamboo.js'
+import { BAMBOO, stalkOf, vaseStone, bambooUrl, bambooExtras, isSet, SET_OFF } from '../data/bamboo.js'
 
 const day = (d) => new Date(`${d}T00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -92,6 +92,7 @@ function BambooLine({ item: { key, bamboo, unitPrice, qty }, setQty, remove, onN
         </div>
         <span className="mt-0.5 text-xs text-ink/55">{bamboo.n} dal, {stalkOf(bamboo.n).word.toLocaleLowerCase('tr-TR')}</span>
         <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink/55">{st && <span className="h-3 w-3 rounded-full border border-ink/10" style={{ background: st.hex }} />}<span className="first-letter:uppercase">{bambooExtras(bamboo.vase, bamboo.stone)}</span></span>
+        {isSet(bamboo.vase, bamboo.stone) && <span className="mt-0.5 text-xs font-medium text-moss">Hazır set, {tl(SET_OFF * qty)} indirimli</span>}
         <div className="mt-auto flex items-center justify-between pt-2">
           <QtyPicker small value={qty} onChange={(q) => setQty(key, q)} />
           <button onClick={() => remove(key)} className="text-xs text-ink/50 underline-offset-2 hover:text-clay hover:underline">Kaldır</button>

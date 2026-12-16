@@ -7,7 +7,7 @@ import BuyBar from '../components/BuyBar.jsx'
 import Accordion from '../components/Accordion.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import { Drop, Leaf, Sun, Thermo, Truck, Shield, Check } from '../components/Icons.jsx'
-import { BAMBOO, VASE_PRICE, bambooPrice, stalks, stalkOf, vaseStones, vaseStone, bambooCare, bambooFaqs, bambooProduct } from '../data/bamboo.js'
+import { BAMBOO, VASE_PRICE, SET_OFF, isSet, bambooPrice, stalks, stalkOf, vaseStones, vaseStone, bambooCare, bambooFaqs, bambooProduct } from '../data/bamboo.js'
 import { SAME_DAY_CUTOFF } from '../data/products.js'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
@@ -40,7 +40,8 @@ export default function LuckyBamboo() {
   useEffect(() => preload3d(p, cfg), []) // eslint-disable-line react-hooks/exhaustive-deps
   const s = stalkOf(n)
   const st = vaseStone(stone), shown = vaseStone(cfg.stone)
-  const price = bambooPrice(n, vase, stone)
+  const price = bambooPrice(n, vase, stone), set = isSet(vase, stone)
+  const setPrice = bambooPrice(n, true, stone || 'beyaz')
   const pick = (v, t) => { setVase(v); setStone(t); setChosen(true) }
   const add = () => addBamboo(n, vase, stone, qty)
   // Bakım rehberinden gelenler doğrudan bakım bölümüne iner.
@@ -103,6 +104,16 @@ export default function LuckyBamboo() {
                 <p className="mt-3 border-t border-cream/15 pt-3 font-ui text-sm"><span className="text-brass-light">En çok yakıştığı an:</span> {s.gift}</p>
               </div>
             </div>
+
+            <button onClick={() => (set ? pick(false, '') : pick(true, stone || 'beyaz'))} aria-pressed={set} className={`mt-8 flex w-full items-center gap-4 rounded-2xl border p-4 text-left font-ui transition-colors ${set ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-brass/60 bg-sand/60 hover:border-moss'}`}>
+              <span className="flex h-24 w-[4.5rem] shrink-0 items-end justify-center overflow-hidden rounded-xl bg-cream"><BambooArt n={n} stone={(st ?? vaseStones[0]).hex} className="h-24 w-auto" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><span className="font-serif text-2xl leading-tight">Hazır set</span><span className="rounded-full bg-moss px-2.5 py-0.5 text-[11px] font-medium text-cream">{tl(SET_OFF)} indirim</span></span>
+                <span className="mt-1 block text-sm leading-snug text-ink/70">{n} dal, cam vazo ve {(st ?? vaseStones[0]).name.toLocaleLowerCase('tr-TR')} birlikte</span>
+                <span className="mt-1.5 block text-sm"><b className="font-semibold">{tl(setPrice)}</b> <span className="text-ink/60">· ayrı ayrı {tl(setPrice + SET_OFF)}</span></span>
+              </span>
+              <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border ${set ? 'border-moss bg-moss text-cream' : 'border-ink/25'}`}>{set && <Check width={16} height={16} />}</span>
+            </button>
 
             <div className="mt-8">
               <p className="font-ui text-sm font-medium">Cam vazo <span className="font-normal text-ink/60">(isteğe bağlı): {vase ? 'Vazolu' : 'Vazosuz'}</span></p>

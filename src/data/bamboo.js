@@ -31,7 +31,10 @@ export const bambooProduct = (n) => {
 
 // İsteğe bağlı cam vazo (fiyat geçicidir) ve dibindeki taş. Hiçbiri önceden seçili gelmez.
 export const VASE_PRICE = 100
-export const bambooPrice = (n, vase, stone) => stalkOf(n).price + (vase ? VASE_PRICE : 0) + (vaseStone(stone)?.price || 0)
+// Hazır set: cam vazo ve taş birlikte alınınca toplamdan düşen tutar (₺, geçici). Nasıl seçilirse seçilsin kendiliğinden uygulanır.
+export const SET_OFF = 30
+export const isSet = (vase, stone) => Boolean(vase && vaseStone(stone))
+export const bambooPrice = (n, vase, stone) => stalkOf(n).price + (vase ? VASE_PRICE : 0) + (vaseStone(stone)?.price || 0) - (isSet(vase, stone) ? SET_OFF : 0)
 export const bambooUrl = ({ n, vase, stone }) => `${BAMBOO.to}?adet=${n}&vazo=${vase ? 1 : 0}${stone ? `&tas=${stone}` : ''}`
 // "yalnızca bambu" · "cam vazo" · "cam vazo, beyaz taş"
 export const bambooExtras = (vase, stone) => [vase && 'cam vazo', vaseStone(stone)?.name.toLocaleLowerCase('tr-TR')].filter(Boolean).join(', ') || 'yalnızca bambu'
