@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useSvgId, shade } from './artKit.jsx'
 
 // Şans bambusu çizimi: cam vazo, su, dipteki taşlar ve seçilen adette dal. Gerçek fotoğraf gelene kadar kullanılır.
-// Ölçek: 3,5 birim = 1 cm. n: dal adedi, stone: taş rengi, live: yapraklar hafifçe salınır, dims: boy ölçüsü görünür.
+// Ölçek: 3,5 birim = 1 cm. n: dal adedi, stone: taş rengi, live: yapraklar hafifçe salınır, dims: boy ölçüsü görünür. vase={false}: yalnızca dallar; stone='': taşsız.
 const CX = 120, FLOOR = 400, RIM = 304, WATER = 334, BED = 376, R = 28, RY = 6
 const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
 const f = (v) => v.toFixed(1)
@@ -114,9 +114,10 @@ const Shoots = ({ s, id, live }) => (
 const STALK = [['#5F8536', '#B9CF7A', '#7FA24B', '#476829'], ['#527631', '#A0BA64', '#6C8F40', '#3B5A24'], ['#446629', '#87A452', '#5B7D37', '#314C1F']]
 const LEAF = [['#3F7030', '#86B55A'], ['#2F5B2A', '#6A9C4B'], ['#4A7E37', '#9CC56C']]
 
-export default function BambooArt({ n = 3, stone = '#EEEBE4', live = false, dims = false, className = '', title }) {
+export default function BambooArt({ n = 3, vase = true, stone: pick = '#EEEBE4', live = false, dims = false, className = '', title }) {
   const id = useSvgId()
   const list = useMemo(() => layout(n), [n])
+  const stone = pick || '#EEEBE4'
   const side = `M${CX - R} ${RIM}V${FLOOR - 7}A${R} ${RY} 0 0 0 ${CX + R} ${FLOOR - 7}V${RIM}`
   return (
     <svg viewBox="0 0 240 420" className={className} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
@@ -142,6 +143,15 @@ export default function BambooArt({ n = 3, stone = '#EEEBE4', live = false, dims
 
       <ellipse cx={CX + 5} cy={FLOOR} rx="52" ry="9" fill={`url(#${id}f)`} />
 
+      {!vase && (
+        <g transform="translate(0 8)">
+          {list.map((s, i) => <Stalk key={i} s={s} id={id} />)}
+          {ROOTS.slice(0, 12 + Math.min(14, n * 2)).map((d) => <path key={d} d={d} stroke="#C4693A" strokeOpacity=".8" strokeWidth="1" fill="none" strokeLinecap="round" />)}
+          {pick && PEBBLES.filter((p) => p.y > FLOOR - 13).map((p, i) => <ellipse key={i} cx={CX + p.x * 1.25} cy={p.y + 1} rx={p.r} ry={p.r * 0.74} fill={`url(#${id}p${p.t})`} />)}
+          {list.map((s, i) => <Shoots key={i} s={s} id={id} live={live} />)}
+        </g>
+      )}
+      {vase && <>
       {/* vazonun arkası ve su */}
       <path d={`${side}Z`} fill={`url(#${id}g)`} />
       <ellipse cx={CX} cy={RIM} rx={R} ry={RY} fill="#fff" fillOpacity=".25" stroke="#8CA39D" strokeOpacity=".7" strokeWidth=".9" />
@@ -152,8 +162,8 @@ export default function BambooArt({ n = 3, stone = '#EEEBE4', live = false, dims
       <g clipPath={`url(#${id}in)`}>
         <g transform={`translate(${CX * -0.07 + 1.6} 0) scale(1.07 1)`} opacity=".9">{list.map((s, i) => <Stalk key={i} s={s} id={id} />)}</g>
         {ROOTS.slice(0, 12 + Math.min(14, n * 2)).map((d) => <path key={d} d={d} stroke="#C4693A" strokeOpacity=".75" strokeWidth=".9" fill="none" strokeLinecap="round" />)}
-        <rect x={CX - R} y={BED + 2} width={R * 2} height="30" fill={shade(stone, -0.45)} />
-        {PEBBLES.map((p, i) => <ellipse key={i} cx={CX + p.x} cy={p.y} rx={p.r} ry={p.r * 0.74} transform={`rotate(${f(p.rot)} ${f(CX + p.x)} ${f(p.y)})`} fill={`url(#${id}p${p.t})`} />)}
+        {pick && <rect x={CX - R} y={BED + 2} width={R * 2} height="30" fill={shade(stone, -0.45)} />}
+        {pick && PEBBLES.map((p, i) => <ellipse key={i} cx={CX + p.x} cy={p.y} rx={p.r} ry={p.r * 0.74} transform={`rotate(${f(p.rot)} ${f(CX + p.x)} ${f(p.y)})`} fill={`url(#${id}p${p.t})`} />)}
         <rect x={CX - R} y={WATER} width={R * 2} height="70" fill="#9CC8C2" opacity=".14" />
       </g>
       <path d={`M${CX - R + 2} ${WATER}A${R - 2} ${RY - 0.6} 0 0 0 ${CX + R - 2} ${WATER}`} fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth=".9" />
@@ -172,6 +182,7 @@ export default function BambooArt({ n = 3, stone = '#EEEBE4', live = false, dims
       <path d={`M${CX - R + 5} ${RIM + 9}V${FLOOR - 18}`} stroke="#fff" strokeOpacity=".75" strokeWidth="3" strokeLinecap="round" />
       <path d={`M${CX - R + 10} ${RIM + 11}V${RIM + 48}`} stroke="#fff" strokeOpacity=".45" strokeWidth="1.2" strokeLinecap="round" />
       <path d={`M${CX + R - 4.5} ${RIM + 10}V${FLOOR - 24}`} stroke="#fff" strokeOpacity=".45" strokeWidth="1.5" strokeLinecap="round" />
+      </>}
 
       {dims && (
         <g fontFamily="'DM Sans', system-ui, sans-serif" fill="#1F3529">

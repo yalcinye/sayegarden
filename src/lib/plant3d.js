@@ -849,7 +849,18 @@ function vines(M, size, scale, seed) {
 const cache = new Map()
 const once = (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key) }
 const plants = new Map()
+// En çok 8 bitki bellekte kalır; en eskisi bırakılır.
+function remember(key, P) {
+  plants.set(key, P)
+  if (plants.size > 8) {
+    const [k, old] = plants.entries().next().value
+    plants.delete(k)
+    for (const g of [old.plant, old.vines]) g?.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose() } })
+  }
+  return P
+}
 function plantParts(product) {
+  if (product?.bamboo) return bambooParts(product)
   const kind = plantKind(product)
   const size = product?.size === 'Büyük' ? 'Büyük' : 'Orta'
   const n = stemCount(product)
@@ -866,16 +877,195 @@ function plantParts(product) {
   const scale = (plantHeightCm(product) - D.soil) / Math.max(1, pbox.max.y)
   plant.scale.setScalar(scale)
   plant.position.y = D.soil
-  P = { kind, size, seed, D, plant, vines: kind === 'pothos' ? vines(M, size, scale, seed) : null }
-  plants.set(key, P)
-  if (plants.size > 8) { // en eski bitkiyi bırak
-    const [k, old] = plants.entries().next().value
-    plants.delete(k)
-    for (const g of [old.plant, old.vines]) g?.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose() } })
-  }
-  return P
+  return remember(key, { kind, size, seed, D, plant, vines: kind === 'pothos' ? vines(M, size, scale, seed) : null })
 }
 export const prepare = (product) => { plantParts(product) }
+
+// --- Şans bambusu: cam vazo, su, taşlar, kökler ve boğumlu dallar. Birim: cm, vazonun tabanı (0,0,0).
+// Vazo geçicidir: gerçek vazo seçilince yalnızca VASE ölçüleri değişir (çizimdeki ölçülerle aynı).
+export const VASE = { r: 8, h: 28, t: 0.45, base: 1.3, bed: 6.6, water: 19 }
+
+// Dalların yeri: azsa yan yana ya da halka, çoksa iç içe üç halka; hepsi hafifçe dışa açılır.
+function stalkSpots(n) {
+  const ring = (count, rad, az0, tilt) => Array.from({ length: count }, (_, i) => ({ az: az0 + (i * 360) / count, rad, tilt }))
+  if (n === 1) return ring(1, 0, 0, 1.2)
+  if (n === 2) return ring(2, 1.5, 8, 2)
+  if (n === 3) return ring(3, 1.7, 90, 2.2)
+  if (n <= 5) return ring(n, 2.3, 18, 2.6)
+  if (n <= 9) return [...ring(1, 0, 0, 0.6), ...ring(n - 1, 2.9, 12, 2.8)]
+  return [...ring(1, 0, 0, 0.4), ...ring(7, 2.5, 10, 1.7), ...ring(n - 8, 4.8, 0, 3)]
+}
+
+const merged = (geos, mat, name) => { const m = new THREE.Mesh(mergeGeometries(geos), mat); m.name = name; return m }
+const tinted = (geo, fn) => {
+  const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color()
+  for (let i = 0; i < p.count; i++) { fn(c, p.getY(i)); col.set([c.r, c.g, c.b], i * 3) }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  return geo
+}
+
+function bambooStalks(n) {
+  const seed = 'bambu' + n, r = rng(seed)
+  const stalk = [], roots = []
+  const [dark, light] = PAL.fresh
+  const leaf = (name, d, l) => leafMat(name, leafCanvas('lance', 0.2, { dark: d, light: l, veins: 'mid', seed: seed + name }), 0.55, 'mid')
+  const M = { leaf: leaf('leaf', dark, light), leaf2: leaf('leaf2', mix(dark, '#000000', 0.14), mix(dark, light, 0.7)), shoot: plain('shoot', '#8FB65C', 0.6) }
+  M.shoot.vertexColors = true
+  const b = new Builder(seed)
+  const spots = stalkSpots(n), far = Math.max(...spots.map((s) => s.rad)) || 1
+  spots.forEach((s, k) => {
+    const d = dir(s.az, s.tilt), p0 = V(Math.cos(deg(s.az)) * s.rad, 4.6, Math.sin(deg(s.az)) * s.rad)
+    const len = 78 - (s.rad / far) * (n > 9 ? 13 : n > 3 ? 8 : 4) - r() * 5
+    const w = (n > 9 ? 0.72 : 0.88) + r() * 0.1
+    // Gövde: düzgün borular, boğumlarda ince bir halka; kesik ucu açık renk
+    const pts = [[0, 0], [w, 0]], nodes = []
+    for (let y = 3 + r() * 2.5; y < len - 2; y += 4.6 + r() * 2.4) {
+      nodes.push(y)
+      pts.push([w * 0.985, y - 0.55], [w * 1.13, y - 0.14], [w * 1.13, y + 0.14], [w * 0.95, y + 0.36], [w * 0.97, y + 1.2])
+    }
+    pts.push([w * 0.97, len - 0.12], [w * 0.82, len], [0, len])
+    const base = new THREE.Color(['#7E9F50', '#8CAA5C', '#6F9047'][k % 3]), ringC = new THREE.Color('#C3D08A'), seam = new THREE.Color('#4E6B2C'), cut = new THREE.Color('#D9E0AE')
+    const geo = tinted(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 12), (c, y) => {
+      c.copy(base).multiplyScalar(0.86 + 0.14 * Math.min(1, y / 40))
+      for (const q of nodes) { if (Math.abs(y - q) < 0.2) { c.copy(ringC); return } if (Math.abs(y - q - 0.36) < 0.05) { c.lerp(seam, 0.6); return } }
+      if (y > len - 0.05) c.copy(cut)
+    })
+    geo.applyMatrix4(new THREE.Matrix4().compose(p0, new THREE.Quaternion().setFromUnitVectors(UP, d), V(1, 1, 1)))
+    stalk.push(geo)
+    // Kızıl kökler: suyun içinde, taşların arasına iner
+    for (let i = 0; i < (n > 9 ? 4 : n > 5 ? 8 : n > 1 ? 14 : 20); i++) {
+      const a = r() * 360, s0 = along(p0, d, 3 + r() * r() * 6.5), R = 1.2 + r() * 3.4
+      const q = (t, y) => { const v = s0.clone().addScaledVector(out(a), R * t); v.y = y; const l = Math.hypot(v.x, v.z), m = VASE.r - 1.1; return l > m ? v.set((v.x / l) * m, v.y, (v.z / l) * m) : v }
+      roots.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([s0, q(0.5, s0.y - 0.3 - r() * 0.8), q(0.85, (s0.y + VASE.bed) / 2 - r()), q(0.8 + r() * 0.4, VASE.bed - 0.6)]), 9, 0.07 + r() * 0.08, 5))
+    }
+    // Filizler: dalın tepesinden yana çıkıp yukarı döner, ucunda uzun yapraklar
+    const shoots = n > 9 ? 2 : 3, az0 = s.rad ? s.az : r() * 360
+    for (let i = 0; i < shoots; i++) {
+      const a = az0 + (i % 2 ? 150 : 0) + i * 25 + (r() - 0.5) * 50, L = 8.5 + r() * 4 - i
+      const s0 = along(p0, d, len - 1.4 - i * 4.6 - r())
+      const curve = new THREE.QuadraticBezierCurve3(s0, s0.clone().addScaledVector(out(a), 2.9).add(V(0, L * 0.18, 0)), s0.clone().addScaledVector(out(a), 4.1).add(V(0, L, 0)))
+      b.tube(M.shoot, curve.getPoints(5), 0.36, 0.2, 7)
+      const blades = n > 9 ? 7 : 9
+      for (let j = 0; j < blades; j++) {
+        const t = j / (blades - 1), az = a + j * GOLD, p = curve.getPoint(0.35 + t * 0.65)
+        b.leaf(j % 3 ? M.leaf : M.leaf2, p, dir(az, 80 - t * 58 + (r() - 0.5) * 14), (12.5 + r() * 4.5) * (1 - t * 0.12), 'lance', 0.2, { droop: 0.34 - t * 0.16, fold: 0.16, segX: 2, segY: 7, spin: deg(az) })
+      }
+    }
+  })
+  const g = new THREE.Group()
+  const stalkMat = plain('stalk', '#FFFFFF', 0.42)
+  stalkMat.vertexColors = true
+  g.add(merged(stalk, stalkMat, 'stalk'), merged(roots, plain('root', '#C56A3B', 0.7), 'root'), b.mesh())
+  return g
+}
+
+// Vazodaki taşlar: cama yaslanan sıralar ve üst yüzey; içi görünmediği için doldurulmaz.
+function vaseStonesMesh(hex) {
+  const r = rng(hex + 'vazo')
+  const mats = [-0.14, 0, 0.14].map((p, i) => plain('stone' + i, p < 0 ? mix(hex, '#000000', -p) : mix(hex, '#FFFFFF', p), 0.45))
+  const lists = [[], [], []], unit = new THREE.IcosahedronGeometry(1, 1), R = VASE.r - VASE.t
+  const put = (rad, a, y) => {
+    const s = 0.68 + r() * 0.5
+    const geo = unit.clone().scale(s * (0.9 + r() * 0.4), s * (0.66 + r() * 0.26), s * (0.85 + r() * 0.3)).rotateZ((r() - 0.5) * 2.2).rotateY(r() * Math.PI)
+    geo.translate(Math.sin(a) * rad, y, Math.cos(a) * rad)
+    lists[Math.floor(r() * 3)].push(geo)
+  }
+  for (let y = VASE.base + 0.6, k = 0; y < VASE.bed - 0.3; y += 0.98, k++) for (let i = 0; i < 30; i++) put(R - 1.2, ((i + (k % 2) / 2 + (r() - 0.5) * 0.9) / 30) * Math.PI * 2, y + (r() - 0.5) * 0.95)
+  for (let i = 0; i < 125; i++) put(Math.sqrt(r()) * (R - 1.1), r() * Math.PI * 2, VASE.bed - 0.4 + r() * 0.9)
+  const g = new THREE.Group()
+  lists.forEach((l, i) => g.add(merged(l, mats[i], 'stone')))
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.9, R - 0.9, VASE.bed - VASE.base - 0.5, 40).translate(0, (VASE.bed + VASE.base - 0.5) / 2, 0), plain('core', mix(hex, '#000000', 0.5), 1))
+  core.name = 'core'
+  g.add(core)
+  return g
+}
+
+// Cam: karşıdan bakınca saydam, kenara doğru belirir; parlamalar saydamlıktan etkilenmez.
+const glassy = (edge) => (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+  float sayeRim = pow( 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ), 2.6 );
+  vec3 sayeShine = reflectedLight.directSpecular + reflectedLight.indirectSpecular;
+  diffuseColor.a = clamp( mix( diffuseColor.a, ${edge.toFixed(2)}, sayeRim ) + max( sayeShine.r, max( sayeShine.g, sayeShine.b ) ) * 0.35, 0.0, 1.0 );
+  #include <opaque_fragment>`)
+}
+function glassMat(name, color, opacity, edge) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.06, metalness: 0, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })
+  m.name = name
+  m.onBeforeCompile = glassy(edge)
+  m.customProgramCacheKey = () => 'saye-cam' + edge
+  return m
+}
+function vaseMesh() {
+  const { r, h, t, base, water } = VASE
+  const P = (pts) => pts.map(([x, y]) => new THREE.Vector2(x, y))
+  const g = new THREE.Group()
+  const add = (geo, mat, name, order) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; g.add(m) }
+  add(new THREE.LatheGeometry(P([[r - t, base], [r - t, water - 0.25], [r - t - 0.02, water]]), 72), glassMat('water', '#A9D3CC', 0.16, 0.34), 'water', 2)
+  add(new THREE.CircleGeometry(r - t, 64).rotateX(-Math.PI / 2).translate(0, water, 0), glassMat('water-top', '#DDF0EC', 0.34, 0.5), 'water', 3)
+  add(new THREE.LatheGeometry(P([[r - 0.3, 0.02], [r, 0.4], [r, h - 0.2]]), 96), glassMat('glass', '#DCE9E5', 0.1, 0.62), 'glass', 4)
+  add(new THREE.LatheGeometry(P([[0, 0.02], [r - 0.35, 0.02], [r - 0.05, 0.35], [r - 0.05, base], [0, base]]), 72), glassMat('glass-base', '#CFE3DD', 0.42, 0.8), 'glass', 4)
+  add(new THREE.TorusGeometry(r - t / 2, t / 2, 10, 96).rotateX(Math.PI / 2).translate(0, h - t / 2, 0), glassMat('glass-rim', '#F2FAF8', 0.6, 0.95), 'glass', 5)
+  // Pencereden vuran ince ışık çizgileri
+  const shine = (a, w, y0, y1, o) => {
+    const mat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', emissive: '#FFFFFF', emissiveIntensity: 0.3, roughness: 1, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide })
+    mat.name = 'shine' + o
+    add(new THREE.CylinderGeometry(r + 0.02, r + 0.02, y1 - y0, 6, 1, true, deg(a), deg(w)).translate(0, (y0 + y1) / 2, 0), mat, 'glass', 6)
+  }
+  shine(-58, 9, 3, 25.5, 0.42); shine(-44, 3, 9, 25, 0.28); shine(52, 4, 3.5, 24, 0.26); shine(168, 6, 4, 25, 0.22)
+  return g
+}
+
+// Vazosuz seçilen taş: dalların dibinde, yerde duran küçük bir öbek.
+function looseStones(hex) {
+  const r = rng(hex + 'yer')
+  const unit = new THREE.IcosahedronGeometry(1, 1), lists = [[], [], []]
+  for (let i = 0; i < 130; i++) {
+    const s = 0.62 + r() * 0.45, a = r() * Math.PI * 2, rad = Math.sqrt(r()) * 8.4
+    const geo = unit.clone().scale(s * (0.9 + r() * 0.4), s * 0.72, s * (0.85 + r() * 0.3)).rotateY(r() * Math.PI)
+    lists[i % 3].push(geo.translate(Math.sin(a) * rad, s * 0.6 + Math.max(0, 1 - rad / 8.4) * r() * 2, Math.cos(a) * rad))
+  }
+  const g = new THREE.Group()
+  ;[-0.14, 0, 0.14].forEach((p, i) => g.add(merged(lists[i], plain('stone' + i, p < 0 ? mix(hex, '#000000', -p) : mix(hex, '#FFFFFF', p), 0.45), 'stone')))
+  return g
+}
+
+function bambooParts(product) {
+  const key = 'bambu|' + product.bamboo
+  let P = plants.get(key)
+  if (P) { plants.delete(key); plants.set(key, P); return P }
+  const plant = bambooStalks(product.bamboo)
+  // Yaprak uçlarıyla birlikte boy, yazdığımız boya tam eşitlenir
+  plant.scale.y = plantHeightCm(product) / new THREE.Box3().setFromObject(plant).max.y
+  return remember(key, { plant })
+}
+
+function buildBamboo(product, vase, stone) {
+  const { plant } = bambooParts(product)
+  const root = new THREE.Group()
+  const stalks = plant.clone()
+  const drop = vase ? (stone ? 0 : 4.5 - VASE.base) : 4.5 // taş yoksa dallar vazonun, vazo yoksa yerin üstünde durur
+  stalks.position.y = -drop
+  root.add(stalks)
+  if (vase) root.add(once('vazo', vaseMesh).clone())
+  if (stone) root.add(once((vase ? 'vazotas|' : 'yertas|') + stone, () => (vase ? vaseStonesMesh : looseStones)(stone)).clone())
+  const box = new THREE.Box3().setFromObject(root)
+  const m = (v) => v / 100
+  root.scale.setScalar(0.01)
+  root.name = 'Saye Plant'
+  const R = VASE.r, foot = vase || stone ? R : product.bamboo > 9 ? 6.2 : product.bamboo > 5 ? 4.4 : product.bamboo > 1 ? 3.4 : 2
+  const total = Math.round(box.max.y)
+  box.max.y = plantHeightCm(product) // seçim değişince kamera yerinden oynamasın
+  root.userData = {
+    kind: 'bamboo', heightCm: plantHeightCm(product), totalCm: total, potRadiusCm: foot, potHeightCm: VASE.h, liftCm: 0, standless: true,
+    box: { min: box.min.toArray().map(m), max: box.max.toArray().map(m) },
+    spots: {
+      water: vase ? { pos: [m(-R * 0.5), m(VASE.water), m(R * 0.86)], normal: [0, 0, 1] } : null,
+      root: { pos: [m(foot * 0.3), m(VASE.bed + 3 - drop), m(foot * 0.95)], normal: [0, 0, 1] },
+      stone: stone ? { pos: [m(-R * 0.45), m(vase ? VASE.bed - 2.2 : 1), m(R * 0.88)], normal: [0, 0, 1] } : null,
+    },
+  }
+  return root
+}
 
 // Stüdyo ortamı: tepede geniş yumuşak ışık, solda pencere, sağda zayıf yansıtıcı. Yapraklara ve sırlı saksıya gerçek parlama verir.
 export function studioEnv(renderer) {
@@ -905,6 +1095,7 @@ export function studioEnv(renderer) {
 // Ürün → three.js sahnesi (metre). Saksının (ya da standın) tabanı (0,0,0).
 // opts: { stand: ahşap rengi (hex) | '', stone: taş rengi (hex) | '' }
 export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = '' } = {}) {
+  if (product?.bamboo) return buildBamboo(product, stand === 'vazo', stone)
   const { kind, size, D, plant, vines: hang } = plantParts(product)
   const pot = new THREE.Group()
   pot.name = 'pot-group'

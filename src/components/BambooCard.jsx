@@ -16,6 +16,7 @@ export default function BambooCard() {
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
         <p className="font-ui text-[15px] font-semibold text-ink">{tl(min)}{!same && <span className="font-normal text-ink/60">’den başlar</span>}</p>
         <p className="font-ui text-xs text-ink/60">{BAMBOO.height}</p>
+        <p className="w-full font-ui text-xs text-ink/60">Cam vazo ve taş isteğe bağlı</p>
       </div>
       <Link to={BAMBOO.to} className="mt-3 inline-flex items-center justify-center rounded-full bg-moss px-3 py-2.5 font-ui text-xs font-medium text-cream transition-colors hover:bg-moss-dark sm:text-[13px]">Dal adedini seçin</Link>
     </article>

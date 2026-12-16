@@ -6,6 +6,8 @@ import { buildPlant, studioEnv } from './plant3d.js'
 // Bitki bir kez kurulur; saksı, stand ve taş değişince yalnızca o parça değişir. Yalnızca gerektiğinde çizim yapılır.
 
 const FOV = 30
+const CLEAR = new Set(['glass', 'water'])
+const NO_SHADOW = new Set(['soil', 'notch', ...CLEAR])
 const ease = (t) => 1 - (1 - t) ** 3
 // Gündüz: sol üstteki pencereden güneş. Akşam: sağ öndeki lambadan sıcak ışık; ortam kararır.
 const DAY = { dir: new THREE.Vector3(-0.5, 1.35, 0.6).normalize(), sun: new THREE.Color('#FFFAF2'), power: 2.3, env: 1, fill: 0, shade: 0.13 }
@@ -136,7 +138,7 @@ class Stage {
     const before = this.root?.userData.liftCm ?? 0
     if (this.root) this.scene.remove(this.root)
     const root = buildPlant(product, potColor, opts)
-    root.traverse((o) => { if (o.isMesh) { o.castShadow = o.name !== 'soil' && o.name !== 'notch'; o.receiveShadow = true } })
+    root.traverse((o) => { if (o.isMesh) { o.castShadow = !NO_SHADOW.has(o.name); o.receiveShadow = !CLEAR.has(o.name) } })
     this.scene.add(root)
     this.root = root
     this.key = key

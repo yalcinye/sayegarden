@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useProducts } from './products.jsx'
 import { accessoryOption } from './data/accessories.js'
-import { stalkOf } from './data/bamboo.js'
+import { stalkOf, bambooPrice } from './data/bamboo.js'
 import { standPrice, stonePrice, extrasPrice, REPOT_PRICE } from './data/products.js'
 
 const CartContext = createContext(null)
@@ -62,10 +62,10 @@ export function CartProvider({ children }) {
     setLast(null)
     setOpen(true)
   }
-  // Şans bambusu: dal adedi ve vazodaki taş; aynısı eklenince adedi artar.
-  const addBamboo = (n, stone, qty = 1) => {
-    const key = `bambu:${n}:${stone}`
-    setItems((prev) => (prev.some((i) => i.key === key) ? prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i)) : [...prev, { key, bamboo: { n, stone }, qty }]))
+  // Şans bambusu: dal adedi, isteğe bağlı cam vazo ve taş; aynısı eklenince adedi artar.
+  const addBamboo = (n, vase, stone, qty = 1) => {
+    const key = `bambu:${n}:${vase ? 'vazo' : ''}:${stone || ''}`
+    setItems((prev) => (prev.some((i) => i.key === key) ? prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i)) : [...prev, { key, bamboo: { n, vase: Boolean(vase), stone: stone || '' }, qty }]))
     setLast(null)
     setOpen(true)
   }
@@ -83,7 +83,7 @@ export function CartProvider({ children }) {
       }
       if (i.bamboo) {
         const stalk = stalkOf(i.bamboo.n)
-        return stalk && { ...i, unitPrice: stalk.price }
+        return stalk && { ...i, unitPrice: bambooPrice(i.bamboo.n, i.bamboo.vase, i.bamboo.stone) }
       }
       if (i.repot) {
         const plant = i.repot.plantId ? products.find((p) => p.id === i.repot.plantId) : null

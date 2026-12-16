@@ -65,7 +65,8 @@ const HEIGHTS = {
   yucca: [100, 150], marginata: [100, 160], compacta: [90, 140], pothos: [45, 70], strelitzia: [110, 170], alocasia: [90, 140],
   lyrata: [100, 160], pachira: [90, 140],
 }
-export const plantHeightCm = (p) => HEIGHTS[plantKind(p)][p?.size === 'Büyük' ? 1 : 0]
+// Şans bambusu 80–100 cm gelir; modelde ortası kullanılır.
+export const plantHeightCm = (p) => p?.bamboo ? 90 : HEIGHTS[plantKind(p)][p?.size === 'Büyük' ? 1 : 0]
 export const GLOSS = { zamia: 1, compacta: 1, lyrata: 0.9, alocasia: 0.8, pothos: 0.7, monstera: 0.7, peace: 0.6 }
 
 export const PAL = {

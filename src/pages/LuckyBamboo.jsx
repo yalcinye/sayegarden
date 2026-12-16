@@ -1,32 +1,48 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BambooArt from '../components/BambooArt.jsx'
+import RoomView, { Viewer3D, preload3d, VASE, BAMBOO_SHOWN } from '../components/RoomView.jsx'
+import MoodToggle, { EveningWall } from '../components/Mood.jsx'
 import BuyBar from '../components/BuyBar.jsx'
 import Accordion from '../components/Accordion.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import { Drop, Leaf, Sun, Thermo, Truck, Shield, Check } from '../components/Icons.jsx'
-import { BAMBOO, stalks, stalkOf, vaseStones, vaseStone, bambooCare, bambooFaqs } from '../data/bamboo.js'
+import { BAMBOO, VASE_PRICE, bambooPrice, stalks, stalkOf, vaseStones, vaseStone, bambooCare, bambooFaqs, bambooProduct } from '../data/bamboo.js'
 import { SAME_DAY_CUTOFF } from '../data/products.js'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 
 const ICONS = { drop: Drop, leaf: Leaf, sun: Sun, thermo: Thermo }
+const PAD3D = { top: 52, bottom: 64, wide: 18 }
 
 export default function LuckyBamboo() {
   useTitle(BAMBOO.name)
-  useDescription('Cam vazosunda, suda yaşayan 80–100 cm şans bambusu. Dal adedini anlamına göre seçin: 2 aşk, 3 mutluluk, 7 sağlık, 8 bolluk.')
+  useDescription('Suda yaşayan 80–100 cm şans bambusu. Dal adedini anlamına göre seçin: 2 aşk, 3 mutluluk, 7 sağlık, 8 bolluk.')
   const { addBamboo } = useCart()
   const buy = useRef(null)
   const top = useRef(null)
   const [q] = useState(() => new URLSearchParams(window.location.search))
   const [n, setN] = useState(() => stalkOf(q.get('adet'))?.n ?? 3)
-  const [stone, setStone] = useState(() => vaseStone(q.get('tas'))?.id ?? 'beyaz')
+  const [stone, setStone] = useState(() => vaseStone(q.get('tas'))?.id ?? '')
+  const [vase, setVase] = useState(() => q.get('vazo') === '1')
+  // Vazo ve taş isteğe bağlıdır, önceden seçili gelmez. Seçime dokunulana kadar görselde örnek olarak durur.
+  const [chosen, setChosen] = useState(() => q.has('vazo') || q.has('tas'))
   const [qty, setQty] = useState(1)
   const [dims, setDims] = useState(false)
+  // Canlı 3B ve "Odanızda görün"; QR kodu seçimi taşır: ?oda=1&adet=..&vazo=1&tas=..
+  const [live3d, setLive3d] = useState(true) // 3B açılamazsa çizim görünür
+  const [room, setRoom] = useState(() => q.get('oda') === '1')
+  const [view, setView] = useState('front')
+  const [evening, setEvening] = useState(false)
+  const p = bambooProduct(n)
+  const cfg = useMemo(() => (chosen ? { pot: '', stand: vase ? VASE : '', stone } : BAMBOO_SHOWN), [chosen, vase, stone])
+  useEffect(() => preload3d(p, cfg), []) // eslint-disable-line react-hooks/exhaustive-deps
   const s = stalkOf(n)
-  const st = vaseStone(stone)
-  const add = () => addBamboo(n, stone, qty)
+  const st = vaseStone(stone), shown = vaseStone(cfg.stone)
+  const price = bambooPrice(n, vase, stone)
+  const pick = (v, t) => { setVase(v); setStone(t); setChosen(true) }
+  const add = () => addBamboo(n, vase, stone, qty)
   // Bakım rehberinden gelenler doğrudan bakım bölümüne iner.
   useEffect(() => {
     if (window.location.hash !== '#bakim') return
@@ -38,27 +54,38 @@ export default function LuckyBamboo() {
 
   return (
     <>
-      <BuyBar target={buy} name={`${BAMBOO.name}, ${n} dal`} price={s.price * qty} onAdd={add} />
+      {room && <RoomView product={p} stand={vase ? VASE : ''} stone={stone} sample={!chosen} evening={evening} setEvening={setEvening} onStalks={setN} onChange={(c) => pick(c.stand === VASE, c.stone)} onClose={() => setRoom(false)} />}
+      <BuyBar target={buy} name={`${BAMBOO.name}, ${n} dal`} price={price * qty} onAdd={add} />
       <section ref={top} className="container-x scroll-mt-40 py-8 lg:py-10">
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{BAMBOO.name}</span></nav>
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-44 md:self-start">
             <div className="relative isolate aspect-[4/5] w-full overflow-hidden rounded-lg bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)] md:aspect-auto md:h-[clamp(400px,calc(100svh-13.5rem),46rem)]">
+              {live3d && <>
+                <EveningWall on={evening} />
+                {!room && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg} view={view} setView={setView} dims={dims} tour={false} evening={evening} pad={PAD3D} onStatus={(x) => x === 'error' && setLive3d(false)} />}
+              </>}
               <span key={`no${n}`} className="absolute right-5 top-14 -z-10 animate-[pagein_0.6s_ease] select-none font-serif text-[7.5rem] leading-none text-moss/[0.07] sm:text-[11rem]" aria-hidden="true">{n}</span>
+              {!live3d && <>
               <div key={n} className="h-full w-full animate-[pagein_0.5s_ease] px-2 pb-3 pt-4">
-                <BambooArt n={n} stone={st.hex} live dims={dims} className="h-full w-full" title={`Cam vazoda suyun içinde ${n} dal şans bambusu, dibinde ${st.name.toLocaleLowerCase('tr-TR')}`} />
-              </div>
-              <button onClick={() => setDims(!dims)} aria-pressed={dims} className={`absolute right-3 top-3 rounded-full px-3.5 py-1.5 font-ui text-xs font-medium shadow-sm transition-colors ${dims ? 'bg-moss text-cream' : 'bg-white/85 text-moss hover:bg-white'}`}>Ölçüler</button>
-              <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-1.5 font-ui text-xs font-medium text-moss shadow-sm"><Drop width={14} height={14} /> Suda yaşar</p>
+                <BambooArt n={n} vase={Boolean(cfg.stand)} stone={shown?.hex || ''} live dims={dims} className="h-full w-full" title={`${n} dal şans bambusu`} />
+              </div></>}
+              <button onClick={() => { setDims(!dims); setView('front') }} aria-pressed={dims} className={`absolute right-3 top-3 rounded-full px-3.5 py-1.5 font-ui text-xs font-medium shadow-sm transition-colors ${dims ? 'bg-moss text-cream' : 'bg-white/85 text-moss hover:bg-white'}`}>Ölçüler</button>
+              {live3d ? <MoodToggle evening={evening} setEvening={setEvening} className="absolute left-3 top-3" /> : <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-1.5 font-ui text-xs font-medium text-moss shadow-sm"><Drop width={14} height={14} /> Suda yaşar</p>}
+              <button onClick={() => setRoom(true)} className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-cream/95 px-4 py-2.5 font-ui text-sm font-medium text-moss shadow-lg shadow-black/15 backdrop-blur transition hover:bg-white">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg>
+                Odanızda görün <span className="rounded-full bg-moss px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-cream">3B</span>
+              </button>
             </div>
-            <p className="mt-3 font-ui text-xs text-ink/55">Görsel temsilîdir. Canlı bitki olduğu için her dal biraz farklıdır.</p>
+            {!chosen && <p className="mt-3 font-ui text-sm text-ink/75">Görseldeki cam vazo ve taş örnektir, ikisi de isteğe bağlıdır.</p>}
+            <p className="mt-3 font-ui text-xs text-ink/55">{live3d ? 'Çevirmek için sürükleyin. ' : ''}Görsel temsilîdir. Canlı bitki olduğu için her dal biraz farklıdır.</p>
           </div>
 
           <div>
             <h1 className="h-display text-5xl sm:text-6xl">{BAMBOO.name}</h1>
             <p className="mt-2 font-serif text-xl italic text-ink/65">{BAMBOO.latin}</p>
-            <p className="mt-5 text-2xl">{tl(s.price)}</p>
-            <p className="mt-4 font-ui leading-relaxed text-ink/75">Toprağı yok, saksısı yok. Cam vazosunda, yalnızca suyla yaşayan zarif dallar. Kaç dal seçtiğinize göre taşıdığı dilek de değişir.</p>
+            <p className="mt-5 text-2xl">{tl(price)}</p>
+            <p className="mt-4 font-ui leading-relaxed text-ink/75">Toprağı yok, saksısı yok. Yalnızca suyla yaşayan zarif dallar. Kaç dal seçtiğinize göre taşıdığı dilek de değişir.</p>
 
             <div className="mt-8">
               <p className="font-ui text-sm font-medium">Dal adedi: <span className="font-normal text-ink/60">{n} dal, {s.word.toLocaleLowerCase('tr-TR')}</span></p>
@@ -78,27 +105,39 @@ export default function LuckyBamboo() {
             </div>
 
             <div className="mt-8">
-              <p className="font-ui text-sm font-medium">Vazodaki taş: <span className="font-normal text-ink/60">{st.name}</span></p>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3" role="group" aria-label="Vazodaki taş">
-                {vaseStones.map((x) => (
-                  <button key={x.id} onClick={() => setStone(x.id)} aria-pressed={stone === x.id} className={`flex items-center gap-3 p-3 text-left font-ui text-sm ${box(stone === x.id)}`}>
-                    <span className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-sand"><BambooArt n={3} stone={x.hex} className="h-[300px] w-auto max-w-none -translate-x-[58px] -translate-y-[228px]" /></span>
-                    <span><span className="block font-medium">{x.name}</span><span className="block text-xs text-ink/60">{x.note}</span></span>
+              <p className="font-ui text-sm font-medium">Cam vazo <span className="font-normal text-ink/60">(isteğe bağlı): {vase ? 'Vazolu' : 'Vazosuz'}</span></p>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3" role="group" aria-label="Cam vazo">
+                {[[false, 'Vazosuz', 'Kendi vazonuz için'], [true, 'Cam vazo', `+${tl(VASE_PRICE)}`]].map(([v, t, note]) => (
+                  <button key={t} onClick={() => pick(v, stone)} aria-pressed={vase === v} className={`flex items-center gap-3 p-3 text-left font-ui text-sm ${box(vase === v)}`}>
+                    <span className="flex h-16 w-12 shrink-0 items-end justify-center overflow-hidden rounded-lg bg-sand"><BambooArt n={3} vase={v} stone="" className="h-16 w-auto" /></span>
+                    <span><span className="block font-medium">{t}</span><span className="block text-xs text-ink/60">{note}</span></span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <p className="font-ui text-sm font-medium">Taş <span className="font-normal text-ink/60">(isteğe bağlı): {st?.name ?? 'Taşsız'}</span></p>
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Taş">
+                {[{ id: '', name: 'Taşsız', note: 'Sade' }, ...vaseStones].map((x) => (
+                  <button key={x.id} onClick={() => pick(vase, x.id)} aria-pressed={stone === x.id} className={`p-3 text-center font-ui text-sm ${box(stone === x.id)}`}>
+                    <span className={`mx-auto block h-9 w-9 rounded-full border ${x.id ? 'border-ink/10 shadow-inner' : 'border-dashed border-ink/30'}`} style={{ background: x.hex }} />
+                    <span className="mt-2 block font-medium leading-tight">{x.name}</span><span className="mt-0.5 block text-xs text-ink/60">{x.price ? `+${tl(x.price)}` : x.note}</span>
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="mt-8 rounded-lg bg-sand p-5 font-ui text-sm">
-              <p className="font-medium">Fiyata dahil</p>
+              <p className="font-medium">Size gelecekler</p>
               <ul className="mt-3 space-y-2 text-ink/75">
-                {[`${n} dal şans bambusu, ${BAMBOO.height}`, 'Silindir cam vazo (tek çeşit)', `${st.name}, dalları dik tutacak kadar`, 'Bakım kartı'].map((t) => <li key={t} className="flex gap-2.5"><Check width={17} height={17} className="mt-0.5 shrink-0 text-moss" />{t}</li>)}
+                {[`${n} dal şans bambusu, ${BAMBOO.height}`, vase && 'Silindir cam vazo', st && `${st.name}, dalları dik tutacak kadar`, 'Bakım kartı'].filter(Boolean).map((t) => <li key={t} className="flex gap-2.5"><Check width={17} height={17} className="mt-0.5 shrink-0 text-moss" />{t}</li>)}
               </ul>
             </div>
 
             <div ref={buy} className="mt-8 flex gap-3">
               <QtyPicker value={qty} onChange={(v) => setQty(Math.max(1, v))} />
-              <button className="btn-primary flex-1" onClick={add}>Sepete ekle · {tl(s.price * qty)}</button>
+              <button className="btn-primary flex-1" onClick={add}>Sepete ekle · {tl(price * qty)}</button>
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>
@@ -112,7 +151,7 @@ export default function LuckyBamboo() {
       <section className="bg-moss py-16 text-cream lg:py-24">
         <div className="container-x">
           <h2 className="h-display text-4xl sm:text-6xl">Kaç dal, ne anlatır?</h2>
-          <p className="mt-4 max-w-xl font-ui leading-relaxed text-cream/80">Şans bambusunda dal sayısı bir dilek taşır. Kime, ne dilemek istediğinizi düşünün; sayıya dokununca vazonuz hazır olsun.</p>
+          <p className="mt-4 max-w-xl font-ui leading-relaxed text-cream/80">Şans bambusunda dal sayısı bir dilek taşır. Kime, ne dilemek istediğinizi düşünün; sayıya dokununca dallarınız hazır olsun.</p>
           <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-cream/15 sm:grid-cols-2 lg:grid-cols-3">
             {stalks.map((x) => (
               <li key={x.n}>

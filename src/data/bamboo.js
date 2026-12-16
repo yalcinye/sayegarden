@@ -1,6 +1,6 @@
-import { stones } from './products.js'
+import { stones, stonePrice } from './products.js'
 
-// Şans Bambusu (/sans-bambusu): toprakta değil, cam vazoda suda yaşar. Vazo tek çeşittir ve fiyata dahildir.
+// Şans Bambusu (/sans-bambusu): toprakta değil, cam vazoda suda yaşar. Cam vazo (tek çeşit) ve taş isteğe bağlıdır, ayrı ücretlidir; isteyen yalnızca bambuyu alır.
 // Fiyatlar geçicidir (₺). Dal adedine göre gerçek fiyatı her satırın price alanına yazın.
 // Anlamlar feng shui geleneğinden gelir, kaynaklar arasında küçük farklar vardır; kesin bir vaat gibi yazmayın.
 // 4 dal satılmaz: Çincede dört sayısı "ölüm" sözcüğüne benzer okunur ve uğursuz sayılır.
@@ -22,11 +22,22 @@ export const stalks = [
   { n: 21, price: PRICE, word: 'Hepsi bir arada', text: 'Yirmi bir dal en güçlü dilek sayılır: sevgi, sağlık, bolluk ve mutluluk aynı vazoda.', gift: 'Unutulmaz, gösterişli bir hediye' },
 ]
 export const stalkOf = (n) => stalks.find((s) => s.n === Number(n))
+// 3B görünüm ve "Odanızda görün" için ürün karşılığı (dal adedi başına tek nesne)
+const products = new Map()
+export const bambooProduct = (n) => {
+  if (!products.has(n)) products.set(n, { id: `bambu-${n}`, slug: `bambu-${n}`, name: BAMBOO.name, latin: BAMBOO.latin, size: 'Orta', price: stalkOf(n).price, categories: [], bamboo: n })
+  return products.get(n)
+}
 
-// Vazonun dibindeki taş: dalları dik tutar, fiyata dahildir.
+// İsteğe bağlı cam vazo (fiyat geçicidir) ve dibindeki taş. Hiçbiri önceden seçili gelmez.
+export const VASE_PRICE = 100
+export const bambooPrice = (n, vase, stone) => stalkOf(n).price + (vase ? VASE_PRICE : 0) + (vaseStone(stone)?.price || 0)
+export const bambooUrl = ({ n, vase, stone }) => `${BAMBOO.to}?adet=${n}&vazo=${vase ? 1 : 0}${stone ? `&tas=${stone}` : ''}`
+// "yalnızca bambu" · "cam vazo" · "cam vazo, beyaz taş"
+export const bambooExtras = (vase, stone) => [vase && 'cam vazo', vaseStone(stone)?.name.toLocaleLowerCase('tr-TR')].filter(Boolean).join(', ') || 'yalnızca bambu'
 export const vaseStones = [
-  { id: 'beyaz', name: 'Beyaz taş', note: 'Ferah ve aydınlık', hex: stones.find((s) => s.id === 'dolomit-beyaz').hex },
-  { id: 'antrasit', name: 'Antrasit taş', note: 'Koyu ve modern', hex: stones.find((s) => s.id === 'dolomit-antrasit').hex },
+  { id: 'beyaz', name: 'Beyaz taş', note: 'Ferah ve aydınlık', price: stonePrice('dolomit-beyaz'), hex: stones.find((s) => s.id === 'dolomit-beyaz').hex },
+  { id: 'antrasit', name: 'Antrasit taş', note: 'Koyu ve modern', price: stonePrice('dolomit-antrasit'), hex: stones.find((s) => s.id === 'dolomit-antrasit').hex },
 ]
 export const vaseStone = (id) => vaseStones.find((s) => s.id === id)
 
@@ -38,6 +49,7 @@ export const bambooCare = [
 ]
 
 export const bambooFaqs = [
+  { q: 'Vazosuz alabilir miyim?', a: 'Evet. Yalnızca bambuyu seçip kendi vazonuzda kullanabilirsiniz. Dallar 80–100 cm olduğu için devrilmeyecek, ağır tabanlı ve yüksek bir cam vazo seçin; dibine taş koymak dalları dik tutar. İsterseniz vazoyu ve taşı da bizden ekleyebilirsiniz.' },
   { q: 'Gerçekten bambu mu?', a: 'Adı bambu olsa da aslında bir dracaena türüdür (Dracaena sanderiana). Dalları bambuya benzediği için bu adla anılır. Suda yaşayabilmesi de onu özel kılar.' },
   { q: 'Neden 4 dal seçeneği yok?', a: 'Çincede dört sayısı, “ölüm” sözcüğüne çok benzer okunur ve uğursuz sayılır. Bu yüzden şans bambusu geleneğinde dört dal hediye edilmez.' },
   { q: 'Su ne kadar olmalı?', a: 'Köklerin tamamını ve taşların birkaç santim üstünü örtecek kadar yeter. Vazoyu ağzına kadar doldurmayın.' },
