@@ -10,6 +10,7 @@ import CalendarButton from '../components/CalendarButton.jsx'
 import { useProducts } from '../products.jsx'
 import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
+import BuyBar from '../components/BuyBar.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Leaf, Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
 import StandArt from '../components/StandArt.jsx'
@@ -93,22 +94,6 @@ function buildSections(p) {
       ),
     },
   ].filter(Boolean)
-}
-
-// Telefonda, asıl "Sepete ekle" düğmesi ekranda değilken altta duran satın alma çubuğu.
-function BuyBar({ target, name, price, onAdd }) {
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting))
-    io.observe(target.current)
-    return () => io.disconnect()
-  }, [target])
-  return (
-    <div className={`fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-ink/10 bg-cream px-5 py-3 transition duration-300 md:hidden ${show ? 'visible' : 'invisible translate-y-full'}`}>
-      <p className="min-w-0 flex-1"><span className="block truncate font-serif text-lg leading-tight">{name}</span><span className="font-ui text-sm text-ink/70">{tl(price)}</span></p>
-      <button className="btn-primary shrink-0 !px-5" onClick={onAdd}>Sepete ekle</button>
-    </div>
-  )
 }
 
 const noop = () => {}

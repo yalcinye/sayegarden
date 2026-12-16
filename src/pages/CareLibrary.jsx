@@ -7,6 +7,8 @@ import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
 import SeasonCard from '../components/SeasonCard.jsx'
 import DoctorBanner from '../components/DoctorBanner.jsx'
+import BambooArt from '../components/BambooArt.jsx'
+import { BAMBOO, vaseStones } from '../data/bamboo.js'
 
 export default function CareLibrary() {
   useTitle('Bakım Kütüphanesi')
@@ -14,6 +16,7 @@ export default function CareLibrary() {
   const [query, setQuery] = useState('')
   const q = plain(query.trim())
   const plants = toPlants(products).filter((p) => plain([p.name, p.latin, ...(p.guide?.names ?? [])].join(' ')).includes(q))
+  const bamboo = plain(BAMBOO.keys).includes(q)
 
   return (
     <section className="container-x py-10 lg:py-16">
@@ -30,7 +33,7 @@ export default function CareLibrary() {
         <p className="py-20 text-center font-ui text-ink/50">Rehberler yükleniyor…</p>
       ) : failed && products.length === 0 ? (
         <div className="py-20 text-center"><p className="font-serif text-2xl">Rehberleri şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></div>
-      ) : plants.length === 0 ? (
+      ) : plants.length === 0 && !bamboo ? (
         <div className="py-20 text-center">
           <p className="font-serif text-2xl text-ink/70">Bu bitki kütüphanemizde henüz yok.</p>
           <a href={wa('Merhaba, bitki bakımı hakkında bir sorum var.')} {...ext} className="btn-ghost mt-6">WhatsApp’tan sorun</a>
@@ -46,6 +49,15 @@ export default function CareLibrary() {
               </Link>
             </li>
           ))}
+          {bamboo && (
+            <li>
+              <Link to={`${BAMBOO.to}#bakim`} className="group block">
+                <span className="block overflow-hidden rounded-lg bg-sand"><BambooArt n={5} stone={vaseStones[0].hex} className="aspect-square w-full p-2 transition-transform duration-1000 ease-out group-hover:scale-[1.04]" /></span>
+                <span className="mt-4 block font-serif text-xl font-medium leading-tight group-hover:text-moss-light sm:text-2xl">{BAMBOO.name}</span>
+                <span className="mt-1 block font-serif italic text-ink/65">{BAMBOO.latin}</span>
+              </Link>
+            </li>
+          )}
         </ul>
       )}
       {!q && <SeasonCard className="mt-16 lg:mt-24" />}

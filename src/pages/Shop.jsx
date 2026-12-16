@@ -4,6 +4,8 @@ import GiftCardArt from '../components/GiftCardArt.jsx'
 import AccessoryArt from '../components/AccessoryArt.jsx'
 import { accessories } from '../data/accessories.js'
 import ProductCard from '../components/ProductCard.jsx'
+import BambooCard from '../components/BambooCard.jsx'
+import { BAMBOO, stalks } from '../data/bamboo.js'
 import { categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { plain, guideFor } from '../lib/plants.js'
@@ -42,6 +44,11 @@ export default function Shop() {
   // Aramada aksesuarlar da çıkar (toprak, taş, besin…)
   const q = plain(query.trim())
   const hits = q.length > 1 ? accessories.filter((a) => plain(`${a.name} ${a.keys}`).includes(q)) : []
+
+  // Şans bambusu ayrı bir ürün sayfasıdır; uygun süzgeçlerde listede de görünür.
+  const bamboo = !size && (!cat || cat === 'hediye' || cat === 'kolay') && (!light || light === 'b') && (!q || plain(BAMBOO.keys).includes(q))
+  const bambooAt = sort === 'onerilen' ? (q ? 0 : 3) : sort === 'artan' ? list.filter((p) => p.price < stalks[0].price).length : list.filter((p) => p.price > stalks[0].price).length
+  const total = list.length + (bamboo ? 1 : 0)
 
   const title = categories.find((c) => c.id === cat)?.name || (size ? `${size} Bitkiler` : light ? LIGHTS.find(([id]) => id === light)[2] : 'Tüm Bitkiler')
   useTitle(title)
@@ -91,7 +98,7 @@ export default function Shop() {
       )}
 
       <div className="mt-8 flex items-center justify-between gap-4 font-ui text-sm">
-        <span className="text-ink/60">{loading || (!list.length && hits.length) ? '' : `${list.length} bitki`}</span>
+        <span className="text-ink/60">{loading || (!total && hits.length) ? '' : `${total} bitki`}</span>
         <label className="flex items-center gap-2">
           <span className="text-ink/60">Sırala:</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-md border border-ink/15 bg-transparent px-3 py-1.5 focus:outline-none">
@@ -120,11 +127,13 @@ export default function Shop() {
         <p className="py-20 text-center font-ui text-ink/50">Bitkiler yükleniyor…</p>
       ) : failed && products.length === 0 ? (
         <div className="py-20 text-center"><p className="font-serif text-2xl">Bitkileri şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></div>
-      ) : list.length === 0 && hits.length > 0 ? null : list.length === 0 ? (
+      ) : total === 0 && hits.length > 0 ? null : total === 0 ? (
         <p className="py-20 text-center font-serif text-2xl text-ink/70">Bu seçime uyan bitki yok.</p>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
-          {list.map((p) => <ProductCard key={p.id} product={p} />)}
+          {list.slice(0, bamboo ? bambooAt : undefined).map((p) => <ProductCard key={p.id} product={p} />)}
+          {bamboo && <BambooCard />}
+          {bamboo && list.slice(bambooAt).map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       )}
 

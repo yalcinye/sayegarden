@@ -3,13 +3,13 @@ import Logo from './Logo.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 
 const cols = [
-  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Bitki Bulucu', '/bitki-bulucu'], ['Hazır setler', '/setler'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Toprak ve bakım', '/toprak-ve-bakim'], ['Hediyelik', '/bitkiler?kategori=hediye'], ['Hediye sihirbazı', '/hediye-sihirbazi'], ['Hediye kartı', '/hediye-karti']] },
+  { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Bitki Bulucu', '/bitki-bulucu'], ['Hazır setler', '/setler'], ['Şans bambusu', '/sans-bambusu'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Toprak ve bakım', '/toprak-ve-bakim'], ['Hediyelik', '/bitkiler?kategori=hediye'], ['Hediye sihirbazı', '/hediye-sihirbazi'], ['Hediye kartı', '/hediye-karti']] },
   { t: 'Saye Plant', l: [['Hakkımızda', '/hakkimizda'], ['Bakım kütüphanesi', '/bakim'], ['Bitki Doktoru', '/bitki-doktoru'], ['Bitkilerim', '/bitkilerim'], ['Blog', '/blog'], ['Saksı değişimi', '/saksi-degisimi'], ['Sıkça sorulanlar', '/sss'], ['Sepetim', '/sepet']] },
 ]
 
 export default function Footer() {
   // Ürün sayfasında telefonda alttaki satın alma çubuğu için boşluk.
-  const product = useLocation().pathname.startsWith('/bitkiler/')
+  const product = /^\/(bitkiler\/|sans-bambusu)/.test(useLocation().pathname)
   return (
     <footer className={`bg-moss text-cream ${product ? 'pb-20 md:pb-0' : ''}`}>
       <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:py-20">

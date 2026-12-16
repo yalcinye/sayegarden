@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useProducts } from './products.jsx'
 import { accessoryOption } from './data/accessories.js'
+import { stalkOf } from './data/bamboo.js'
 import { standPrice, stonePrice, extrasPrice, REPOT_PRICE } from './data/products.js'
 
 const CartContext = createContext(null)
@@ -61,6 +62,13 @@ export function CartProvider({ children }) {
     setLast(null)
     setOpen(true)
   }
+  // Şans bambusu: dal adedi ve vazodaki taş; aynısı eklenince adedi artar.
+  const addBamboo = (n, stone, qty = 1) => {
+    const key = `bambu:${n}:${stone}`
+    setItems((prev) => (prev.some((i) => i.key === key) ? prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i)) : [...prev, { key, bamboo: { n, stone }, qty }]))
+    setLast(null)
+    setOpen(true)
+  }
   const setQty = (key, qty) =>
     setItems((prev) => (qty <= 0 ? prev.filter((i) => i.key !== key) : prev.map((i) => (i.key === key ? { ...i, qty } : i))))
   const remove = (key) => setItems((prev) => prev.filter((i) => i.key !== key))
@@ -72,6 +80,10 @@ export function CartProvider({ children }) {
       if (i.acc) {
         const option = accessoryOption(i.acc)
         return option && { ...i, option, unitPrice: option.price }
+      }
+      if (i.bamboo) {
+        const stalk = stalkOf(i.bamboo.n)
+        return stalk && { ...i, unitPrice: stalk.price }
       }
       if (i.repot) {
         const plant = i.repot.plantId ? products.find((p) => p.id === i.repot.plantId) : null
@@ -89,7 +101,7 @@ export function CartProvider({ children }) {
   const shipping = plantTotal === 0 || plantTotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE
 
   return (
-    <CartContext.Provider value={{ items: detailed, last, setLast, update, add, addGift, addRepot, addAccessory, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
+    <CartContext.Provider value={{ items: detailed, last, setLast, update, add, addGift, addRepot, addAccessory, addBamboo, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
       {children}
     </CartContext.Provider>
   )

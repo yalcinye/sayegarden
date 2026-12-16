@@ -3,7 +3,7 @@ import { wa } from '../lib/whatsapp.js'
 
 export default function WhatsAppButton() {
   // Ürün sayfasında telefonda alttaki satın alma çubuğunun üstünde durur.
-  const raised = useLocation().pathname.startsWith('/bitkiler/')
+  const raised = /^\/(bitkiler\/|sans-bambusu)/.test(useLocation().pathname)
   return (
     <a
       href={wa()}

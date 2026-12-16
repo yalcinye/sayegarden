@@ -14,6 +14,9 @@ import SetCard from '../components/SetCard.jsx'
 import { buildSets } from '../data/sets.js'
 import AccessoryArt from '../components/AccessoryArt.jsx'
 import LiterCalc from '../components/LiterCalc.jsx'
+import BambooArt from '../components/BambooArt.jsx'
+import BambooFeature from '../components/BambooFeature.jsx'
+import { vaseStones } from '../data/bamboo.js'
 import { accessories } from '../data/accessories.js'
 import PlantArt from '../components/PlantArt.jsx'
 import { img, stands, potColors, SAME_DAY_CUTOFF } from '../data/products.js'
@@ -130,6 +133,7 @@ export default function Home() {
   const cats = [
     { label: 'Tüm bitkiler', to: '/bitkiler', image: img('size-hepsi', 300, 300) },
     { label: 'Büyük bitkiler', to: '/bitkiler?boyut=Büyük', image: pic((p) => p.size === 'Büyük', 'size-buyuk') },
+    { label: 'Şans bambusu', to: '/sans-bambusu', bamboo: true },
     { label: 'Toprak ve bakım', to: '/toprak-ve-bakim', art: accessories[0] },
     { label: 'Orta boy', to: '/bitkiler?boyut=Orta', image: pic((p) => p.size === 'Orta', 'size-orta') },
     { label: 'Bakımı kolay', to: '/bitkiler?kategori=kolay', image: pic((p) => p.categories.includes('kolay') && p.size !== 'Büyük', 'care') },
@@ -155,12 +159,12 @@ export default function Home() {
 
       <section className="container-x pt-12 lg:pt-16">
         <h2 className="section-title">Kategorilere göz atın</h2>
-        <ul className="no-scrollbar -mx-5 mt-7 flex gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-9 lg:gap-5 lg:px-0">
+        <ul className="no-scrollbar -mx-5 mt-7 flex gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-10 lg:gap-4 lg:px-0">
           {cats.map((c) => (
             <li key={c.label} className="w-[84px] shrink-0 sm:w-28 lg:w-auto">
               <Link to={c.to} className="group block text-center">
                 <span className="block aspect-square overflow-hidden rounded-full bg-sand ring-1 ring-ink/10 transition group-hover:ring-2 group-hover:ring-moss">
-                  {c.art
+                  {c.bamboo ? <BambooArt n={5} stone={vaseStones[0].hex} className="mx-auto h-full w-auto py-1 transition-transform duration-700 group-hover:scale-110" /> : c.art
                     ? <AccessoryArt item={c.art} option={c.art.options[2]} className="mx-auto mt-[7%] h-[84%] w-auto transition-transform duration-700 group-hover:scale-110" />
                     : <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />}
                 </span>
@@ -188,6 +192,8 @@ export default function Home() {
           <div className="mt-10 text-center"><Link to="/bitkiler" className="btn-primary">Tüm bitkileri görün</Link></div>
         </section>
       )}
+
+      <section className="container-x pt-6 lg:pt-10"><BambooFeature /></section>
 
       <section className="container-x pb-14 pt-6 lg:pb-20 lg:pt-10">
         <div className="grid items-end overflow-hidden rounded-3xl bg-gradient-to-br from-sand to-[#E2D8C6] md:grid-cols-[1.1fr_1fr]">

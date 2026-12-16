@@ -5,6 +5,8 @@ import { useCart, tl } from '../cart.jsx'
 import { potColors, stands, stones, extras, repotFrom } from '../data/products.js'
 import PlantArt from './PlantArt.jsx'
 import AccessoryArt from './AccessoryArt.jsx'
+import BambooArt from './BambooArt.jsx'
+import { BAMBOO, stalkOf, vaseStone } from '../data/bamboo.js'
 
 const day = (d) => new Date(`${d}T00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -75,6 +77,30 @@ function AccessoryLine({ item: { key, option, unitPrice, qty }, setQty, remove, 
   )
 }
 
+function BambooLine({ item: { key, bamboo, unitPrice, qty }, setQty, remove, onNavigate }) {
+  const st = vaseStone(bamboo.stone)
+  const to = `${BAMBOO.to}?adet=${bamboo.n}&tas=${bamboo.stone}`
+  return (
+    <li className="flex gap-4 py-4">
+      <Link to={to} onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="flex h-24 w-20 shrink-0 items-end justify-center overflow-hidden rounded-md bg-sand">
+        <BambooArt n={bamboo.n} stone={st?.hex} className="h-24 w-auto" />
+      </Link>
+      <div className="flex flex-1 flex-col">
+        <div className="flex justify-between gap-2">
+          <Link to={to} onClick={onNavigate} className="font-serif text-xl leading-tight">{BAMBOO.name}</Link>
+          <span className="text-sm font-medium">{tl(unitPrice * qty)}</span>
+        </div>
+        <span className="mt-0.5 text-xs text-ink/55">{bamboo.n} dal, {stalkOf(bamboo.n).word.toLocaleLowerCase('tr-TR')}</span>
+        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink/55"><span className="h-3 w-3 rounded-full border border-ink/10" style={{ background: st?.hex }} /> Cam vazo, {st?.name.toLocaleLowerCase('tr-TR')}</span>
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <QtyPicker small value={qty} onChange={(q) => setQty(key, q)} />
+          <button onClick={() => remove(key)} className="text-xs text-ink/50 underline-offset-2 hover:text-clay hover:underline">Kaldır</button>
+        </div>
+      </div>
+    </li>
+  )
+}
+
 export default function CartLines({ onNavigate }) {
   const { items, setQty, remove } = useCart()
   return (
@@ -82,6 +108,7 @@ export default function CartLines({ onNavigate }) {
       {items.map((i) => {
         if (i.gift) return <GiftLine key={i.key} item={i} remove={remove} />
         if (i.acc) return <AccessoryLine key={i.key} item={i} setQty={setQty} remove={remove} onNavigate={onNavigate} />
+        if (i.bamboo) return <BambooLine key={i.key} item={i} setQty={setQty} remove={remove} onNavigate={onNavigate} />
         if (i.repot) return <RepotLine key={i.key} item={i} setQty={setQty} remove={remove} onNavigate={onNavigate} />
         const pot = potColors.find((c) => c.id === i.potColor)
         const stand = stands.find((s) => s.id === i.stand)
