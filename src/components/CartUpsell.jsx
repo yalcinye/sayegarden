@@ -39,7 +39,7 @@ export default function CartUpsell() {
           <li key={e.id} className="flex items-center gap-3 px-3 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">{e.name} <span className="font-normal text-ink/55">+{tl(e.price)}{per}</span></p>
-              <p className="text-xs leading-snug text-ink/55">{e.id === 'besin' ? 'Yapraklar daha canlı, büyüme daha hızlı. Mart–Eylül arası her 2 ayda bir.' : e.note}</p>
+              <p className="text-xs leading-snug text-ink/55">{e.id === 'besin' ? 'Yapraklar daha canlı, büyüme daha hızlı. İlk 3 aydan sonra, mart–eylül arası iki ayda bir.' : e.note}</p>
             </div>
             <button onClick={() => toggleExtra(e.id)} aria-pressed={has(e.id)} className={chip(has(e.id))}>{has(e.id) ? <><Check /> Eklendi</> : '+ Ekle'}</button>
           </li>
