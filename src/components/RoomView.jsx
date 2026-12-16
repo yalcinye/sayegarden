@@ -50,8 +50,7 @@ export const opts3d = (stand, stone) => ({ stand: stand === 'vazo' ? 'vazo' : st
 // Şans bambusunda "stand" alanı cam vazoyu taşır: 'vazo' | ''.
 export const VASE = 'vazo'
 export const BAMBOO_SHOWN = { pot: '', stand: VASE, stone: 'beyaz' } // seçim yapılmadan önceki örnek görünüm
-// Şans bambusu 80–100 cm gelir; tek bir sayı yazılmaz.
-const heightText = (p, n = plantHeightCm(p)) => p.bamboo ? BAMBOO.height : cm(n)
+const heightText = (p, n = plantHeightCm(p)) => cm(n)
 const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
 function loadImage(src) {
@@ -302,7 +301,7 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
       <div ref={over} className="pointer-events-none absolute inset-0">
         {box && dims && (
           <>
-            <div className={spotEl} data-p={at([box.min[0] - 0.05, box.max[1] / 2, 0])}><span className="dim-label">{product.bamboo ? BAMBOO.height : `${Math.round(info.totalCm)} cm`}<small>{lift ? 'toplam boy' : 'bitki boyu'}</small></span></div>
+            <div className={spotEl} data-p={at([box.min[0] - 0.05, box.max[1] / 2, 0])}><span className="dim-label">{Math.round(info.totalCm)} cm<small>{lift ? 'toplam boy' : product.bamboo ? 'ortalama boy' : 'bitki boyu'}</small></span></div>
             {lift > 0 && <div className={spotEl} data-p={at([0, 0, 0])}><span className="dim-label dim-label-low">{Math.round(info.liftCm)} cm<small>stand boyu</small></span></div>}
             {lift > 0 && <div className={spotEl} data-p={at([box.max[0] + 0.05, (lift + box.max[1]) / 2, 0])}><span className="dim-label">{Math.round(info.totalCm) - Math.round(info.liftCm)} cm<small>bitki boyu</small></span></div>}
           </>
@@ -382,7 +381,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
   useEffect(() => { setAdded(false) }, [product])
   useEffect(() => { if (!asSample) onChange?.(cfg); setAdded(false) }, [cfg]) // eslint-disable-line react-hooks/exhaustive-deps
   const price = bam ? bambooPrice(bam, stand, stone) : product.price + standPrice(stand, product.size) + stonePrice(stone)
-  const totalCm = Math.round(plantHeightCm(product) + (stand ? STAND_LIFT_CM : 0))
+  const totalCm = Math.round(plantHeightCm(product) + (stand && !bam ? STAND_LIFT_CM : 0))
   const [ar, setAr] = useState(null) // null: bilinmiyor, true/false
   const [arNote, setArNote] = useState('')
   const [scene, setScene] = useState(null) // { src, img, horizon, camH, floor, light }
@@ -637,7 +636,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
           )}
           <div className="min-w-0">
             <p className="font-serif text-2xl leading-tight">{mode === 'pick' ? 'Bitki ekle' : mode === 'measure' ? 'Ölçüyü ayarla' : 'Odanızda görün'}</p>
-            <p className="truncate font-ui text-xs text-cream/55">{mode === 'edit' && selected ? `${selected.product.name} · gerçek boyuyla` : `${product.name} · ${bam ? `${bam} dal · ${BAMBOO.height}` : `yaklaşık ${cm(plantHeightCm(product))}`}`}</p>
+            <p className="truncate font-ui text-xs text-cream/55">{mode === 'edit' && selected ? `${selected.product.name} · gerçek boyuyla` : `${product.name} · ${bam ? `${bam} dal · yaklaşık ${cm(plantHeightCm(product))}` : `yaklaşık ${cm(plantHeightCm(product))}`}`}</p>
           </div>
         </div>
         <button onClick={onClose} aria-label="Kapat" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20"><Icon d={I.close} /></button>
