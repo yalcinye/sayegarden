@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import BambooArt from './BambooArt.jsx'
-import { BAMBOO, stalks, stalkOf, vaseStones } from '../data/bamboo.js'
+import { BAMBOO, stalks, stalkOf, bambooPhoto } from '../data/bamboo.js'
 import { tl } from '../cart.jsx'
 
-// Ana sayfadaki Şans Bambusu tanıtımı: sayıya dokununca dallar ve anlamı değişir.
+// Ana sayfadaki Şans Bambusu tanıtımı: sayıya dokununca anlamı değişir.
 export default function BambooFeature() {
   const [n, setN] = useState(3)
   const s = stalkOf(n)
@@ -28,8 +27,9 @@ export default function BambooFeature() {
           <span className="font-ui text-sm text-cream/80">{tl(s.price)} · {BAMBOO.height}<span className="block text-xs text-cream/65">Cam vazo ve taş isteğe bağlı</span></span>
         </div>
       </div>
-      <Link to={`${BAMBOO.to}?adet=${n}`} tabIndex={-1} aria-hidden="true" className="relative order-first block h-[340px] md:order-none bg-[radial-gradient(ellipse_at_50%_40%,#FDFBF6_0%,#EFE8DA_60%,#DFD5C3_100%)] md:h-auto md:min-h-[560px]">
-        <span key={n} className="absolute inset-0 animate-[pagein_0.5s_ease] p-4 sm:p-6"><BambooArt n={n} stone={vaseStones[0].hex} live className="h-full w-full" /></span>
+      <Link to={`${BAMBOO.to}?adet=${n}`} tabIndex={-1} aria-hidden="true" className="relative order-first block h-[380px] overflow-hidden bg-sand md:order-none md:h-auto md:min-h-[560px]">
+        <img src={bambooPhoto(1100)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <span className="absolute bottom-3 right-3 rounded-full bg-cream/90 px-3 py-1 font-ui text-[11px] text-ink/70">Temsilî fotoğraf</span>
       </Link>
     </div>
   )

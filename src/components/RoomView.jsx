@@ -205,7 +205,8 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
     const s = stage.current, n = now.current
     if (!s || !n.info || !s.w) return
     const kind = n.tour ? 'pot' : n.dims ? 'dims' : n.view === 'top' ? 'top' : 'front'
-    if (n.view === 'free' && !n.tour) return
+    // Elle çevrilmişse açıya dokunulmaz; ama sahne yeni açıldıysa önce ürünün tamamı gösterilir (yoksa kamera taşların dibinde kalır).
+    if (n.view === 'free' && !n.tour && s.placed) return
     s.look(viewFor(kind, n.info, s.w, s.h, n.pad), instant)
     s.spin(kind === 'front')
   }, [])

@@ -14,9 +14,8 @@ import SetCard from '../components/SetCard.jsx'
 import { buildSets } from '../data/sets.js'
 import AccessoryArt from '../components/AccessoryArt.jsx'
 import LiterCalc from '../components/LiterCalc.jsx'
-import BambooArt from '../components/BambooArt.jsx'
 import BambooFeature from '../components/BambooFeature.jsx'
-import { vaseStones } from '../data/bamboo.js'
+import { bambooPhoto } from '../data/bamboo.js'
 import { accessories } from '../data/accessories.js'
 import PlantArt from '../components/PlantArt.jsx'
 import { img, stands, potColors, SAME_DAY_CUTOFF } from '../data/products.js'
@@ -164,7 +163,7 @@ export default function Home() {
             <li key={c.label} className="w-[84px] shrink-0 sm:w-28 lg:w-auto">
               <Link to={c.to} className="group block text-center">
                 <span className="block aspect-square overflow-hidden rounded-full bg-sand ring-1 ring-ink/10 transition group-hover:ring-2 group-hover:ring-moss">
-                  {c.bamboo ? <BambooArt n={5} stone={vaseStones[0].hex} className="mx-auto h-full w-auto py-1 transition-transform duration-700 group-hover:scale-110" /> : c.art
+                  {c.bamboo ? <img src={bambooPhoto(320, 320)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" /> : c.art
                     ? <AccessoryArt item={c.art} option={c.art.options[2]} className="mx-auto mt-[7%] h-[84%] w-auto transition-transform duration-700 group-hover:scale-110" />
                     : <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />}
                 </span>

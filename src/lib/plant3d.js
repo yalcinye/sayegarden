@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { STAND_LIFT_CM } from '../data/products.js'
 import { rng, mix, shape, plantKind, stemCount, plantHeightCm, PAL, KIND_PAL, GLOSS } from '../components/PlantArt.jsx'
 
@@ -884,6 +884,7 @@ export const prepare = (product) => { plantParts(product) }
 // --- Şans bambusu: cam vazo, su, taşlar, kökler ve boğumlu dallar. Birim: cm, vazonun tabanı (0,0,0).
 // Vazo geçicidir: gerçek vazo seçilince yalnızca VASE ölçüleri değişir (çizimdeki ölçülerle aynı).
 export const VASE = { r: 8, h: 28, t: 0.45, base: 1.3, bed: 6.6, water: 19 }
+const STALK_FOOT = 2 // dalların taşlı vazodaki dip yüksekliği
 
 // Dalların yeri: azsa yan yana ya da halka, çoksa iç içe üç halka; hepsi hafifçe dışa açılır.
 function stalkSpots(n) {
@@ -924,34 +925,29 @@ function stalkTexture() {
 
 function bambooStalks(n) {
   const seed = 'bambu' + n, r = rng(seed)
-  const stalk = [], roots = []
-  const [dark, light] = PAL.fresh
-  const leaf = (name, d, l) => leafMat(name, leafCanvas('lance', 0.23, { dark: d, light: l, veins: 'mid', seed: seed + name }), 0.55, 'mid')
-  const M = { leaf: leaf('leaf', dark, light), leaf2: leaf('leaf2', mix(dark, '#000000', 0.16), mix(dark, light, 0.7)), leaf3: leaf('leaf3', mix(dark, light, 0.3), mix(light, '#E4EBA8', 0.22)), shoot: plain('shoot', '#8FB65C', 0.6) }
+  const stalk = [], stalks = []
+  const [dark, light] = ['#3E7A2C', '#A3CF60']
+  const leaf = (name, d, l) => leafMat(name, leafCanvas('lance', 0.25, { dark: d, light: l, veins: 'mid', seed: seed + name }), 0.55, 'mid')
+  const M = { leaf: leaf('leaf', dark, light), leaf2: leaf('leaf2', mix(dark, '#17401A', 0.3), mix(dark, light, 0.75)), leaf3: leaf('leaf3', mix(dark, light, 0.3), mix(light, '#E4EBA8', 0.22)), shoot: plain('shoot', '#8FB65C', 0.6) }
   M.shoot.vertexColors = true
   const b = new Builder(seed)
   const spots = stalkSpots(n), far = Math.max(...spots.map((s) => s.rad)) || 1
   spots.forEach((s, k) => {
-    const d = dir(s.az, s.tilt), p0 = V(Math.cos(deg(s.az)) * s.rad, 4.6, Math.sin(deg(s.az)) * s.rad)
-    const len = 78 - (s.rad / far) * (n > 9 ? 13 : n > 3 ? 8 : 4) - r() * 5
+    const d = dir(s.az, s.tilt), p0 = V(Math.cos(deg(s.az)) * s.rad, STALK_FOOT, Math.sin(deg(s.az)) * s.rad)
+    const len = 80.6 - (s.rad / far) * (n > 9 ? 13 : n > 3 ? 8 : 4) - r() * 5
     const w = (n > 9 ? 0.72 : 0.88) + r() * 0.1
     // Gövde: düzgün borular, boğumlarda ince bir halka; kesik ucu açık renk
     const tone = (y) => 0.3 + 0.36 * (y / len)
     const pts = [[0, 0, 0.3], [w, 0, 0.3]]
     for (let y = 3 + r() * 2.5; y < len - 2; y += 4.6 + r() * 2.4) {
-      pts.push([w * 0.985, y - 1.3, tone(y)], [w * 0.985, y - 0.5, tone(y) + 0.12], [w * 1.13, y - 0.16, 0.97], [w * 1.13, y + 0.12, 0.97], [w * 0.95, y + 0.36, 0.06], [w * 0.96, y + 0.6, tone(y) - 0.08], [w * 0.97, y + 1.4, tone(y)])
+      pts.push([w * 0.985, y - 1.3, tone(y)], [w * 1.0, y - 0.5, tone(y) + 0.1], [w * 1.055, y - 0.2, 0.84], [w * 1.075, y - 0.04, 0.9], [w * 1.055, y + 0.1, 0.86], [w * 0.975, y + 0.2, 0.1], [w * 0.965, y + 0.42, tone(y) - 0.08], [w * 0.97, y + 1.4, tone(y)])
     }
     pts.push([w * 0.97, len - 0.12, 0.7], [w * 0.82, len, 0.95], [0, len, 0.95])
-    const geo = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 14), uv = geo.attributes.uv
+    const geo = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 20), uv = geo.attributes.uv
     for (let i = 0; i < uv.count; i++) uv.setXY(i, ((k % 3) + 0.03 + uv.getX(i) * 0.94) / 3, pts[i % pts.length][2])
     geo.applyMatrix4(new THREE.Matrix4().compose(p0, new THREE.Quaternion().setFromUnitVectors(UP, d), V(1, 1, 1)))
     stalk.push(geo)
-    // Kızıl kökler: suyun içinde, taşların arasına iner
-    for (let i = 0; i < (n > 9 ? 4 : n > 5 ? 8 : n > 1 ? 14 : 20); i++) {
-      const a = r() * 360, s0 = along(p0, d, 3 + r() * r() * 6.5), R = 1.2 + r() * 3.4
-      const q = (t, y) => { const v = s0.clone().addScaledVector(out(a), R * t); v.y = y; const l = Math.hypot(v.x, v.z), m = VASE.r - 1.1; return l > m ? v.set((v.x / l) * m, v.y, (v.z / l) * m) : v }
-      roots.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([s0, q(0.5, s0.y - 0.3 - r() * 0.8), q(0.85, (s0.y + VASE.bed) / 2 - r()), q(0.8 + r() * 0.4, VASE.bed - 0.6)]), 9, 0.07 + r() * 0.08, 5))
-    }
+    stalks.push({ p0, d, w })
     // Filizler: dalın tepesinden yana çıkıp yukarı döner, ucunda uzun yapraklar
     const shoots = n > 9 ? 2 : 3, az0 = s.rad ? s.az : r() * 360
     for (let i = 0; i < shoots; i++) {
@@ -962,33 +958,104 @@ function bambooStalks(n) {
       const blades = n > 9 ? 7 : 9
       for (let j = 0; j < blades; j++) {
         const t = j / (blades - 1), az = a + j * GOLD, p = curve.getPoint(0.35 + t * 0.65)
-        b.leaf([M.leaf, M.leaf3, M.leaf2, M.leaf][(j + k) % 4], p, dir(az, 80 - t * 58 + (r() - 0.5) * 14), (13 + r() * 4.5) * (1 - t * 0.12), 'lance', 0.23, { droop: 0.34 - t * 0.16, fold: 0.16, segX: 2, segY: 7, spin: deg(az) })
+        b.leaf([M.leaf, M.leaf3, M.leaf2, M.leaf][(j + k) % 4], p, dir(az, 80 - t * 58 + (r() - 0.5) * 14), (13 + r() * 4.5) * (1 - t * 0.12), 'lance', 0.25, { droop: 0.46 - t * 0.26, fold: 0.16, segX: 2, segY: 9, spin: deg(az) })
       }
     }
   })
   const g = new THREE.Group()
   const stalkMat = plain('stalk', '#FFFFFF', 0.42)
   stalkMat.map = stalkTexture()
-  g.add(merged(stalk, stalkMat, 'stalk'), merged(roots, plain('root', '#C56A3B', 0.7), 'root'), b.mesh())
+  g.add(merged(stalk, stalkMat, 'stalk'), b.mesh())
+  g.userData.stalks = stalks
   return g
 }
 
-// Vazodaki taşlar: cama yaslanan sıralar ve üst yüzey; içi görünmediği için doldurulmaz.
-function vaseStonesMesh(hex) {
-  const r = rng(hex + 'vazo')
-  const mats = [-0.14, 0, 0.14].map((p, i) => plain('stone' + i, p < 0 ? mix(hex, '#000000', -p) : mix(hex, '#FFFFFF', p), 0.45))
-  const lists = [[], [], []], unit = new THREE.IcosahedronGeometry(1, 1), R = VASE.r - VASE.t
-  const put = (rad, a, y) => {
-    const s = 0.68 + r() * 0.5
-    const geo = unit.clone().scale(s * (0.9 + r() * 0.4), s * (0.66 + r() * 0.26), s * (0.85 + r() * 0.3)).rotateZ((r() - 0.5) * 2.2).rotateY(r() * Math.PI)
-    geo.translate(Math.sin(a) * rad, y, Math.cos(a) * rad)
+// Kökler: ince, uca doğru incelen, kıvrımlı ve yan kollu. Dalın dibindeki boğumdan çıkar, zemine (taşlara, cama ya da yere) iner.
+// sy, drop: dalların sahnedeki boy oranı ve inişi. floor: köklerin değdiği yükseklik.
+function rootTube(pts, r0, r1, seg, sides) {
+  const curve = new THREE.CatmullRomCurve3(pts), geo = new THREE.TubeGeometry(curve, seg, 1, sides), p = geo.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3()
+  for (let i = 0; i <= seg; i++) {
+    curve.getPointAt(i / seg, c)
+    const rr = r0 + (r1 - r0) * (i / seg) ** 1.3
+    for (let j = 0; j <= sides; j++) { const k = i * (sides + 1) + j; v.fromBufferAttribute(p, k).sub(c).multiplyScalar(rr).add(c); p.setXYZ(k, v.x, v.y, v.z) }
+  }
+  return geo
+}
+function bambooRoots(stalks, sy, drop, floor, inStones) {
+  const n = stalks.length, r = rng('kok' + n + floor), lists = [[], []], lim = VASE.r - 0.9
+  const hold = (v) => { const l = Math.hypot(v.x, v.z); if (l > lim) { v.x *= lim / l; v.z *= lim / l } return v }
+  const count = n > 9 ? 6 : n > 5 ? 12 : n > 1 ? 18 : 26
+  for (const { p0, d, w } of stalks) for (let i = 0; i < count; i++) {
+    const a = (i / count) * 720 + r() * 40, up = inStones ? 0.9 + r() * r() * 2.6 : 0.5 + r() * r() * 3.4, y0 = floor + up
+    const axis = along(p0, d, ((y0 + drop) / sy - p0.y) / d.y)
+    const o = out(a), q = side(a), reach = 0.7 + r() * (inStones ? 1.7 : 2.6), sway = (r() - 0.5) * 1.3
+    const at = (t, y, k) => hold(V(axis.x, y, axis.z).addScaledVector(o, w * 0.8 + reach * t).addScaledVector(q, sway * k))
+    const end = inStones ? floor - 0.7 : floor + 0.05
+    const pts = [at(0, y0, 0), at(0.28, y0 - up * 0.1, 0.15), at(0.62, y0 - up * 0.42, 0.7), at(0.86, floor + up * 0.22, 0.5), at(1.1, end, 1.1)]
+    if (!inStones) pts.push(at(1.45, end, 0.6 + r()))
+    const thick = 0.05 + r() * 0.045, l = lists[r() < 0.62 ? 0 : 1]
+    l.push(rootTube(pts, thick, 0.018, 14, 6))
+    if (n > 9) continue
+    for (let k = 0; k < 2; k++) { // yan kollar
+      const c = new THREE.CatmullRomCurve3(pts), s = c.getPointAt(0.35 + r() * 0.4), b = a + (r() - 0.5) * 200, L = 0.45 + r() * 0.8
+      const e = hold(s.clone().addScaledVector(out(b), L)); e.y = Math.max(end, s.y - L * (0.5 + r() * 0.5))
+      const m = s.clone().lerp(e, 0.5); m.y += 0.12
+      l.push(rootTube([s, m, e], thick * 0.5, 0.012, 6, 5))
+    }
+  }
+  const g = new THREE.Group()
+  ;['#C9764C', '#E0A17B'].forEach((hex, i) => lists[i].length && g.add(merged(lists[i], plain('root' + i, hex, 0.62), 'root')))
+  return g
+}
+
+// Çakıllar: her biri düşüp ilk boşluğa oturur; iç içe geçmez, dalların çevresinden dolanır. top(rad): yığının üst sınırı.
+let pebbleUnit = null
+function pebbles(hex, seed, { R, y0, top, stalks, sizes, hidden }) {
+  if (!pebbleUnit) {
+    const u = new THREE.IcosahedronGeometry(1, 2)
+    u.deleteAttribute('uv'); u.deleteAttribute('normal')
+    pebbleUnit = mergeVertices(u, 1e-4)
+  }
+  const r = rng(hex + seed), FLAT = 0.74, put = [], lists = [[], [], []]
+  for (let i = 0; i < 900; i++) {
+    const s = sizes[0] + r() * (sizes[1] - sizes[0])
+    let best = null
+    for (let k = 0; k < 26; k++) {
+      const rad = k % 2 ? R - s * 0.94 : Math.sqrt(r()) * (R - s), a = r() * Math.PI * 2, x = Math.sin(a) * rad, z = Math.cos(a) * rad
+      if (stalks.some((q) => Math.hypot(q.x - x, q.z - z) < q.w + s * 0.72)) continue
+      let y = y0 + s * FLAT
+      for (const b of put) { const c = (s + b.s) * 0.8, h2 = c * c - (b.x - x) ** 2 - (b.z - z) ** 2; if (h2 > 0) y = Math.max(y, b.y + Math.sqrt(h2) * FLAT) }
+      if (y <= top(rad) && (!best || y < best.y)) best = { x, y, z, s, rad }
+    }
+    if (best) put.push(best)
+  }
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler()
+  for (const b of put) {
+    if (hidden?.(b)) continue // camdan ve üstten görünmeyenler çizilmez
+    const geo = pebbleUnit.clone(), p = geo.attributes.position, f1 = r() * 6, f2 = r() * 6, amp = 0.05 + r() * 0.05
+    for (let i = 0; i < p.count; i++) { // hiçbiri tam küre değil
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 - amp + amp * Math.sin(x * 2.1 + f1) * Math.cos(z * 1.8 + f2) + amp * 0.6 * Math.sin(y * 2.4 + f2)
+      p.setXYZ(i, x * k, y * k, z * k)
+    }
+    q.setFromEuler(e.set((r() - 0.5) * 0.7, r() * Math.PI * 2, (r() - 0.5) * 0.7))
+    geo.applyMatrix4(m4.compose(V(b.x, b.y, b.z), q, V(b.s, b.s * (0.7 + r() * 0.14), b.s * (0.78 + r() * 0.2))))
+    geo.computeVertexNormals()
+    geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.count * 2), 2))
     lists[Math.floor(r() * 3)].push(geo)
   }
-  for (let y = VASE.base + 0.6, k = 0; y < VASE.bed - 0.3; y += 0.98, k++) for (let i = 0; i < 30; i++) put(R - 1.2, ((i + (k % 2) / 2 + (r() - 0.5) * 0.9) / 30) * Math.PI * 2, y + (r() - 0.5) * 0.95)
-  for (let i = 0; i < 125; i++) put(Math.sqrt(r()) * (R - 1.1), r() * Math.PI * 2, VASE.bed - 0.4 + r() * 0.9)
   const g = new THREE.Group()
-  lists.forEach((l, i) => g.add(merged(l, mats[i], 'stone')))
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.9, R - 0.9, VASE.bed - VASE.base - 0.5, 40).translate(0, (VASE.bed + VASE.base - 0.5) / 2, 0), plain('core', mix(hex, '#000000', 0.5), 1))
+  ;[-0.05, 0.12, 0.32].forEach((p, i) => lists[i].length && g.add(merged(lists[i], plain('stone' + i, p < 0 ? mix(hex, '#000000', -p) : mix(hex, '#FFFFFF', p), 0.5), 'stone')))
+  return g
+}
+
+// Vazodaki taşlar: cama yaslanır; ortadaki görünmeyen kısım tek parça koyu dolgudur.
+function vaseStonesMesh(hex, stalks) {
+  const R = VASE.r - VASE.t - 0.05, mid = (VASE.bed - STALK_FOOT) / 2
+  const g = pebbles(hex, 'vazo', {
+    R, y0: VASE.base, top: () => VASE.bed - 0.25, sizes: [0.72, 1.28], hidden: (b) => b.rad < R - 2.7 && b.y < VASE.bed - 2.2,
+    stalks: stalks.map(({ p0, d, w }) => ({ x: p0.x + d.x * mid, z: p0.z + d.z * mid, w })),
+  })
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(R - 1.8, R - 1.8, VASE.bed - VASE.base - 1.4, 40).translate(0, (VASE.bed + VASE.base - 1.4) / 2, 0), plain('core', mix(hex, '#5B564C', 0.42), 1))
   core.name = 'core'
   g.add(core)
   return g
@@ -1030,17 +1097,8 @@ function vaseMesh() {
 }
 
 // Vazosuz seçilen taş: dalların dibinde, yerde duran küçük bir öbek.
-function looseStones(hex) {
-  const r = rng(hex + 'yer')
-  const unit = new THREE.IcosahedronGeometry(1, 1), lists = [[], [], []]
-  for (let i = 0; i < 130; i++) {
-    const s = 0.62 + r() * 0.45, a = r() * Math.PI * 2, rad = Math.sqrt(r()) * 8.4
-    const geo = unit.clone().scale(s * (0.9 + r() * 0.4), s * 0.72, s * (0.85 + r() * 0.3)).rotateY(r() * Math.PI)
-    lists[i % 3].push(geo.translate(Math.sin(a) * rad, s * 0.6 + Math.max(0, 1 - rad / 8.4) * r() * 2, Math.cos(a) * rad))
-  }
-  const g = new THREE.Group()
-  ;[-0.14, 0, 0.14].forEach((p, i) => g.add(merged(lists[i], plain('stone' + i, p < 0 ? mix(hex, '#000000', -p) : mix(hex, '#FFFFFF', p), 0.45), 'stone')))
-  return g
+function looseStones(hex, stalks) {
+  return pebbles(hex, 'yer', { R: 8.6, y0: 0, top: (rad) => (rad < 5 ? 2.5 : 1.2), sizes: [0.75, 1.3], stalks: stalks.map(({ p0, w }) => ({ x: p0.x, z: p0.z, w })) })
 }
 
 function bambooParts(product) {
@@ -1057,12 +1115,15 @@ function buildBamboo(product, vase, stone) {
   const { plant } = bambooParts(product)
   const root = new THREE.Group()
   const stalks = plant.clone()
-  const drop = vase ? (stone ? 0 : 4.5 - VASE.base) : 4.5 // taş yoksa dallar vazonun, vazo yoksa yerin üstünde durur
+  const drop = vase ? (stone ? 0 : STALK_FOOT - VASE.base) : STALK_FOOT // taş yoksa dallar vazonun, vazo yoksa yerin üstünde durur
   stalks.position.y = -drop
   stalks.scale.y *= (plantHeightCm(product) + drop) / plantHeightCm(product) // vazolu ya da vazosuz, toplam boy hep aynı
   root.add(stalks)
+  const list = plant.userData.stalks, n = product.bamboo
+  const floor = vase ? (stone ? VASE.bed + 0.35 : VASE.base + 0.05) : stone ? 1.9 : 0.05
+  root.add(once(`kok|${n}|${floor}`, () => bambooRoots(list, stalks.scale.y, drop, floor, Boolean(stone))).clone())
   if (vase) root.add(once('vazo', vaseMesh).clone())
-  if (stone) root.add(once((vase ? 'vazotas|' : 'yertas|') + stone, () => (vase ? vaseStonesMesh : looseStones)(stone)).clone())
+  if (stone) root.add(once(`${vase ? 'vazotas' : 'yertas'}|${n}|${stone}`, () => (vase ? vaseStonesMesh : looseStones)(stone, list)).clone())
   const box = new THREE.Box3()
   const m = (v) => v / 100
   root.scale.setScalar(0.01)
@@ -1076,7 +1137,7 @@ function buildBamboo(product, vase, stone) {
     box: { min: box.min.toArray().map(m), max: box.max.toArray().map(m) },
     spots: {
       water: vase ? { pos: [m(-R * 0.5), m(VASE.water), m(R * 0.86)], normal: [0, 0, 1] } : null,
-      root: { pos: [m(foot * 0.3), m(VASE.bed + 3 - drop), m(foot * 0.95)], normal: [0, 0, 1] },
+      root: { pos: [m(foot * 0.3), m(floor + 1.6), m(foot * 0.95)], normal: [0, 0, 1] },
       stone: stone ? { pos: [m(-R * 0.45), m(vase ? VASE.bed - 2.2 : 1), m(R * 0.88)], normal: [0, 0, 1] } : null,
     },
   }

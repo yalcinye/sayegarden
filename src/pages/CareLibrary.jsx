@@ -7,8 +7,7 @@ import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
 import SeasonCard from '../components/SeasonCard.jsx'
 import DoctorBanner from '../components/DoctorBanner.jsx'
-import BambooArt from '../components/BambooArt.jsx'
-import { BAMBOO, vaseStones } from '../data/bamboo.js'
+import { BAMBOO, bambooPhoto } from '../data/bamboo.js'
 
 export default function CareLibrary() {
   useTitle('Bakım Kütüphanesi')
@@ -52,7 +51,7 @@ export default function CareLibrary() {
           {bamboo && (
             <li>
               <Link to={`${BAMBOO.to}#bakim`} className="group block">
-                <span className="block overflow-hidden rounded-lg bg-sand"><BambooArt n={5} stone={vaseStones[0].hex} className="aspect-square w-full p-2 transition-transform duration-1000 ease-out group-hover:scale-[1.04]" /></span>
+                <span className="block overflow-hidden rounded-lg bg-sand"><img src={bambooPhoto(700, 700)} alt="" loading="lazy" className="aspect-square w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.04]" /></span>
                 <span className="mt-4 block font-serif text-xl font-medium leading-tight group-hover:text-moss-light sm:text-2xl">{BAMBOO.name}</span>
                 <span className="mt-1 block font-serif italic text-ink/65">{BAMBOO.latin}</span>
               </Link>

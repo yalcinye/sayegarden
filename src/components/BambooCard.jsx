@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import BambooArt from './BambooArt.jsx'
-import { BAMBOO, stalks, vaseStones } from '../data/bamboo.js'
+import { BAMBOO, stalks, bambooPhoto } from '../data/bamboo.js'
 import { tl } from '../cart.jsx'
 
 // Bitki listesindeki Şans Bambusu kartı (ProductCard ile aynı düzen).
@@ -8,8 +7,8 @@ export default function BambooCard() {
   const min = Math.min(...stalks.map((s) => s.price)), same = stalks.every((s) => s.price === min)
   return (
     <article className="group relative flex flex-col">
-      <Link to={BAMBOO.to} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)]">
-        <BambooArt n={5} stone={vaseStones[0].hex} className="aspect-[4/5] w-full p-2 transition-transform duration-1000 ease-out group-hover:scale-[1.04]" />
+      <Link to={BAMBOO.to} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden rounded-2xl bg-sand">
+        <img src={bambooPhoto(800)} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.04]" />
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-cream/95 px-3 py-1 font-ui text-[11px] font-medium tracking-wide text-ink shadow-sm">Suda yaşar</span>
       </Link>
       <h3 className="mt-3 text-xl leading-tight sm:text-2xl"><Link to={BAMBOO.to} className="hover:text-moss-light">{BAMBOO.name}</Link></h3>

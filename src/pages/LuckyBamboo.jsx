@@ -7,7 +7,7 @@ import BuyBar from '../components/BuyBar.jsx'
 import Accordion from '../components/Accordion.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import { Drop, Leaf, Sun, Thermo, Truck, Shield, Check } from '../components/Icons.jsx'
-import { BAMBOO, VASE_PRICE, SET_OFF, isSet, bambooPrice, stalks, stalkOf, vaseStones, vaseStone, bambooCare, bambooFaqs, bambooProduct } from '../data/bamboo.js'
+import { BAMBOO, VASE_PRICE, SET_OFF, isSet, bambooPrice, stalks, stalkOf, bambooPhoto, vaseStones, vaseStone, bambooCare, bambooFaqs, bambooProduct } from '../data/bamboo.js'
 import { SAME_DAY_CUTOFF } from '../data/products.js'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
@@ -31,6 +31,8 @@ export default function LuckyBamboo() {
   const [qty, setQty] = useState(1)
   const [dims, setDims] = useState(false)
   // Canlı 3B ve "Odanızda görün"; QR kodu seçimi taşır: ?oda=1&adet=..&vazo=1&tas=..
+  // Galeri fotoğrafla açılır; dal adedi, vazo ya da taş seçilince 3B görünüme geçer.
+  const [photo, setPhoto] = useState(() => !['adet', 'vazo', 'tas'].some((k) => q.has(k)))
   const [live3d, setLive3d] = useState(true) // 3B açılamazsa çizim görünür
   const [room, setRoom] = useState(() => q.get('oda') === '1')
   const [view, setView] = useState('front')
@@ -42,7 +44,8 @@ export default function LuckyBamboo() {
   const st = vaseStone(stone), shown = vaseStone(cfg.stone)
   const price = bambooPrice(n, vase, stone), set = isSet(vase, stone)
   const setPrice = bambooPrice(n, true, stone || 'beyaz')
-  const pick = (v, t) => { setVase(v); setStone(t); setChosen(true) }
+  const pick = (v, t) => { setVase(v); setStone(t); setChosen(true); setPhoto(false) }
+  const count = (v) => { setN(v); setPhoto(false) }
   const add = () => addBamboo(n, vase, stone, qty)
   // Bakım rehberinden gelenler doğrudan bakım bölümüne iner.
   useEffect(() => {
@@ -50,36 +53,44 @@ export default function LuckyBamboo() {
     const t = setTimeout(() => document.getElementById('bakim')?.scrollIntoView(), 80)
     return () => clearTimeout(t)
   }, [])
-  const choose = (v) => { setN(v); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  const choose = (v) => { count(v); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const box = (on) => `rounded-md border transition-colors ${on ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`
 
   return (
     <>
-      {room && <RoomView product={p} stand={vase ? VASE : ''} stone={stone} sample={!chosen} evening={evening} setEvening={setEvening} onStalks={setN} onChange={(c) => pick(c.stand === VASE, c.stone)} onClose={() => setRoom(false)} />}
+      {room && <RoomView product={p} stand={vase ? VASE : ''} stone={stone} sample={!chosen} evening={evening} setEvening={setEvening} onStalks={count} onChange={(c) => pick(c.stand === VASE, c.stone)} onClose={() => setRoom(false)} />}
       <BuyBar target={buy} name={`${BAMBOO.name}, ${n} dal`} price={price * qty} onAdd={add} />
       <section ref={top} className="container-x scroll-mt-40 py-8 lg:py-10">
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{BAMBOO.name}</span></nav>
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-44 md:self-start">
             <div className="relative isolate aspect-[4/5] w-full overflow-hidden rounded-lg bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)] md:aspect-auto md:h-[clamp(400px,calc(100svh-13.5rem),46rem)]">
-              {live3d && <>
+              {photo && <img src={bambooPhoto(1000)} alt="Cam vazoda şans bambusu" className="absolute inset-0 h-full w-full object-cover" />}
+              {live3d && !photo && <>
                 <EveningWall on={evening} />
                 {!room && <Viewer3D id="saye-3d-inline" product={p} cfg={cfg} view={view} setView={setView} dims={dims} tour={false} evening={evening} pad={PAD3D} onStatus={(x) => x === 'error' && setLive3d(false)} />}
               </>}
-              <span key={`no${n}`} className="absolute right-5 top-14 -z-10 animate-[pagein_0.6s_ease] select-none font-serif text-[7.5rem] leading-none text-moss/[0.07] sm:text-[11rem]" aria-hidden="true">{n}</span>
-              {!live3d && <>
+              {!photo && <span key={`no${n}`} className="absolute right-5 top-14 -z-10 animate-[pagein_0.6s_ease] select-none font-serif text-[7.5rem] leading-none text-moss/[0.07] sm:text-[11rem]" aria-hidden="true">{n}</span>}
+              {!live3d && !photo && <>
               <div key={n} className="h-full w-full animate-[pagein_0.5s_ease] px-2 pb-3 pt-4">
                 <BambooArt n={n} vase={Boolean(cfg.stand)} stone={shown?.hex || ''} live dims={dims} className="h-full w-full" title={`${n} dal şans bambusu`} />
               </div></>}
-              <button onClick={() => { setDims(!dims); setView('front') }} aria-pressed={dims} className={`absolute right-3 top-3 rounded-full px-3.5 py-1.5 font-ui text-xs font-medium shadow-sm transition-colors ${dims ? 'bg-moss text-cream' : 'bg-white/85 text-moss hover:bg-white'}`}>Ölçüler</button>
-              {live3d ? <MoodToggle evening={evening} setEvening={setEvening} className="absolute left-3 top-3" /> : <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-1.5 font-ui text-xs font-medium text-moss shadow-sm"><Drop width={14} height={14} /> Suda yaşar</p>}
+              {!photo && <button onClick={() => { setDims(!dims); setView('front') }} aria-pressed={dims} className={`absolute right-3 top-3 rounded-full px-3.5 py-1.5 font-ui text-xs font-medium shadow-sm transition-colors ${dims ? 'bg-moss text-cream' : 'bg-white/85 text-moss hover:bg-white'}`}>Ölçüler</button>}
+              {live3d && !photo ? <MoodToggle evening={evening} setEvening={setEvening} className="absolute left-3 top-3" /> : <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-1.5 font-ui text-xs font-medium text-moss shadow-sm"><Drop width={14} height={14} /> Suda yaşar</p>}
               <button onClick={() => setRoom(true)} className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-cream/95 px-4 py-2.5 font-ui text-sm font-medium text-moss shadow-lg shadow-black/15 backdrop-blur transition hover:bg-white">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg>
                 Odanızda görün <span className="rounded-full bg-moss px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-cream">3B</span>
               </button>
             </div>
+            <div className="mt-3 grid grid-cols-5 gap-3" role="group" aria-label="Görünüm">
+              {[[true, 'Fotoğraf'], [false, '3B görünüm']].map(([v, t]) => (
+                <button key={t} onClick={() => { setPhoto(v); setView('front') }} aria-label={t} aria-pressed={photo === v} className={`relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-md bg-[radial-gradient(ellipse_at_50%_40%,#FDFBF6,#E9E1D3)] font-ui text-moss ring-2 ring-offset-2 ring-offset-cream transition ${photo === v ? 'ring-moss' : 'ring-transparent hover:ring-moss/30'}`}>
+                  {v ? <img src={bambooPhoto(200, 200)} alt="" className="h-full w-full object-cover" /> : <><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg><span className="mt-1 text-[11px] font-semibold tracking-wide">3B</span></>}
+                </button>
+              ))}
+            </div>
             {!chosen && <p className="mt-3 font-ui text-sm text-ink/75">Görseldeki cam vazo ve taş örnektir, ikisi de isteğe bağlıdır.</p>}
-            <p className="mt-3 font-ui text-xs text-ink/55">{live3d ? 'Çevirmek için sürükleyin. ' : ''}Görsel temsilîdir. Canlı bitki olduğu için her dal biraz farklıdır.</p>
+            <p className="mt-3 font-ui text-xs text-ink/55">{photo ? 'Fotoğrafta üç dal görünüyor; seçtiğiniz dal adedini 3B görünümde görebilirsiniz. ' : live3d ? 'Çevirmek için sürükleyin. ' : ''}Görsel temsilîdir. Canlı bitki olduğu için her dal biraz farklıdır.</p>
           </div>
 
           <div>
@@ -92,7 +103,7 @@ export default function LuckyBamboo() {
               <p className="font-ui text-sm font-medium">Dal adedi: <span className="font-normal text-ink/60">{n} dal, {s.word.toLocaleLowerCase('tr-TR')}</span></p>
               <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Dal adedi">
                 {stalks.map((x) => (
-                  <button key={x.n} onClick={() => setN(x.n)} aria-pressed={n === x.n} className={`px-1 pb-2.5 pt-2 text-center ${box(n === x.n)}`}>
+                  <button key={x.n} onClick={() => count(x.n)} aria-pressed={n === x.n} className={`px-1 pb-2.5 pt-2 text-center ${box(n === x.n)}`}>
                     <span className="block font-serif text-3xl leading-none">{x.n}</span>
                     <span className="mt-1 block font-ui text-xs leading-tight text-ink/70">{x.word}</span>
                   </button>

@@ -10,6 +10,9 @@ export const BAMBOO = {
   keys: 'şans bambusu bambu lucky bamboo dracaena sanderiana suda yaşayan bitki vazo cam feng shui uğur hediye',
 }
 
+// Geçici fotoğraf (Unsplash, serbest kullanım; üç dallı). Kendi fotoğrafınız gelince yalnızca bu adres değişir.
+export const bambooPhoto = (w = 900, h = Math.round(w * 1.25)) => `https://images.unsplash.com/photo-1643754547206-97f97802b916?w=${w}&h=${h}&fit=crop&auto=format&q=80`
+
 export const stalks = [
   { n: 1, price: PRICE, word: 'Sadelik', text: 'Tek dal, sade ve anlamlı bir hayatı anlatır. Az eşyalı, sakin köşelere yakışır.', gift: 'Kendinize küçük bir hediye' },
   { n: 2, price: PRICE, word: 'Aşk', text: 'Yan yana iki dal, sevgiyi ve uyumu anlatır. Çiftlere en çok yakışan sayıdır.', gift: 'Sevgiliye, nişan ve yıl dönümü' },
