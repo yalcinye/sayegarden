@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useProducts } from './products.jsx'
 import { accessoryOption } from './data/accessories.js'
 import { stalkOf, bambooPrice } from './data/bamboo.js'
@@ -17,9 +17,23 @@ export function CartProvider({ children }) {
   const [last, setLast] = useState(null) // en son eklenen bitki satırı (sepette ek ürün önerisi için)
   const { products } = useProducts()
 
+  // Yalnızca bu sekmede yapılan değişiklik kaydedilir; okunan sepet geri yazılmaz ki başka sekmenin yenisini ezmesin.
+  const saved = useRef(items)
   useEffect(() => {
+    if (saved.current === items) return
+    saved.current = items
     try { localStorage.setItem(KEY, JSON.stringify(items)) } catch { /* yoksay */ }
   }, [items])
+  // Başka sekmede değişirse burada da güncellensin: iki sekmede eklenen ürünler birbirini silmesin
+  useEffect(() => {
+    const on = (e) => {
+      if (e.key !== KEY && e.key !== null) return
+      saved.current = load()
+      setItems(saved.current)
+    }
+    window.addEventListener('storage', on)
+    return () => window.removeEventListener('storage', on)
+  }, [])
 
   const add = (id, potColor, qty = 1, stand = '', extras = [], stone = '') => {
     const key = lineKey({ id, potColor, stand, stone, extras })
