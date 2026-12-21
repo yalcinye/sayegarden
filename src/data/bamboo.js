@@ -49,7 +49,7 @@ export const vaseStone = (id) => vaseStones.find((s) => s.id === id)
 
 export const bambooCare = [
   { icon: 'drop', title: 'Haftada bir su', text: 'Suyu haftada bir yenileyin. Kökler her zaman suyun altında kalsın.' },
-  { icon: 'leaf', title: 'Temiz su', text: 'Dinlenmiş, süzülmüş ya da şişe suyu kullanın. Kireçli ve klorlu su yaprak uçlarını kurutabilir.' },
+  { icon: 'leaf', title: 'Temiz su', text: 'Yağmur suyu, damıtılmış ya da arıtılmış su en iyisidir. Klor, kireç ve florür yaprak uçlarını kurutabilir; suyu bekletmek yalnızca kloru azaltır.' },
   { icon: 'sun', title: 'Dolaylı ışık', text: 'Aydınlık ama güneş almayan bir köşe seçin. Doğrudan güneş yaprakları yakar, suyu yosunlandırır.' },
   { icon: 'thermo', title: 'Ilık oda', text: '18–27 °C arası idealdir. Kalorifer üstünden, klima önünden ve soğuk cereyandan uzak tutun.' },
 ]

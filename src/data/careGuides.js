@@ -14,6 +14,7 @@ export const careGuides = {
   'monstera deliciosa': {
     spots: 'b', weeks: 4,
     names: ['Monstera', 'İsviçre peyniri bitkisi'],
+    bio: 'Meksika’nın güneyinden Orta Amerika’ya uzanan tropik ormanlardan gelir. Doğada ağaçlara tutunarak ışığa tırmanır. Türkçe adını, deve ayağına benzetilen iri yapraklarından alır.',
     about: 'Genç yaprakları düz ve kalp biçimlidir; bitki olgunlaştıkça yarıklar ve delikler belirir. Gövdesinden sarkan kahverengi uzantılar hava kökleridir, doğada ağaca bunlarla tutunur.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Bu, yazın çoğu evde haftada bire, kışın iki haftada bire denk gelir.',
     light: 'Doğuya bakan bir pencerenin önü ya da güney penceresinin bir iki metre gerisi idealdir. Orta ışıkta da yaşar, ama yeni yaprakları küçük ve yarıksız çıkabilir. Öğle güneşi yapraklarda kuru, kahverengi lekeler bırakır.',
@@ -34,7 +35,7 @@ export const careGuides = {
   'dracaena trifasciata': {
     spots: 'abc', weeks: 4,
     names: ['Sansevieria', 'Kaynana dili', 'Yılan bitkisi'],
-    bio: 'Tropik Batı Afrika’dan, Nijerya’dan Kongo’ya uzanan bölgeden gelir. Doğada kayalık alanlarda ve kurak savanlarda yetişir; suyu kalın yapraklarında depoladığı için susuzluğa dayanıklıdır. Adını kılıcı andıran sivri yapraklarından alır.',
+    bio: 'Tropik Batı Afrika’dan, Nijerya’dan Kongo’ya uzanan bölgeden gelir. Doğada kurak mevsimi olan tropik bölgelerde yetişir; suyu kalın yapraklarında depoladığı için susuzluğa dayanıklıdır. Adını kılıcı andıran sivri yapraklarından alır.',
     about: 'Uzun yıllar Sansevieria adıyla bilindi; bugün Dracaena cinsinde sayılıyor. Gözeneklerini çoğunlukla gece açar, böylece gündüz sıcağında su kaybetmez.',
     water: 'Toprağın tamamı kuruyunca sulayın. Yazın iki üç haftada bir, kışın ayda bir çoğu zaman yeter.',
     dry: true,
@@ -56,6 +57,7 @@ export const careGuides = {
   'zamioculcas zamiifolia': {
     spots: 'bcd', weeks: 4,
     names: ['ZZ bitkisi', 'Zamiokulkas'],
+    bio: 'Afrika’nın doğusundan, Kenya’dan Güney Afrika’ya uzanan ve kurak dönemler yaşayan bölgelerden gelir. Suyu toprak altındaki patatese benzeyen kök gövdesinde ve etli yapraklarında depolar, bu yüzden susuzluğa dayanıklıdır.',
     about: 'Dal gibi görünen her parça aslında tek bir yapraktır; parlak yeşil parçalar da onun yaprakçıklarıdır. Parlaklığı doğaldır, cila gerektirmez.',
     water: 'Toprağın tamamı kuruyunca sulayın. Yazın iki üç haftada bir, kışın ayda bir yeterlidir. Emin değilseniz birkaç gün daha bekleyin.',
     dry: true,
@@ -195,7 +197,7 @@ export const careGuides = {
       ['Yapraklarda açık renkli lekeler', 'Güneş yanığıdır. Güneş almayan bir yere çekin; lekeli yaprak düzelmez ama yenileri sağlıklı çıkar.'],
     ],
     faq: [
-      ['Yalnızca lambayla aydınlanan bir ofiste yaşar mı?', 'Günde 10–12 saat açık kalan beyaz ışıkta uzun süre idare eder. Biraz gün ışığı alması her zaman daha iyidir.'],
+      ['Yalnızca lambayla aydınlanan bir ofiste yaşar mı?', 'Lamba her gün 14–16 saat açık kalıyorsa uzun süre idare eder; gece karanlıkta dinlenmesi gerekir. Yalnızca mesai saatlerinde yanan ışık çoğu zaman yetmez. Biraz gün ışığı alması her zaman daha iyidir.'],
       ['Hiç uzamıyor, bir sorun mu var?', 'Hayır. Çok yavaş büyüyen bir çeşittir. Yaprakları diri ve koyu yeşilse sağlığı yerindedir.'],
     ],
   },
@@ -222,6 +224,7 @@ export const careGuides = {
   'strelitzia nicolai': {
     spots: 'ab', weeks: 2,
     names: ['Beyaz cennet kuşu', 'Dev cennet kuşu'],
+    bio: 'Afrika’nın güneydoğusundan; Mozambik, Zimbabve ve Güney Afrika’nın doğu kıyılarından gelir. Doğada ağaç boyuna ulaşır. Cennet kuşu adını, uçan bir kuşa benzeyen çiçeklerinden alır. Evde nadiren çiçek açar, asıl gösterisi yapraklarıdır.',
     about: 'Uzun saplı, muz yaprağına benzeyen dev yapraklar açar. Yaprakların yarılması, doğada rüzgârın yırtmadan geçmesini sağlayan bir uyumdur.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın çok su içer, haftada bir iki kez gerekebilir; kışın iki haftada bir yeterlidir.',
     light: 'Evinizin en aydınlık köşesini verin. Güney, doğu ya da batı penceresinin önü uygundur. Günde birkaç saat sabah veya akşam güneşi yeni yaprakları hızlandırır.',
@@ -242,6 +245,7 @@ export const careGuides = {
   alocasia: {
     spots: 'b', weeks: 2,
     names: ['Alokasya'],
+    bio: 'Asya’nın tropik bölgelerinden ve Avustralya’nın doğusundan gelir. Adını fil kulağını andıran dev yapraklarından alır. Nemli havada yaprak uçlarından su damlatabilir; bu doğal bir durumdur.',
     about: 'Toprak altındaki yumrusundan uzun saplar üzerinde iri yapraklar çıkarır. Aynı anda az sayıda yaprak taşıması doğaldır; yenisi gelirken en eskisi sararabilir.',
     water: 'Toprağın üst 2–3 santimi kuruyunca sulayın. Yazın hafif nemli toprak ister. Kışın yavaşladığında toprağın yarısına kadar kurumasını bekleyin.',
     light: 'Doğu penceresinin önü ya da tül perdeli aydınlık bir oda idealdir. Az ışıkta sapları uzar ve devrilir. Öğle güneşi yapraklarını yakar.',
@@ -262,6 +266,7 @@ export const careGuides = {
   'ficus lyrata': {
     spots: 'ab', weeks: 4,
     names: ['Keman yapraklı incir', 'Pandurata'],
+    bio: 'Batı ve Orta Afrika’nın yağmur ormanlarından gelir. Bildiğimiz incirle aynı cinstendir (Ficus). Adını, ortası incelen ve kemana benzeyen büyük yapraklarından alır.',
     about: 'Damarları belirgin, deri gibi sert yaprakları vardır. Alıştığı düzeni sever; doğru yeri bulduğunda uzun yıllar güzel kalır.',
     water: 'Toprağın üst 5 santimi kuruyunca sulayın. Yazın haftada bir, kışın on on beş günde bir uygundur. Aynı aralıklarla sulanmayı sever.',
     light: 'Büyük bir doğu penceresinin önü ya da tül perdeli güney penceresi idealdir. Yumuşak sabah güneşi iyi gelir. Pencereden üç dört metre uzakta zamanla yaprak kaybeder.',
@@ -296,7 +301,7 @@ export const careGuides = {
     ],
     faq: [
       ['Gerçekten şans getirir mi?', 'Feng shui geleneğinde bereketin simgesidir. Bu yüzden yeni ev ve yeni iş hediyesi olarak sevilir.'],
-      ['Evcil hayvanlar için güvenli mi?', 'Evet, ASPCA listesinde kedi ve köpekler için zehirsizdir. Yine de kemirmelerine izin vermeyin.'],
+      ['Evcil hayvanlar için güvenli mi?', 'Evet, ASPCA listesinde kedi ve köpekler için zehirsizdir. Yine de çok yaprak yemek midelerini bozabilir, kemirmelerine izin vermeyin.'],
     ],
   },
 }

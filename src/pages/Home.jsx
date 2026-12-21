@@ -136,7 +136,7 @@ export default function Home() {
     { label: 'Toprak ve bakım', to: '/toprak-ve-bakim', art: accessories[0] },
     { label: 'Orta boy', to: '/bitkiler?boyut=Orta', image: pic((p) => p.size === 'Orta', 'size-orta') },
     { label: 'Bakımı kolay', to: '/bitkiler?kategori=kolay', image: pic((p) => p.categories.includes('kolay') && p.size !== 'Büyük', 'care') },
-    { label: 'Az ışık sever', to: '/bitkiler?kategori=az-isik', image: pic((p) => p.categories.includes('az-isik'), 'shade') },
+    { label: 'Az ışığa uygun', to: '/bitkiler?kategori=az-isik', image: pic((p) => p.categories.includes('az-isik'), 'shade') },
     { label: 'Evcil dostu', to: '/bitkiler?kategori=evcil-dostu', image: pic((p) => p.categories.includes('evcil-dostu'), 'pet') },
     { label: 'Hediyelik', to: '/bitkiler?kategori=hediye', image: pic((p) => p.categories.includes('hediye'), 'gift') },
     { label: 'Saksı değişimi', to: '/saksi-degisimi', image: img('care', 300, 300) },

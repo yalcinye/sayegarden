@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes, SAME_DAY_CUTOFF } from '../data/products.js'
+import { potColors, stands, standPrice, stones, stonePrice, extras, extrasPrice, categories, sizes, SAME_DAY_CUTOFF, SALES_OPEN } from '../data/products.js'
 import RoomView, { Viewer3D, preload3d } from '../components/RoomView.jsx'
 import MoodToggle, { EveningWall } from '../components/Mood.jsx'
 import ShareLook from '../components/ShareLook.jsx'
@@ -126,7 +126,8 @@ export default function ProductDetail() {
       name: p.name, description: p.blurb || undefined, sku: p.slug,
       image: (p.gallery || [p.image]).filter((x) => /^https?:/.test(x)),
       brand: { '@type': 'Brand', name: 'Saye Plant' },
-      offers: { '@type': 'Offer', priceCurrency: 'TRY', price: p.price, availability: 'https://schema.org/InStock', url: `https://sayegarden.vercel.app/bitkiler/${p.slug}` },
+      // Satış kapalıyken fiyat ve stok bildirilmez: Google'da yanlış bilgi görünmesin.
+      offers: SALES_OPEN ? { '@type': 'Offer', priceCurrency: 'TRY', price: p.price, availability: 'https://schema.org/InStock', url: `https://sayegarden.vercel.app/bitkiler/${p.slug}` } : undefined,
     })
     document.head.appendChild(el)
     return () => el.remove()

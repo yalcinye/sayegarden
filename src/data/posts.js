@@ -20,9 +20,9 @@ export const posts = [
       { h: 'Az ışık ne demek?' },
       { p: 'Az ışık karanlık demek değildir. Gün boyu doğrudan güneş almayan ama gün ışığının ulaştığı yerleri anlatır: kuzey cepheli odalar, pencereden birkaç metre içerideki köşeler, perdeyle yumuşayan ışık.' },
       { tip: 'Gündüz lamba yakmadan bir kitabın yazısını rahatça okuyabiliyorsanız, orası bu yazıdaki bitkilerin çoğu için yeterince aydınlıktır.', title: 'Kolay bir ölçü' },
-      { p: 'Hiç gün ışığı almayan yerler (penceresiz banyo, iç koridor) ise başka bir konudur. Orada bitkiler ancak gün boyu açık kalan bir lambayla idare edebilir.' },
+      { p: 'Hiç gün ışığı almayan yerler (penceresiz banyo, iç koridor) ise başka bir konudur. Orada bitkiler ancak her gün 14–16 saat açık kalan bir lambayla idare edebilir.' },
 
-      { h: 'Az ışığı seven 5 bitki' },
+      { h: 'Az ışığa dayanan 5 bitki' },
       { h3: '1. Zamia (ZZ bitkisi)' },
       { p: 'Parlak, koyu yeşil yaprakları ve neredeyse hiç şikâyet etmemesiyle "unutkanların bitkisi" diye bilinir. Kuzey cepheli odalarda ve pencereden uzak ofis köşelerinde yaşayabilir. Yeni sürgün görmek istiyorsanız dolaylı ışık alan aydınlık bir yere koyun.' },
       { product: 'zamia-orta', facts: [['Işık', 'Loş köşeden aydınlık odaya'], ['Su haznesi', 'Ayda bir kontrol']] },
@@ -32,7 +32,7 @@ export const posts = [
       { product: 'pasa-kilici-orta', facts: [['Işık', 'Loş koridordan aydınlık odaya'], ['Su haznesi', 'Ayda bir kontrol']] },
 
       { h3: '3. Dracaena Compacta' },
-      { p: 'Koyu yeşil, parlak yaprakları gövdeye sık sık dizilir; yavaş büyüdüğü için yıllarca derli toplu kalır. Kuzey cepheli odalara ve ofis aydınlığına uyum sağlar. Gün boyu 10–12 saat açık kalan beyaz ışıkta da uzun süre idare eder.' },
+      { p: 'Koyu yeşil, parlak yaprakları gövdeye sık sık dizilir; yavaş büyüdüğü için yıllarca derli toplu kalır. Kuzey cepheli odalara ve ofis aydınlığına uyum sağlar. Her gün 14–16 saat açık kalan beyaz ışıkta da uzun süre idare eder.' },
       { product: 'dracaena-compacta-2-li-orta', facts: [['Işık', 'Orta ve az ışık, ofis lambası'], ['Su haznesi', 'Ayda bir kontrol']] },
 
       { h3: '4. Potos Sarmaşığı' },
@@ -59,17 +59,17 @@ export const posts = [
         '**Raf, kitaplık ya da yüksek bir dolap üstü için:** Potos Sarmaşığı.',
         '**Biraz çiçek de olsun diyorsanız:** Barış Çiçeği.',
       ] },
-      { p: 'Hepsi kendi kendini sulayan saksısıyla gelir; az ışıkta suyu daha yavaş kullandıkları için hazne çoğu zaman bir ayı rahatça çıkarır. Saksının nasıl çalıştığını [bu yazıda](/blog/kendi-kendini-sulayan-saksi-nasil-calisir) anlattık.' },
+      { p: 'Hepsi kendi kendini sulayan saksısıyla gelir; az ışıkta suyu daha yavaş kullandıkları için çoğunun haznesine ayda bir bakmanız yeterlidir; Barış Çiçeği daha çok su içer, ona iki haftada bir bakın. Saksının nasıl çalıştığını [bu yazıda](/blog/kendi-kendini-sulayan-saksi-nasil-calisir) anlattık.' },
 
       { h: 'Sık sorulanlar' },
       { qa: [
-        ['Penceresiz bir banyoda yaşarlar mı?', 'Hiç gün ışığı almayan bir yerde uzun vadede zorlanırlar. Gün boyu açık kalan bir lamba varsa en iyi Dracaena Compacta idare eder. Yine de bitkiyi ara ara aydınlık bir odaya almanız iyi olur.'],
+        ['Penceresiz bir banyoda yaşarlar mı?', 'Hiç gün ışığı almayan bir yerde uzun vadede zorlanırlar. Her gün 14–16 saat açık kalan bir lamba varsa en iyi Zamia ve Dracaena Compacta idare eder. Yine de bitkiyi ara ara aydınlık bir odaya almanız iyi olur.'],
         ['Kuzey cepheli bir evim var, hangisini almalıyım?', 'Bu yazıdaki beş bitkinin hepsi kuzey cepheli odalarda yaşar. Pencereye ne kadar yakın koyarsanız o kadar hızlı ve dolgun büyürler.'],
         ['Az ışıkta bitki besini vermeli miyim?', 'Az ışıkta yavaş büyüdükleri için besin ihtiyaçları da azdır. Saksılarımızın toprağındaki 12 aylık besin çoğu zaman yeter; isterseniz ilk 3 aydan sonra, mart ile eylül arasında iki ayda bir sıvı besin verebilirsiniz (ilk yıl etiketteki dozun dörtte biri, sonra yarısı).'],
         ['Hangi bitkinin bende iyi duracağından emin değilim.', 'Odanızın bir fotoğrafını [WhatsApp’tan gönderin](wa), ışığına bakıp birlikte seçelim.'],
       ] },
 
-      { shop: 'Az ışık seven bitkilerimiz', cat: 'az-isik' },
+      { shop: 'Az ışığa uygun bitkilerimiz', cat: 'az-isik' },
     ],
   },
   {
@@ -96,7 +96,7 @@ export const posts = [
 
       { h: 'Su köklere nasıl ulaşır?' },
       { p: 'Bir peçetenin ucunu suya değdirdiğinizde suyun peçeteye kendiliğinden tırmandığını görürsünüz. Buna kılcal hareket denir. Pamuk fitil de aynısını yapar: haznedeki suyu yukarı, iç saksıdaki toprağa taşır.' },
-      { p: 'İşin güzel yanı, bu hareketin kendi kendini ayarlamasıdır. Toprak kurudukça yukarı daha çok su çekilir, toprak nemliyken çekilen su azalır. Böylece kökler hep hafif nemli bir toprakta durur; ne bataklıkta kalır ne de susuz kalır. Saksılarımızdaki özel toprak karışımı da bu yüzden önemlidir: suyu iyi taşır, köklerin hava almasına da izin verir.' },
+      { p: 'İşin güzel yanı, bu hareketin kendi kendini ayarlamasıdır. Toprak kurudukça yukarı daha çok su çekilir, toprak nemliyken çekilen su azalır. Böylece hazne doluyken toprak hafif nemli kalır, kökler suyun içinde beklemez. Paşa Kılıcı, Zamia ve Yucca gibi kuru toprağı seven bitkilerde hazne boşaldıktan sonra toprağın da kurumasını bekleyin, sonra doldurun. Saksılarımızdaki özel toprak karışımı da bu yüzden önemlidir: suyu iyi taşır, köklerin hava almasına da izin verir.' },
       { tip: 'Suyu toprağın üstünden dökmenize gerek yok. Hazneye verdiğiniz su, bitkinin ihtiyacı kadarıyla köklere ulaşır.', title: 'Kısacası' },
 
       { h: 'Hazneyi nasıl doldurursunuz?' },

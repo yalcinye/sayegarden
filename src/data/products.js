@@ -145,7 +145,7 @@ export const sizes = ['Orta', 'Büyük']
 
 export const categories = [
   { id: 'kolay', name: 'Bakımı Kolay' },
-  { id: 'az-isik', name: 'Az Işık Sever' },
+  { id: 'az-isik', name: 'Az Işığa Uygun' },
   { id: 'evcil-dostu', name: 'Evcil Hayvan Dostu' },
   { id: 'buyuk', name: 'Büyük Bitkiler' },
   { id: 'hediye', name: 'Hediyelik' },
@@ -165,6 +165,9 @@ export const products = [
   { id: 11, slug: 'orkide-beyaz', name: 'Beyaz Orkide', latin: 'Phalaenopsis', price: 840, size: 'Küçük', light: 'Parlak dolaylı', water: 'Haftada bir buz küpü', categories: ['hediye', 'evcil-dostu'], badge: 'Hediye', blurb: 'Haftalarca açık kalan zarif çiçekler.' },
   { id: 12, slug: 'peperomia-karpuz', name: 'Karpuz Peperomia', latin: 'Peperomia argyreia', price: 420, size: 'Küçük', light: 'Orta dolaylı', water: 'Haftada bir', categories: ['evcil-dostu', 'kolay', 'hediye'], blurb: 'Karpuz kabuğu desenli minik, sevimli yapraklar.' },
 ].map((p) => ({ ...p, image: img(p.slug), gallery: [img(p.slug), img(`${p.slug}-2`), img(`${p.slug}-3`)] }))
+
+// Online satış açılınca true yapın: Google'a fiyat ve "stokta" bilgisi ancak o zaman gönderilir.
+export const SALES_OPEN = false
 
 // Bursa içi aynı gün teslimat: hafta içi bu saate kadar verilen siparişler aynı gün kapıda.
 export const SAME_DAY_CUTOFF = '14.00'
