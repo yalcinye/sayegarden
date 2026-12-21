@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CartLines from '../components/CartLines.jsx'
+import ColdCheck from '../components/ColdCheck.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { SAME_DAY_CUTOFF } from '../data/products.js'
+import { coldSeason } from '../lib/coldCheck.js'
 import { wa, ext } from '../lib/whatsapp.js'
 import { readGiftNote, saveGiftNote } from '../data/giftNotes.js'
 import useTitle from '../lib/useTitle.js'
@@ -16,6 +18,8 @@ export default function Cart() {
   const [codeInfo, setCodeInfo] = useState(false)
   const [placed, setPlaced] = useState(false)
   const [delivery, setDelivery] = useState('kargo')
+  // Soğuk yalnızca canlı bitkiyi etkiler; toprak, taş ve hediye kartında sorulmaz.
+  const living = items.some((i) => i.product || i.bamboo || i.repot?.plantId)
 
   if (placed) {
     return (
@@ -59,6 +63,7 @@ export default function Cart() {
                     </label>
                   ))}
                 </div>
+                {living && delivery === 'kargo' && coldSeason() && <ColdCheck />}
               </fieldset>
             )}
             <form className="mt-6 text-sm" onSubmit={(e) => { e.preventDefault(); setCodeInfo(true) }}>
