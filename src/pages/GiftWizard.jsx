@@ -6,7 +6,7 @@ import { spotsFor } from '../components/CareArt.jsx'
 import { ICONS, ink } from '../components/FinderIcons.jsx'
 import { Check } from '../components/Icons.jsx'
 import { potColors } from '../data/products.js'
-import { OCCASIONS, NOTES, readGiftNote, saveGiftNote } from '../data/giftNotes.js'
+import { OCCASIONS, notesFor, readGiftNote, saveGiftNote } from '../data/giftNotes.js'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { guideFor, plantName } from '../lib/plants.js'
@@ -66,10 +66,11 @@ function Result({ a, matches, onChange, reset }) {
   const m = matches.find((x) => x.p.id === id) || matches[0]
   const [pot, setPot] = useState(POTS[a.kime][0])
   const [n, setN] = useState(0)
-  const [note, setNote] = useState(NOTES[a.gun][0])
+  const notes = notesFor(a.kime, a.gun)
+  const [note, setNote] = useState(notes[0])
   const [done, setDone] = useState(false)
   const color = potColors.find((c) => c.id === pot)
-  const other = () => { const k = (n + 1) % NOTES[a.gun].length; setN(k); setNote(NOTES[a.gun][k]) }
+  const other = () => { const k = (n + 1) % notes.length; setN(k); setNote(notes[k]) }
   const old = readGiftNote()
   const buy = () => { saveGiftNote(note.trim()); add(m.p.id, pot); setDone(true) }
   return (
