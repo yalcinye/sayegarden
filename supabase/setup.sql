@@ -177,6 +177,7 @@ where not exists (select 1 from public.product_images i where i.product_id = p.i
 
 insert into public.admins (user_id)
 select id from auth.users
+where not exists (select 1 from public.admins) -- yalnızca ilk kurulumda; sonradan üye olan biri admin olamaz
 on conflict (user_id) do nothing;
 
 -- Kontrol: aşağıdaki sonuçta admin e-postanızı görmelisiniz.

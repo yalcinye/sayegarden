@@ -24,6 +24,7 @@ const BlogPost = lazy(() => import('./pages/BlogPost.jsx'))
 const PlantFinder = lazy(() => import('./pages/PlantFinder.jsx'))
 const PlantDoctor = lazy(() => import('./pages/PlantDoctor.jsx'))
 const MyPlants = lazy(() => import('./pages/MyPlants.jsx'))
+const FirstDay = lazy(() => import('./pages/FirstDay.jsx'))
 const Sets = lazy(() => import('./pages/Sets.jsx'))
 const GiftWizard = lazy(() => import('./pages/GiftWizard.jsx'))
 const Accessories = lazy(() => import('./pages/Accessories.jsx'))
@@ -68,6 +69,7 @@ export default function App() {
         <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/ilk-gun" element={<FirstDay />} />
           <Route path="/bitkiler" element={<Shop />} />
           <Route path="/bitkiler/:slug" element={<ProductDetail />} />
           <Route path="/sepet" element={<Cart />} />

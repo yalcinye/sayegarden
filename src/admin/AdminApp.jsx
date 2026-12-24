@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link, NavLink } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import Logo from '../components/Logo.jsx'
 import Login from './Login.jsx'
 import ProductList from './ProductList.jsx'
 import ProductEdit from './ProductEdit.jsx'
+import FirstDayPhotos from './FirstDayPhotos.jsx'
 
 function Shell({ email, children }) {
   return (
@@ -20,6 +21,13 @@ function Shell({ email, children }) {
           </nav>
         </div>
       </header>
+      {email && (
+        <nav className="border-b border-ink/10 bg-white" aria-label="Yönetim">
+          <div className="container-x flex gap-6 text-sm font-medium">
+            {[['/admin', 'Ürünler'], ['/admin/ilk-gun', 'İlk gün fotoğrafları']].map(([to, t]) => <NavLink key={to} to={to} end className={({ isActive }) => `border-b-2 py-3 ${isActive ? 'border-moss text-moss' : 'border-transparent text-ink/70 hover:text-ink'}`}>{t}</NavLink>)}
+          </div>
+        </nav>
+      )}
       <main className="container-x py-8">{children}</main>
     </div>
   )
@@ -67,6 +75,7 @@ export default function AdminApp() {
     <Shell email={session.user.email}>
       <Routes>
         <Route index element={<ProductList />} />
+        <Route path="ilk-gun" element={<FirstDayPhotos />} />
         <Route path="urun/yeni" element={<ProductEdit />} />
         <Route path="urun/:id" element={<ProductEdit />} />
         <Route path="*" element={<ProductList />} />
