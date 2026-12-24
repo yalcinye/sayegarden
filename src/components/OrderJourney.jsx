@@ -170,7 +170,7 @@ export default function OrderJourney({ pot, bamboo }) {
                     <p className="font-ui text-xs font-medium text-brass-light">{s.when}</p>
                     <h3 className="mt-1 text-2xl leading-tight">{s.title}</h3>
                     <p className="mt-1.5 font-ui text-sm leading-relaxed text-cream/80">{s.text}</p>
-                    {s.link && <Link to="/sss#ilk-gun-fotografi-zorunlu-mu" className="mt-1 inline-block py-1.5 font-ui text-sm underline underline-offset-4 hover:text-brass-light">İlk gün fotoğrafı nasıl gönderilir?</Link>}
+                    {s.link && <Link to="/ilk-gun" className="mt-1 inline-block py-1.5 font-ui text-sm underline underline-offset-4 hover:text-brass-light">İlk gün fotoğrafı sayfası</Link>}
                   </div>
                 </li>
               )

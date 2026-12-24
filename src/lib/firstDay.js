@@ -14,9 +14,6 @@ const ERRORS = {
 }
 export class FirstDayError extends Error {}
 
-// Veritabanı kurulumu yapıldı mı? Zararsız bir soru sorar; işlev yoksa hata döner.
-export const firstDayReady = async () => Boolean(supabase) && !(await supabase.rpc('ilk_gun_yuklenebilir', { p_name: '-' })).error
-
 // Fotoğrafı küçültür, kayıt açar, yükler. Fotoğrafın alındığı anı döndürür.
 export async function sendFirstDay({ order, name, arrived, file }) {
   if (!supabase) throw new FirstDayError('Fotoğraf gönderimi şu an kapalı.')

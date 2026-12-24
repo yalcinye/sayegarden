@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { firstDayReady } from '../lib/firstDay.js'
 
 export function FirstDayArt({ className = '' }) {
   return (
@@ -13,15 +11,7 @@ export function FirstDayArt({ className = '' }) {
 }
 
 // Bakım kartlığındaki QR /bakim'ı açar; yeni teslim alan müşteri fotoğraf sayfasına buradan geçer.
-// Veritabanı kurulumu (supabase/ilk-gun-fotografi.sql) yapılana kadar görünmez.
 export default function FirstDayBanner({ className = '' }) {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    let alive = true
-    firstDayReady().then((ok) => alive && setReady(ok))
-    return () => { alive = false }
-  }, [])
-  if (!ready) return null
   return (
     <aside className={`mx-auto flex max-w-3xl flex-col gap-5 rounded-3xl bg-mint p-5 sm:flex-row sm:items-center sm:p-6 ${className}`}>
       <div className="flex min-w-0 flex-1 items-center gap-5">

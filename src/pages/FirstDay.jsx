@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { sendFirstDay, FirstDayError } from '../lib/firstDay.js'
-import { iso, today, plusDays } from '../lib/myPlants.js'
+import { iso, today, plusDays, useMyPlants, patchPlant } from '../lib/myPlants.js'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 
 const field = 'mt-2 w-full rounded-xl border border-ink/25 bg-white px-4 py-3.5 font-ui text-base focus:border-moss focus:outline-none focus:ring-1 focus:ring-moss'
 const Corners = () => <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] text-brass" aria-hidden="true"><path d="M0 14V0H14M86 0H100V14M100 86V100H86M14 100H0V86" fill="none" stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke" /></svg>
 
-// /ilk-gun: kutudaki karttan açılır. Müşteri sipariş numarasını yazar, fotoğrafı ekler; giriş gerekmez.
+// /ilk-gun: bakım kartındaki QR'dan (/foto) ya da Bitkilerim'den açılır; Bitkilerim'den gelince kayıtlı fotoğraf ve geliş günü hazırdır. Müşteri sipariş numarasını yazar, fotoğrafı ekler; giriş gerekmez.
 export default function FirstDay() {
   useTitle('İlk gün fotoğrafı')
   useDescription('Bitkinizin ilk gün fotoğrafını gönderin, 30 günlük Saye garantisi geçerli olsun.')
   const [params] = useSearchParams()
+  const plantId = useLocation().state?.plant
+  const plant = useMyPlants().find((x) => x.id === plantId)
   const [order, setOrder] = useState(params.get('siparis') || '')
   const [name, setName] = useState('')
-  const [arrived, setArrived] = useState(iso(today()))
-  const [other, setOther] = useState(false)
+  const [arrived, setArrived] = useState(plant?.since || iso(today()))
+  const [other, setOther] = useState(Boolean(plant) && plant.since < iso(plusDays(today(), -1)))
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
   const [busy, setBusy] = useState(false)
@@ -29,12 +31,19 @@ export default function FirstDay() {
     setPreview(url)
     return () => URL.revokeObjectURL(url)
   }, [file])
+  // Bitkilerim'de kayıtlı fotoğraf bir kez hazır gelir
+  useEffect(() => {
+    if (!plant?.photo) return
+    let alive = true
+    fetch(plant.photo).then((r) => r.blob()).then((b) => alive && setFile((f) => f || b)).catch(() => {})
+    return () => { alive = false }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const submit = async (e) => {
     e.preventDefault()
     if (busy) return
     if (!file) return setError('Önce bitkinizin fotoğrafını ekleyin.')
     setBusy(true); setError('')
-    try { setDone(await sendFirstDay({ order, name, arrived, file })); window.scrollTo(0, 0) } catch (x) { setError(x instanceof FirstDayError ? x.message : 'Şu an gönderilemedi. Yeniden deneyin.') }
+    try { setDone(await sendFirstDay({ order, name, arrived, file })); if (plant) patchPlant(plant.id, { sent: true }); window.scrollTo(0, 0) } catch (x) { setError(x instanceof FirstDayError ? x.message : 'Şu an gönderilemedi. Yeniden deneyin.') }
     setBusy(false)
   }
   const days = [[iso(today()), 'Bugün'], [iso(plusDays(today(), -1)), 'Dün']]

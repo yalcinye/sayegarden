@@ -1,4 +1,4 @@
-// Seçilen fotoğrafı cihazda küçültür; hiçbir yere gönderilmez.
+// Seçilen fotoğrafı cihazda küçültür; tek başına hiçbir yere göndermez.
 export async function shrinkPhoto(file, max = 720) {
   const url = URL.createObjectURL(file)
   try {
