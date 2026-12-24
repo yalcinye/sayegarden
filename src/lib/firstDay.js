@@ -38,3 +38,24 @@ export function onTime(row) {
   if (row.delivered_at) return sent - new Date(row.delivered_at) <= LIMIT_HOURS * HOUR
   return dayOf(sent) - dayOf(`${row.arrived_on}T12:00:00+03:00`) <= 2
 }
+
+// Saklama süresi (yasal metindeki söz): 90 gün. Süresi dolanlar yönetim sayfasında uyarı olarak çıkar, onayla silinir.
+export const KEEP_DAYS = 90
+export async function oldFirstDay() {
+  const limit = new Date(Date.now() - KEEP_DAYS * 24 * HOUR).toISOString()
+  const { data } = await supabase.from('first_day_photos').select('id, order_no, customer, created_at, uploaded_at').lt('created_at', limit).order('created_at').limit(1000)
+  return data || []
+}
+// Önce fotoğraf, sonra kayıt silinir: fotoğraf silinemezse kayıt durur ve yeniden denenebilir.
+export async function deleteFirstDay(rows) {
+  const done = []
+  for (let i = 0; i < rows.length; i += 50) {
+    const ids = rows.slice(i, i + 50).map((r) => r.id)
+    const file = await supabase.storage.from(FIRST_DAY_BUCKET).remove(ids.map((id) => `${id}.jpg`))
+    if (file.error) return { ids: done, error: file.error }
+    const { data, error } = await supabase.from('first_day_photos').delete().in('id', ids).select('id')
+    done.push(...(data || []).map((r) => r.id))
+    if (error || data.length < ids.length) return { ids: done, error: error || new Error('eksik') }
+  }
+  return { ids: done, error: null }
+}

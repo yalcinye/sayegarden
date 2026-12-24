@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { FIRST_DAY_BUCKET, onTime } from '../lib/firstDay.js'
+import OldPhotos from './OldPhotos.jsx'
 
 const when = (d) => new Date(d).toLocaleString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const dayText = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -54,7 +55,7 @@ function Card({ row, url, onChange, onDelete }) {
 }
 
 // /admin/ilk-gun: sipariş numarası ya da adla arama. Arama boşken son gelenler görünür.
-export default function FirstDayPhotos() {
+export default function FirstDayPhotos({ old, onOldDeleted }) {
   const [query, setQuery] = useState('')
   const [asked, setAsked] = useState('')
   const [rows, setRows] = useState(null)
@@ -81,6 +82,7 @@ export default function FirstDayPhotos() {
   return (
     <>
       <h1 className="text-2xl font-bold">İlk gün fotoğrafları</h1>
+      <OldPhotos rows={old} onDeleted={(ids) => { onOldDeleted(ids); setRows((l) => l?.filter((x) => !ids.includes(x.id))) }} />
       <form onSubmit={(e) => { e.preventDefault(); load(query.trim()) }} className="mt-5 flex max-w-xl gap-2">
         <input type="search" aria-label="Sipariş numarası ya da ad" placeholder="Sipariş numarası ya da ad" value={query} onChange={(e) => { setQuery(e.target.value); if (!e.target.value) load('') }} className="min-w-0 flex-1 rounded-full border border-ink/20 bg-white px-5 py-3 text-base focus:border-moss focus:outline-none" />
         <button className="btn-primary">Ara</button>
@@ -88,7 +90,7 @@ export default function FirstDayPhotos() {
       {error && <p role="alert" className="mt-6 rounded-md bg-red-50 p-4 text-sm text-red-700">{error}</p>}
       {!rows && <p className="mt-6 text-ink/60">Yükleniyor…</p>}
       {rows && !error && <p className="mt-6 text-sm text-ink/70" role="status">{asked ? (rows.length ? `“${asked}” için ${rows.length}${more ? '+' : ''} fotoğraf` : `“${asked}” için fotoğraf bulunamadı. Numara yanlış yazılmış olabilir; müşterinin adıyla da arayın.`) : rows.length ? 'Son gelenler' : 'Henüz fotoğraf gelmedi.'}</p>}
-      {rows?.length > 0 && <ul className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rows.map((r) => <Card key={r.id} row={r} url={urls[r.id]} onChange={(n) => setRows((l) => l.map((x) => (x.id === n.id ? n : x)))} onDelete={(id) => setRows((l) => l.filter((x) => x.id !== id))} />)}</ul>}
+      {rows?.length > 0 && <ul className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rows.map((r) => <Card key={r.id} row={r} url={urls[r.id]} onChange={(n) => setRows((l) => l.map((x) => (x.id === n.id ? n : x)))} onDelete={(id) => { onOldDeleted([id]); setRows((l) => l.filter((x) => x.id !== id)) }} />)}</ul>}
       {more && <button onClick={() => load(asked, rows.length)} className="btn-ghost mt-8">Daha fazla göster</button>}
     </>
   )
