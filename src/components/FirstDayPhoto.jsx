@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { shrinkPhoto } from '../lib/photo.js'
 import { setPlantPhoto, patchPlant } from '../lib/myPlants.js'
+import { FirstDayArt } from './FirstDayBanner.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 
 // Bitkilerim kartında: bitkinin eve geldiği günün fotoğrafı. Fotoğraf yalnızca bu cihazda kalır.
@@ -43,11 +44,7 @@ export default function FirstDayPhoto({ x, title, say, day, until }) {
         </>
       ) : (
         <div className="flex items-center gap-4">
-          <svg viewBox="0 0 60 76" className="h-20 w-16 shrink-0" aria-hidden="true">
-            <path d="M4 14V4h10M46 4h10v10M56 62v10H46M14 72H4V62" fill="none" stroke="#B08D57" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            {[-46, 46, -20, 22, 0].map((r) => <path key={r} transform={`translate(30 46) rotate(${r})`} d="M0 0C-8-7-9-22 0-31C9-22 8-7 0 0Z" fill={Math.abs(r) > 40 ? '#7FA27C' : r ? '#4E7A54' : '#386343'} />)}
-            <path d="M19 45h22l-2.5 20h-17z" fill="#C2683F" />
-          </svg>
+          <FirstDayArt className="h-20 w-16 shrink-0" />
           <div className="min-w-0">
             <p className="font-medium">İlk gün fotoğrafı</p>
             <p className="mt-0.5 leading-snug text-ink/70">{until ? <>Bitkinizin tamamı görünsün. 30 günlük garanti için <b className="font-medium text-ink">en geç {until}</b> günü, ilk 48 saat dolmadan bize göndermeniz gerekir.</> : 'Bitkinizin ilk günlerinden bir fotoğraf ekleyin; ne kadar büyüdüğünü ileride görün.'}</p>

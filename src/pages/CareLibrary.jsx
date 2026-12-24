@@ -6,6 +6,7 @@ import { toPlants, plain } from '../lib/plants.js'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
 import SeasonCard from '../components/SeasonCard.jsx'
+import FirstDayBanner from '../components/FirstDayBanner.jsx'
 import DoctorBanner from '../components/DoctorBanner.jsx'
 import { BAMBOO, bambooPhoto } from '../data/bamboo.js'
 
@@ -27,6 +28,7 @@ export default function CareLibrary() {
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Bitkinizin adını yazın" aria-label="Bakım kütüphanesinde ara" className="w-full bg-transparent font-ui text-base focus:outline-none" />
         </label>
       </div>
+      {!q && <FirstDayBanner className="mt-10" />}
 
       {loading ? (
         <p className="py-20 text-center font-ui text-ink/50">Rehberler yükleniyor…</p>
