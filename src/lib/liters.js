@@ -1,21 +1,13 @@
 import { accessories } from '../data/accessories.js'
 
-// "Kaç litre lazım?" hesabı. Litreler iç saksının 3B modeldeki ölçülerinden bulundu (bkz. lib/plant3d.js) ve
-// data/accessories.js içindeki "kaç saksıya yeter" yazılarıyla aynıdır. Biri değişirse öteki de değişmeli.
-// soil: boş saksıyı dolduran toprak, stone: üstü iki santim örten taş (litre)
-export const SAYE = { Orta: { soil: 5, stone: 0.8 }, Büyük: { soil: 12, stone: 1.5 } }
+// "Kaç litre lazım?" hesabı: müşterinin kendi saksısı için. Saye saksıları dikili gittiği için burada yer almaz.
 export const LIMITS = { d: [8, 80], h: [8, 80] }
 
-// Başka saksı: ağız çapı ve yükseklik (cm). Çoğu saksı aşağı doğru daralır ve ağzına kadar doldurulmaz.
-const other = (d, h) => {
+// d: ağız çapı, h: yükseklik (cm). Çoğu saksı aşağı doğru daralır ve ağzına kadar doldurulmaz.
+// soil: boş saksıyı dolduran toprak, stone: üstü iki santim örten taş (litre)
+export function litersFor({ d, h, count }) {
   const area = (Math.PI * d * d) / 4
-  return { soil: (area * h * 0.75) / 1000, stone: (area * 2 * 0.9) / 1000 }
-}
-
-export function litersFor({ kind, orta, buyuk, d, h, count }) {
-  if (kind === 'saye') return { soil: orta * SAYE.Orta.soil + buyuk * SAYE.Büyük.soil, stone: orta * SAYE.Orta.stone + buyuk * SAYE.Büyük.stone }
-  const one = other(d, h)
-  return { soil: one.soil * count, stone: one.stone * count }
+  return { soil: (area * h * 0.75 * count) / 1000, stone: (area * 2 * 0.9 * count) / 1000 }
 }
 
 // Gereken litreyi karşılayan en uygun fiyatlı paketler; eşitlikte artanı, sonra paket sayısı az olan.

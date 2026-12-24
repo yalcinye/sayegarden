@@ -39,12 +39,9 @@ function Size({ label, value, onChange, limits }) {
   )
 }
 
-// "Kaç litre lazım?": saksı boyu ve adedinden gereken toprağı ve taşı bulur, paketleri tek dokunuşla sepete ekler.
+// "Kaç litre lazım?": müşterinin kendi saksısının ölçüsünden ve adedinden gereken toprağı ve taşı bulur, paketleri tek dokunuşla sepete ekler.
 export default function LiterCalc({ className = '' }) {
   const { addAccessory } = useCart()
-  const [kind, setKind] = useState('saye')
-  const [orta, setOrta] = useState(1)
-  const [buyuk, setBuyuk] = useState(0)
   const [d, setD] = useState('24')
   const [h, setH] = useState('22')
   const [count, setCount] = useState(1)
@@ -56,8 +53,8 @@ export default function LiterCalc({ className = '' }) {
     return () => clearTimeout(t)
   }, [done])
 
-  const ok = kind === 'saye' ? orta + buyuk > 0 : inside(Number(d), LIMITS.d) && inside(Number(h), LIMITS.h)
-  const need = ok ? litersFor({ kind, orta, buyuk, d: Number(d), h: Number(h), count }) : { soil: 0, stone: 0 }
+  const ok = inside(Number(d), LIMITS.d) && inside(Number(h), LIMITS.h)
+  const need = ok ? litersFor({ d: Number(d), h: Number(h), count }) : { soil: 0, stone: 0 }
   const packs = ok ? [...packsFor(SOIL, need.soil), ...(top ? packsFor(top, need.stone) : [])] : []
   const total = packs.reduce((s, p) => s + p.qty * p.option.price, 0)
   const pill = (on) => `rounded-full px-4 py-2.5 font-ui text-sm font-medium ring-1 transition-colors ${on ? 'bg-moss text-cream ring-moss' : 'bg-white/70 ring-ink/15 hover:ring-moss/50'}`
@@ -66,28 +63,15 @@ export default function LiterCalc({ className = '' }) {
     <div className={`grid overflow-hidden rounded-3xl bg-[#E7ECE3] lg:grid-cols-[1.1fr_1fr] ${className}`}>
       <div className="min-w-0 p-6 sm:p-10">
         <h2 className="section-title">Kaç litre lazım?</h2>
-        <p className="mt-2 font-ui text-ink/75">Saksınızı seçin, gereken toprağı ve paketi hesaplayalım.</p>
+        <p className="mt-2 font-ui text-ink/75">Evdeki saksınızı ölçün; gereken toprağı ve paketi hesaplayalım.</p>
 
-        <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Saksı türü">
-          <button type="button" onClick={() => setKind('saye')} aria-pressed={kind === 'saye'} className={pill(kind === 'saye')}>Saye saksısı</button>
-          <button type="button" onClick={() => setKind('diger')} aria-pressed={kind === 'diger'} className={pill(kind === 'diger')}>Başka saksı</button>
-        </div>
-
-        <div className="mt-4">
-          {kind === 'saye' ? (
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              <Stepper label="Orta" value={orta} onChange={setOrta} />
-              <Stepper label="Büyük" value={buyuk} onChange={setBuyuk} />
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 gap-2.5">
-                <Size label="Ağız genişliği" value={d} onChange={setD} limits={LIMITS.d} />
-                <Size label="Yükseklik" value={h} onChange={setH} limits={LIMITS.h} />
-              </div>
-              <div className="mt-2.5"><Stepper label="Saksı adedi" value={count} onChange={setCount} min={1} /></div>
-            </>
-          )}
+        <div className="mt-6">
+          <Label>Saksınızın ölçüsü</Label>
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+            <Size label="Ağız genişliği" value={d} onChange={setD} limits={LIMITS.d} />
+            <Size label="Yükseklik" value={h} onChange={setH} limits={LIMITS.h} />
+          </div>
+          <div className="mt-2.5"><Stepper label="Saksı adedi" value={count} onChange={setCount} min={1} /></div>
         </div>
 
         <div className="mt-6">
@@ -129,7 +113,7 @@ export default function LiterCalc({ className = '' }) {
             <p className="mt-4 font-ui text-xs leading-relaxed text-cream/70">Boş saksıyı doldurmak için yaklaşık miktardır. Bitkinizin kendi toprağı duruyorsa daha azı yeter.</p>
           </>
         ) : (
-          <p className="my-auto py-8 font-serif text-3xl leading-tight" aria-live="polite">{kind === 'saye' ? 'En az bir saksı seçin.' : `Ölçüleri ${LIMITS.d[0]} ile ${LIMITS.d[1]} cm arasında yazın.`}</p>
+          <p className="my-auto py-8 font-serif text-3xl leading-tight" aria-live="polite">{`Ölçüleri ${LIMITS.d[0]} ile ${LIMITS.d[1]} cm arasında yazın.`}</p>
         )}
       </div>
     </div>
