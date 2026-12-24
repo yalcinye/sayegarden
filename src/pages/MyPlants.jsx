@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SickPlant } from '../components/DoctorArt.jsx'
+import FirstDayPhoto from '../components/FirstDayPhoto.jsx'
 import { Drop, Leaf } from '../components/Icons.jsx'
 import { useProducts, PLACEHOLDER } from '../products.jsx'
 import { toPlants } from '../lib/plants.js'
@@ -87,7 +88,8 @@ function PlantCard({ x, plant, say, i }) {
   return (
     <li className={`finder-in flex flex-col overflow-hidden rounded-3xl bg-white/75 ring-1 ${due ? 'ring-2 ring-[#B5533C]/60' : 'ring-ink/10'}`} style={{ animationDelay: `${i * 0.07}s` }}>
       <div className="relative">
-        <img src={plant?.first.image || PLACEHOLDER} alt="" className="aspect-[16/9] w-full bg-sand object-cover" />
+        <img src={x.photo || plant?.first.image || PLACEHOLDER} alt={x.photo ? `${title}, ilk gün` : ''} className={`w-full bg-sand object-cover ${x.photo ? 'aspect-square' : 'aspect-[16/9]'}`} />
+        {x.photo && <span className="absolute left-4 top-4 rounded-full bg-cream/95 px-3 py-1.5 font-ui text-xs font-medium text-moss">İlk gün</span>}
         <span className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
         <div className="absolute inset-x-5 bottom-4 text-cream">
           <h2 className="font-serif text-3xl leading-tight">{title}</h2>
@@ -111,6 +113,7 @@ function PlantCard({ x, plant, say, i }) {
           <p className="flex-1 leading-snug text-ink/75">{f.left <= 0 ? <><b className="font-medium text-ink">Besin zamanı.</b> Etiketteki dozun {f.dose}, önce suyla karıştırın.</> : <><b className="font-medium text-ink">Sıradaki besin:</b> {fmt(f.date)}</>}</p>
           {f.left <= 0 && <button onClick={() => { patchPlant(x.id, { fed: now }); say(`${title}: besin verildi.`) }} className="shrink-0 rounded-full bg-moss px-4 py-2 text-xs font-medium text-cream">Verdim</button>}
         </div>
+        <FirstDayPhoto x={x} title={title} say={say} day={fmt(toDate(x.since))} />
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-ui text-sm text-moss">
           <Link to={plant ? `/bakim/${x.slug}` : '/bakim'} className="underline underline-offset-4">Bakım rehberi</Link>
           <Link to={`/bitki-doktoru?bitki=${x.slug}`} className="underline underline-offset-4">Bir sorunu var</Link>
@@ -174,6 +177,7 @@ export default function MyPlants() {
               <ul className="mt-5 space-y-2 font-ui text-ink/75">
                 <li>Evinizdeki Saye bitkilerini ekleyin.</li>
                 <li>Su ve besin günlerini tek yerden görün.</li>
+                <li>Geldiği günün fotoğrafını saklayın, büyümesini izleyin.</li>
                 <li>Üyelik gerekmez, bilgiler yalnızca bu cihazda kalır.</li>
               </ul>
               <button onClick={() => setAdding(true)} className="btn-primary mt-7">İlk bitkinizi ekleyin</button>

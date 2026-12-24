@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 // Bitkilerim: müşterinin evindeki bitkiler yalnızca bu tarayıcıda saklanır, üyelik gerekmez.
-// Kayıt: { id, slug, name, nick, weeks, since: geldiği gün, last: haznenin son dolduğu gün, snooze: ertelenen gün, fed: son besin günü }
+// Kayıt: { id, slug, name, nick, weeks, since: geldiği gün, last: haznenin son dolduğu gün, snooze: ertelenen gün, fed: son besin günü, photo: ilk gün fotoğrafı (küçültülmüş) }
 const KEY = 'saye-bitkilerim'
 const EMPTY = []
 const read = () => {
@@ -21,6 +21,14 @@ const subscribe = (f) => { subs.add(f); return () => subs.delete(f) }
 export const useMyPlants = () => useSyncExternalStore(subscribe, () => list)
 export const addPlant = (p) => save([{ id: `${Date.now()}${Math.random().toString(36).slice(2, 6)}`, nick: '', ...p }, ...list])
 export const patchPlant = (id, patch) => save(list.map((x) => (x.id === id ? { ...x, ...patch } : x)))
+// Fotoğraf kayıt alanına sığmazsa liste eski hâline döner ve false verir.
+export const setPlantPhoto = (id, photo) => {
+  const old = list
+  patchPlant(id, { photo })
+  if (read().find((x) => x.id === id)?.photo === photo) return true
+  save(old)
+  return false
+}
 export const removePlant = (id) => save(list.filter((x) => x.id !== id))
 export const restorePlants = (old) => save(old)
 

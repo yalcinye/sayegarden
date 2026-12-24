@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CITIES, forecast, shipDays, advise, longDay, shortDay, deg } from '../lib/coldCheck.js'
 import { wa, ext } from '../lib/whatsapp.js'
 import { Thermo, Check } from './Icons.jsx'
+import HeatPad from './HeatPad.jsx'
 
 const KEY = 'saye-sehir'
 const names = Object.keys(CITIES).sort((a, b) => a.localeCompare(b, 'tr'))
@@ -52,6 +53,7 @@ export default function ColdCheck() {
               <p className="mt-1 text-xs leading-relaxed text-ink/75">{m.text}</p>
               {m.ask && <a href={wa(`Merhaba, ${city} için bitki siparişi vermek istiyorum. Hava soğuk görünüyor, uygun gönderim gününü birlikte seçebilir miyiz?`)} {...ext} className="mt-2 inline-block py-1 text-xs font-medium text-moss underline underline-offset-4">WhatsApp’tan yazın</a>}
             </div>
+            {m.pick?.level === 'serin' && <HeatPad />}
             <p className="mt-4 text-xs text-ink/60">Kargoya verilme günü ve yoldaki en düşük sıcaklık</p>
             <ul className="mt-2 flex gap-1.5">
               {state.days.map((d) => {

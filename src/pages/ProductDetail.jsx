@@ -24,6 +24,7 @@ import SetCard from '../components/SetCard.jsx'
 import { buildSets } from '../data/sets.js'
 import { rememberView, recentIds } from '../lib/recent.js'
 import { Collapse } from '../components/Accordion.jsx'
+import OrderJourney from '../components/OrderJourney.jsx'
 import NotFound from './NotFound.jsx'
 
 const lines = (v) => (v || '').split('\n').map((x) => x.trim()).filter(Boolean)
@@ -325,6 +326,8 @@ export default function ProductDetail() {
           </div>
         </div>
       </section>
+
+      <OrderJourney pot={potHex} />
 
       {inSet && (
         <section className="container-x pt-16">

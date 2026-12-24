@@ -34,6 +34,14 @@ const workday = (ms) => {
 }
 const later = (ms, n) => { while (n > 0) { ms += DAY; if (workday(ms)) n-- } return ms }
 
+// Bugün verilen siparişin günleri: kargoya verilme günü ve 1–3 iş günlük varış aralığı.
+export function orderDates(now = Date.now()) {
+  const [h, m = 0] = SAME_DAY_CUTOFF.split('.').map(Number)
+  let ship = midnight(now)
+  if (!workday(ship) || now >= ship + h * HOUR + m * 6e4) ship = later(ship, 1)
+  return { now, ship, from: later(ship, 1), to: later(ship, TRANSIT) }
+}
+
 // series: [[zaman (ms), sıcaklık]…]. Her kargo günü için yoldaki en düşük sıcaklığı bulur.
 export function shipDays(series, now = Date.now()) {
   const [h, m = 0] = SAME_DAY_CUTOFF.split('.').map(Number)
@@ -72,5 +80,11 @@ export async function forecast(city) {
 
 const part = (ms, o) => new Date(ms).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', ...o })
 export const longDay = (ms) => part(ms, { day: 'numeric', month: 'long', weekday: 'long' })
+// "25–29 Aralık" ya da "30 Aralık – 4 Ocak"
+export const dayRange = (a, b) => {
+  const dm = (ms) => part(ms, { day: 'numeric', month: 'long' })
+  const same = part(a, { month: 'long' }) === part(b, { month: 'long' })
+  return same ? `${part(a, { day: 'numeric' })}–${dm(b)}` : `${dm(a)} – ${dm(b)}`
+}
 export const shortDay = (ms) => [part(ms, { weekday: 'short' }), part(ms, { day: 'numeric' })]
 export const deg = (n) => `${n < 0 ? '−' : ''}${Math.abs(n)} °C`
