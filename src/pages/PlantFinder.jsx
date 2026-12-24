@@ -6,6 +6,7 @@ import { potColors } from '../data/products.js'
 import { SPOTS, spotsFor, bestSpots } from '../components/CareArt.jsx'
 import { plantHeightCm } from '../components/PlantArt.jsx'
 import { ICONS, ink } from '../components/FinderIcons.jsx'
+import WindowHelp from '../components/WindowHelp.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import FavButton from '../components/FavButton.jsx'
 import { guideFor, plantName } from '../lib/plants.js'
@@ -218,6 +219,7 @@ export default function PlantFinder() {
                   )
                 })}
               </div>
+              {q.id === 'isik' && <WindowHelp onChoose={(id) => choose('isik', id)} />}
             </div>
             <div className="mt-8 flex items-center justify-between font-ui text-sm">
               {step > 0 ? <button onClick={back} className="inline-flex items-center gap-1.5 text-ink/70 hover:text-moss"><svg width="16" height="16" viewBox="0 0 24 24" {...ink} aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg> Önceki soru</button> : <span />}
