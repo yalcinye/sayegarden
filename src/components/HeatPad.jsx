@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-// Sepette, yolda hava serin olacaksa: kutuya konan ücretsiz ısıtıcı ped.
+// Sepette, yolda hava serin olacaksa: kutuya konan ısıtıcı ped.
 export default function HeatPad() {
   const heat = useRef(null)
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function HeatPad() {
         <g ref={heat} stroke="#C2683F" strokeWidth="1.5" fill="none" strokeLinecap="round">{[44.5, 47.5, 50.5].map((x) => <path key={x} d={`M${x} 48c-2-2 2-4 0-7`} />)}</g>
       </svg>
       <div>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-ink">Kutuya ısıtıcı ped koyarız <span className="whitespace-nowrap rounded-full bg-white/80 px-2 py-0.5 text-xs text-[#8F4A2E]">Ücretsiz</span></p>
+        <p className="font-medium text-ink">Kutuya ısıtıcı ped koyarız</p>
         <p className="mt-1 text-xs leading-relaxed text-ink/75">Yolda hava 5 °C’nin altına inecek görünüyor. Ped, bitkinize değmeyecek yere yerleştirilir.</p>
       </div>
     </div>
