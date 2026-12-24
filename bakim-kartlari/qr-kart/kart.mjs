@@ -3,6 +3,7 @@
 //   node bakim-kartlari/qr-kart/kart.mjs --pdf  → ayrıca kart-baski.pdf (Microsoft Edge ile)
 // QR kodu qr-matris.json'dan çizilir. Adres https://sayegarden.vercel.app/qr; sitede vercel.json bu adresi /bakim'e yönlendirir.
 // Alan adı değişince: yeni adresle qr-matris.json yeniden üretilir (npm "qrcode" paketi, hata düzeltme H), kart yeniden basılır.
+// Arka yüzdeki küçük QR qr-matris-foto.json'dandır: /foto adresi vercel.json ile ilk gün fotoğrafı sayfasına (/ilk-gun) gider.
 // Yalnızca QR'ın açtığı sayfa değişecekse kartı yeniden basmaya gerek yok: vercel.json'daki yönlendirme değiştirilir.
 
 import { readFileSync, writeFileSync, existsSync, rmSync, statSync } from 'node:fs'
@@ -14,6 +15,7 @@ import { DEFS, findEdge } from '../build.mjs'
 
 const DIR = dirname(fileURLToPath(import.meta.url))
 const qr = JSON.parse(readFileSync(join(DIR, 'qr-matris.json'), 'utf8'))
+const qrFoto = JSON.parse(readFileSync(join(DIR, 'qr-matris-foto.json'), 'utf8'))
 const WHATSAPP = '+90 539 989 29 29'
 // Kartın altında yazan adres QR ile aynı alan adını kullanır.
 const shortUrl = new URL(qr.url).host + '/bakim'
@@ -21,7 +23,7 @@ const shortUrl = new URL(qr.url).host + '/bakim'
 const FONTS = '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />'
 
 // QR: koyu modüller satır satır birleştirilir; ortada yonca logosu (H seviyesi bu kadar örtüyü rahat tolere eder).
-function qrSvg() {
+function qrPath(qr) {
   const n = qr.size
   let d = ''
   qr.rows.forEach((row, y) => {
@@ -34,7 +36,10 @@ function qrSvg() {
       } else x++
     }
   })
-  const c = n / 2
+  return d
+}
+function qrSvg() {
+  const n = qr.size, d = qrPath(qr), c = n / 2
   return `<svg class="qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR kod: ${qr.url}">
     <path d="${d}" fill="#173F28"/>
     <circle cx="${c}" cy="${c}" r="3.9" fill="#FAF7EF" shape-rendering="geometricPrecision"/>
@@ -92,6 +97,10 @@ export const BACK = `<section class="card back">${LEAF_DEFS}
     <div class="rule foil"><i></i><svg viewBox="-35 -35 70 98"><use href="#clover"/></svg><i></i></div>
     <p class="welcome">Yeni yeşil dostunuz<br/><em>evine ulaştı.</em></p>
     <p class="sub">Her bitkimizi formuna ve yaprak sağlığına bakarak seçiyor, kendi kendini sulayan saksısında özenle paketliyoruz.</p>
+    <div class="foto">
+      <svg class="qr" viewBox="0 0 ${qrFoto.size} ${qrFoto.size}" shape-rendering="crispEdges" role="img" aria-label="QR kod: ${qrFoto.url}"><path d="${qrPath(qrFoto)}" fill="#173F28"/></svg>
+      <div><b>İlk gün fotoğrafı</b><p>Kodu okutun, bitkinizin fotoğrafını 48 saat içinde gönderin; 30 günlük garantiniz geçerli olsun.</p></div>
+    </div>
     <div class="sign">Özenle seçildi · Özenle paketlendi</div>
   </div>
 </section>`
@@ -126,14 +135,19 @@ export const CARD_CSS = `
 
 /* Çerçeve kesimden 7 mm içeride: 1–1,5 mm kesim kayması gözle fark edilmez. Yaldız değil, baskıdır. */
 .back .frame { position: absolute; inset: 10mm; border: .35mm solid rgba(217,190,132,.5); border-radius: 2mm; }
-.back .safe { justify-content: center; }
-.back .logo-big { width: 62mm; height: auto; }
-.back .rule { display: flex; align-items: center; gap: 2.4mm; margin-top: 7mm; }
+.back .safe { justify-content: flex-start; padding-top: 11mm; }
+.back .logo-big { width: 56mm; height: auto; }
+.back .rule { display: flex; align-items: center; gap: 2.4mm; margin-top: 4.5mm; }
 .back .rule i { width: 14mm; height: .4mm; background: var(--foil-bg, currentColor); }
 .back .rule svg { width: 4.2mm; height: 6mm; }
-.back .welcome { font: 600 17pt/1.12 var(--serif); margin-top: 6mm; }
+.back .welcome { font: 600 17pt/1.12 var(--serif); margin-top: 4.5mm; }
 .back .welcome em { font-style: italic; font-weight: 500; color: var(--g200); }
-.back .sub { font-size: 7.2pt; line-height: 1.55; color: rgba(250,247,239,.88); margin-top: 4mm; max-width: 64mm; }
+.back .sub { font-size: 7.2pt; line-height: 1.55; color: rgba(250,247,239,.88); margin-top: 3mm; max-width: 64mm; }
+/* İlk gün fotoğrafı: 27 mm QR, çevresinde 4 modül (≈ 3,8 mm) sessiz alan; üstünde yaldız ve lak yok. */
+.back .foto { position: absolute; bottom: 13mm; left: 6mm; right: 6mm; display: flex; align-items: center; gap: 1mm; background: var(--cream); border-radius: 3mm; padding: 4mm 4mm 4mm 4mm; text-align: left; color: var(--g900); }
+.back .foto .qr { width: 27mm; height: 27mm; flex: none; margin-right: 4mm; }
+.back .foto b { display: block; font: 600 15pt/1.05 var(--serif); }
+.back .foto p { font: 500 7.2pt/1.5 var(--sans); margin-top: 1.8mm; color: var(--g800); }
 .back .sign { position: absolute; bottom: 5mm; left: 0; right: 0; font: 600 6.5pt/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(250,247,239,.72); }
 
 /* Yaldız (.foil) ve lokal lak (.uv) katmanları. Baskıda yaldızlı öğeler altın renkte basılır; damar çizgileri yaldızsız kalıp yeşili gösterir. */

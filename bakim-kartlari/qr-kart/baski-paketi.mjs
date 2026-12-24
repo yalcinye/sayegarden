@@ -128,9 +128,9 @@ const fixes = [
 ]
 const spec = [
   ['Kesim ölçüsü', '100 × 150 mm'], ['Dosya ölçüsü', '106 × 156 mm (her kenarda 3 mm taşma)'], ['Güvenli alan', 'Yazılar kesimden en az 6 mm içeride'],
-  ['Sayfa düzeni', '1. sayfa ön yüz (QR), 2. sayfa arka yüz (logo)'], ['Renk', 'Dosya RGB vektör PDF; matbaa FOGRA39’a çevirir, değerler aşağıdaki tabloda'],
+  ['Sayfa düzeni', '1. sayfa ön yüz (QR), 2. sayfa arka yüz (logo ve ilk gün fotoğrafı QR’ı)'], ['Renk', 'Dosya RGB vektör PDF; matbaa FOGRA39’a çevirir, değerler aşağıdaki tabloda'],
   ['Yaldız kalıbı', 'kart-yaldiz.pdf · %100 siyah = yaldız · en ince çizgi 0,4 mm'], ['Lak kalıbı', 'kart-lak.pdf · %100 siyah = lak · QR paneline lak yok'],
-  ['QR', '48 mm, 33 × 33 modül (modül 1,45 mm), hata düzeltme H, koyu yeşil / krem; üstünde yaldız ve lak yok'], ['Yazı tipleri', 'Cormorant Garamond, DM Sans (PDF’e gömülü)'],
+  ['QR', '48 mm, 33 × 33 modül (modül 1,45 mm), hata düzeltme H, koyu yeşil / krem; üstünde yaldız ve lak yok. Arka yüz: 27 mm, 29 × 29 modül, hata düzeltme M'], ['Yazı tipleri', 'Cormorant Garamond, DM Sans (PDF’e gömülü)'],
 ]
 const mesaj = `Merhaba,
 
