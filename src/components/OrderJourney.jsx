@@ -20,6 +20,29 @@ function Plant({ pot, x = 0, y = 0, s = 1, tag }) {
   )
 }
 
+// Şans bambusu: üç dal. wrap: yola hazır, kökleri sarılı; vase: suda, cam vazoda. Tabanı (0,0) noktasıdır.
+function Stalks({ x = 0, y = 0, s = 1, tag, wrap, vase, stone }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <g data-a={tag}>
+        {[[-6, 46, -4, LIGHT], [6, 42, 5, LIGHT], [0, 53, 0, LEAF]].map(([dx, h, r, c]) => (
+          <g key={dx} transform={`translate(${dx} -3) rotate(${r})`}>
+            <path d={`M0 0V${-h}`} stroke={c} strokeWidth="4.4" strokeLinecap="round" />
+            {[12, 23, 34].map((n) => <path key={n} d={`M-2.6 ${-n}H2.6`} stroke="#E3E8DC" strokeWidth="1.1" />)}
+            {[-62, 58, -22, 24].map((a) => <path key={a} transform={`translate(0 ${2 - h}) rotate(${a})`} d="M0 0C-4-6-3-15 0-22C3-15 4-6 0 0Z" fill={c === LEAF ? '#386343' : LEAF} />)}
+          </g>
+        ))}
+      </g>
+      {wrap && <><path d="M-12-18Q0-22 12-18L10 0H-10Z" fill="#E9DFCB" /><path d="M-11.6-12Q0-9 11.6-12" stroke="#B08D57" strokeWidth="1.8" fill="none" /></>}
+      {vase && <>
+        <path d="M-13-17H13V0H-13Z" fill="#8FBCCB" opacity=".4" />
+        {stone && [-9, -3, 3, 9, -6, 0, 6].map((c, i) => <ellipse key={i} cx={c} cy={i < 4 ? -2.4 : -5.6} rx="3.4" ry="2.3" fill={stone} stroke="#000" strokeOpacity=".12" strokeWidth=".6" />)}
+        <path d="M-13-27V0H13V-27" fill="none" stroke="#8FA9A6" strokeWidth="1.5" strokeLinejoin="round" />
+      </>}
+    </g>
+  )
+}
+
 // Beyaz, dik Saye kutusu; tabanı (0,0) noktasıdır.
 const Parcel = ({ x, y, s = 1, children }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -31,21 +54,22 @@ const Parcel = ({ x, y, s = 1, children }) => (
 )
 
 const scenes = {
-  sec: ({ pot }) => (
+  sec: ({ pot, bamboo }) => (
     <>
       <rect x="66" y="14" width="68" height="122" rx="11" fill={MOSS} />
       <rect x="71" y="21" width="58" height="108" rx="6" fill="#FBF8F2" />
-      <Plant pot={pot} x={100} y={82} s={0.86} tag="sway" />
-      {['#E3D5BC', '#C2683F', '#2B2D2A', '#9DAE94'].map((c, i) => <circle key={c} cx={82 + i * 12} cy="96" r="3.8" fill={c} />)}
+      {bamboo
+        ? <><Stalks x={100} y={84} s={0.74} tag="sway" vase={bamboo.vase} stone={bamboo.stone} /><text x="100" y="100" textAnchor="middle" fontSize="11" fontWeight="600" fill={MOSS}>{bamboo.n} dal</text></>
+        : <><Plant pot={pot} x={100} y={82} s={0.86} tag="sway" />{['#E3D5BC', '#C2683F', '#2B2D2A', '#9DAE94'].map((c, i) => <circle key={c} cx={82 + i * 12} cy="96" r="3.8" fill={c} />)}</>}
       <g data-a="tap" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}><rect x="79" y="107" width="42" height="13" rx="6.5" fill={MOSS} /><path d="M95 113.5l3 3 6-6" stroke="#FBF8F2" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
     </>
   ),
-  hazirla: ({ pot, warm }) => (
+  hazirla: ({ pot, warm, bamboo }) => (
     <>
       <rect x="18" y="122" width="164" height="6" rx="3" fill="#B99068" />
-      <Plant pot={pot} x={74} y={122} s={1.12} tag="sway" />
-      <g data-a="can"><path d="M22 46h22v20H22z" fill={LIGHT} /><path d="M22 50c-9 0-9 13 0 13" fill="none" stroke={LIGHT} strokeWidth="3" /><path d="M44 58l14-12" stroke={LIGHT} strokeWidth="4" strokeLinecap="round" /></g>
-      {[0, 1, 2].map((i) => <circle key={i} data-a={`drop${i}`} cx={62 + i * 3} cy="54" r="1.8" fill="#6FA0B4" />)}
+      {bamboo ? <Stalks x={64} y={122} s={1.3} tag="sway" wrap /> : <Plant pot={pot} x={74} y={122} s={1.12} tag="sway" />}
+      {!bamboo && <g data-a="can"><path d="M22 46h22v20H22z" fill={LIGHT} /><path d="M22 50c-9 0-9 13 0 13" fill="none" stroke={LIGHT} strokeWidth="3" /><path d="M44 58l14-12" stroke={LIGHT} strokeWidth="4" strokeLinecap="round" /></g>}
+      {!bamboo && [0, 1, 2].map((i) => <circle key={i} data-a={`drop${i}`} cx={62 + i * 3} cy="54" r="1.8" fill="#6FA0B4" />)}
       <Parcel x={138} y={122}>
         {warm && <g><rect x="-13" y="-42" width="26" height="22" rx="4" fill="#C2683F" /><path data-a="heat" d="M-6-26c-3-3 3-6 0-10M0-26c-3-3 3-6 0-10M6-26c-3-3 3-6 0-10" stroke="#FBEFD9" strokeWidth="1.7" fill="none" strokeLinecap="round" /></g>}
       </Parcel>
@@ -64,11 +88,11 @@ const scenes = {
       {[68, 134].map((x) => <g key={x}><circle cx={x} cy="123" r="10" fill="#262B26" /><circle cx={x} cy="123" r="4" fill="#C9D3C2" /></g>)}
     </>
   ),
-  kapi: ({ pot }) => (
+  kapi: ({ pot, bamboo }) => (
     <>
       <rect x="22" y="16" width="62" height="112" rx="3" fill={MOSS} /><rect x="30" y="25" width="46" height="38" rx="2" fill="#31503E" /><rect x="30" y="70" width="46" height="48" rx="2" fill="#31503E" /><circle cx="78" cy="78" r="2.6" fill="#CDB083" />
       <rect x="10" y="128" width="180" height="4" rx="2" fill="#B99068" />
-      <Plant pot={pot} x={122} y={128} s={1.2} tag="sway" />
+      {bamboo ? <Stalks x={122} y={128} s={1.12} tag="sway" vase stone={bamboo.stone} /> : <Plant pot={pot} x={122} y={128} s={1.2} tag="sway" />}
       <g stroke="#B08D57" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M92 66V56h10M142 56h10v10M152 124v7M92 124v7" /></g>
       <g transform="translate(172 92)"><rect x="-11" y="-20" width="22" height="40" rx="4" fill="#262B26" /><rect x="-8.5" y="-16" width="17" height="30" rx="2" fill="#E3E8DC" /><circle cx="0" cy="-1" r="4.5" fill={LEAF} /></g>
       <rect data-a="flash" x="0" y="0" width="200" height="150" fill="#fff" opacity="0" />
@@ -78,9 +102,10 @@ const scenes = {
 
 const STEP = 2600 // her adımın süresi (ms)
 
+// bamboo: { n, vase, stone } verilirse adımlar şans bambusuna göre yazılır (saksı yok, suda yaşar).
 // Ürün sayfası: siparişin eve gelişi dört adımda. Tarihler bugüne göre hesaplanır.
 // Hareket, telefon ayarlarından etkilenmemesi için kare kare yazılır.
-export default function OrderJourney({ pot }) {
+export default function OrderJourney({ pot, bamboo }) {
   const [bursa, setBursa] = useState(false)
   const [on, setOn] = useState(0)
   const root = useRef(null)
@@ -111,13 +136,14 @@ export default function OrderJourney({ pot }) {
 
   const d = orderDates()
   const warm = coldSeason() && !bursa
+  const extras = bamboo && [bamboo.vase && 'Cam vazo', bamboo.stone && (bamboo.vase ? 'taş' : 'Taş')].filter(Boolean).join(' ve ')
   const steps = [
-    { art: 'sec', when: longDay(d.now), title: 'Siz seçersiniz', text: 'Bitkinizi, saksı rengini ve isterseniz stand ile taşı seçersiniz.' },
-    { art: 'hazirla', when: longDay(d.ship), title: 'Biz hazırlarız', text: `Bitkiniz saksısına yerleşir, sulanır ve kutusuna girer.${warm ? ' Yolda hava çok serinse yanına ısıtıcı ped koyarız.' : ''}` },
+    { art: 'sec', when: longDay(d.now), title: 'Siz seçersiniz', text: bamboo ? 'Dal adedini, isterseniz cam vazoyu ve taşı seçersiniz.' : 'Bitkinizi, saksı rengini ve isterseniz stand ile taşı seçersiniz.' },
+    { art: 'hazirla', when: longDay(d.ship), title: 'Biz hazırlarız', text: `${bamboo ? `Dallarınızın kökleri nemli kalacak şekilde sarılır ve kutuya girer.${extras ? ` ${extras} da özenle paketlenir.` : ''}` : 'Bitkiniz saksısına yerleşir, sulanır ve kutusuna girer.'}${warm ? ' Yolda hava çok serinse yanına ısıtıcı ped koyarız.' : ''}` },
     bursa
       ? { art: 'yol', when: longDay(d.ship), title: 'Ekibimiz getirir', text: `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verilen Bursa siparişini aynı gün kendi ekibimiz teslim eder.` }
       : { art: 'yol', when: '1–3 iş günü', title: 'Yola çıkar', text: `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verilen sipariş aynı gün kargoya verilir.` },
-    { art: 'kapi', when: bursa ? longDay(d.ship) : dayRange(d.from, d.to), title: 'Evinize yerleşir', text: 'Şeridi çekip bitkinizi çıkarırsınız. 30 günlük garanti için ilk 48 saatte fotoğrafını bize gönderirsiniz.', link: true },
+    { art: 'kapi', when: bursa ? longDay(d.ship) : dayRange(d.from, d.to), title: 'Evinize yerleşir', text: `${bamboo ? 'Dalları kutudan çıkarıp suya yerleştirirsiniz.' : 'Şeridi çekip bitkinizi çıkarırsınız.'} 30 günlük garanti için ilk 48 saatte fotoğrafını bize gönderirsiniz.`, link: true },
   ]
   return (
     <section className="container-x pt-8 lg:pt-14" aria-labelledby="yolculuk">
@@ -139,7 +165,7 @@ export default function OrderJourney({ pot }) {
               const Scene = scenes[s.art]
               return (
                 <li key={s.art} className="grid grid-cols-[7.5rem_1fr] items-center gap-4 lg:block">
-                  <svg viewBox="0 0 200 150" aria-hidden="true" className={`w-full overflow-hidden rounded-2xl bg-mint transition-shadow duration-500 ${on === i ? 'ring-2 ring-brass-light' : 'ring-2 ring-transparent'}`}><Scene pot={pot} warm={warm} /></svg>
+                  <svg viewBox="0 0 200 150" aria-hidden="true" className={`w-full overflow-hidden rounded-2xl bg-mint transition-shadow duration-500 ${on === i ? 'ring-2 ring-brass-light' : 'ring-2 ring-transparent'}`}><Scene pot={pot} warm={warm} bamboo={bamboo} /></svg>
                   <div className="lg:mt-5">
                     <p className="font-ui text-xs font-medium text-brass-light">{s.when}</p>
                     <h3 className="mt-1 text-2xl leading-tight">{s.title}</h3>

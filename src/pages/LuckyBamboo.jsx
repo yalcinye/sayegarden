@@ -4,6 +4,7 @@ import BambooArt from '../components/BambooArt.jsx'
 import RoomView, { Viewer3D, preload3d, VASE, BAMBOO_SHOWN } from '../components/RoomView.jsx'
 import MoodToggle, { EveningWall } from '../components/Mood.jsx'
 import BuyBar from '../components/BuyBar.jsx'
+import OrderJourney from '../components/OrderJourney.jsx'
 import Accordion from '../components/Accordion.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import { Drop, Leaf, Sun, Thermo, Truck, Shield, Check } from '../components/Icons.jsx'
@@ -188,7 +189,7 @@ export default function LuckyBamboo() {
         </div>
       </section>
 
-      <section id="bakim" className="container-x scroll-mt-40 py-16 lg:py-24">
+      <section id="bakim" className="container-x scroll-mt-40 pb-8 pt-16 lg:pb-10 lg:pt-24">
         <h2 className="section-title">Bakımı bu kadar</h2>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {bambooCare.map(({ icon, title, text }) => {
@@ -202,7 +203,12 @@ export default function LuckyBamboo() {
             )
           })}
         </ul>
-        <div className="mt-16 grid gap-10 md:grid-cols-[1fr_1.6fr]">
+      </section>
+
+      <OrderJourney bamboo={{ n, vase, stone: st?.hex }} />
+
+      <section className="container-x py-16 lg:py-24">
+        <div className="grid gap-10 md:grid-cols-[1fr_1.6fr]">
           <div>
             <h2 className="section-title">Merak edilenler</h2>
             <a href={wa('Merhaba, şans bambusu hakkında bir sorum var.')} {...ext} className="link-line mt-6 inline-block">WhatsApp’tan sorun</a>
