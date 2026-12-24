@@ -67,7 +67,7 @@ export default function FirstDay() {
           <div className="mt-6 md:hidden"><Picker {...{ preview, input }} /></div>
           <label className="mt-7 block font-ui text-sm font-medium">Sipariş numarası
             <input value={order} onChange={(e) => setOrder(e.target.value)} required maxLength={20} autoComplete="off" autoCapitalize="characters" className={field} />
-            <span className="mt-1.5 block text-xs font-normal text-ink/60">Bulamazsanız WhatsApp’tan bize sorun.</span>
+            <span className="mt-1.5 block text-xs font-normal text-ink/60">Bakım kartınızın arkasında yazar. Bulamazsanız WhatsApp’tan bize sorun.</span>
           </label>
           <label className="mt-5 block font-ui text-sm font-medium">Adınız soyadınız
             <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={80} autoComplete="name" className={field} />

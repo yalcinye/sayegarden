@@ -100,6 +100,7 @@ export const BACK = `<section class="card back">${LEAF_DEFS}
     <div class="foto">
       <svg class="qr" viewBox="0 0 ${qrFoto.size} ${qrFoto.size}" shape-rendering="crispEdges" role="img" aria-label="QR kod: ${qrFoto.url}"><path d="${qrPath(qrFoto)}" fill="#173F28"/></svg>
       <div><b>İlk gün fotoğrafı</b><p>Kodu okutun, bitkinizin fotoğrafını 48 saat içinde gönderin; 30 günlük garantiniz geçerli olsun.</p></div>
+      <div class="no"><span>Sipariş no</span><i></i></div>
     </div>
     <div class="sign">Özenle seçildi · Özenle paketlendi</div>
   </div>
@@ -135,7 +136,7 @@ export const CARD_CSS = `
 
 /* Çerçeve kesimden 7 mm içeride: 1–1,5 mm kesim kayması gözle fark edilmez. Yaldız değil, baskıdır. */
 .back .frame { position: absolute; inset: 10mm; border: .35mm solid rgba(217,190,132,.5); border-radius: 2mm; }
-.back .safe { justify-content: flex-start; padding-top: 11mm; }
+.back .safe { justify-content: flex-start; padding-top: 7mm; }
 .back .logo-big { width: 56mm; height: auto; }
 .back .rule { display: flex; align-items: center; gap: 2.4mm; margin-top: 4.5mm; }
 .back .rule i { width: 14mm; height: .4mm; background: var(--foil-bg, currentColor); }
@@ -144,8 +145,12 @@ export const CARD_CSS = `
 .back .welcome em { font-style: italic; font-weight: 500; color: var(--g200); }
 .back .sub { font-size: 7.2pt; line-height: 1.55; color: rgba(250,247,239,.88); margin-top: 3mm; max-width: 64mm; }
 /* İlk gün fotoğrafı: 27 mm QR, çevresinde 4 modül (≈ 3,8 mm) sessiz alan; üstünde yaldız ve lak yok. */
-.back .foto { position: absolute; bottom: 13mm; left: 6mm; right: 6mm; display: flex; align-items: center; gap: 1mm; background: var(--cream); border-radius: 3mm; padding: 4mm 4mm 4mm 4mm; text-align: left; color: var(--g900); }
-.back .foto .qr { width: 27mm; height: 27mm; flex: none; margin-right: 4mm; }
+.back .foto { position: absolute; bottom: 12mm; left: 6mm; right: 6mm; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 5mm; background: var(--cream); border-radius: 3mm; padding: 4mm; text-align: left; color: var(--g900); }
+.back .foto .qr { width: 27mm; height: 27mm; }
+/* Elle doldurulur: yazı için 8 mm yükseklik. */
+.back .foto .no { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 2.5mm; height: 8mm; margin-top: 2mm; }
+.back .foto .no span { font: 600 12pt/1 var(--serif); }
+.back .foto .no i { flex: 1; border-bottom: .3mm solid var(--g700); }
 .back .foto b { display: block; font: 600 15pt/1.05 var(--serif); }
 .back .foto p { font: 500 7.2pt/1.5 var(--sans); margin-top: 1.8mm; color: var(--g800); }
 .back .sign { position: absolute; bottom: 5mm; left: 0; right: 0; font: 600 6.5pt/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(250,247,239,.72); }

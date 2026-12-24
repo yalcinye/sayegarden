@@ -31,7 +31,7 @@
 
 /* Çerçeve kesimden 7 mm içeride: 1–1,5 mm kesim kayması gözle fark edilmez. Yaldız değil, baskıdır. */
 .back .frame { position: absolute; inset: 10mm; border: .35mm solid rgba(217,190,132,.5); border-radius: 2mm; }
-.back .safe { justify-content: flex-start; padding-top: 11mm; }
+.back .safe { justify-content: flex-start; padding-top: 7mm; }
 .back .logo-big { width: 56mm; height: auto; }
 .back .rule { display: flex; align-items: center; gap: 2.4mm; margin-top: 4.5mm; }
 .back .rule i { width: 14mm; height: .4mm; background: var(--foil-bg, currentColor); }
@@ -40,8 +40,12 @@
 .back .welcome em { font-style: italic; font-weight: 500; color: var(--g200); }
 .back .sub { font-size: 7.2pt; line-height: 1.55; color: rgba(250,247,239,.88); margin-top: 3mm; max-width: 64mm; }
 /* İlk gün fotoğrafı: 27 mm QR, çevresinde 4 modül (≈ 3,8 mm) sessiz alan; üstünde yaldız ve lak yok. */
-.back .foto { position: absolute; bottom: 13mm; left: 6mm; right: 6mm; display: flex; align-items: center; gap: 1mm; background: var(--cream); border-radius: 3mm; padding: 4mm 4mm 4mm 4mm; text-align: left; color: var(--g900); }
-.back .foto .qr { width: 27mm; height: 27mm; flex: none; margin-right: 4mm; }
+.back .foto { position: absolute; bottom: 12mm; left: 6mm; right: 6mm; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 5mm; background: var(--cream); border-radius: 3mm; padding: 4mm; text-align: left; color: var(--g900); }
+.back .foto .qr { width: 27mm; height: 27mm; }
+/* Elle doldurulur: yazı için 8 mm yükseklik. */
+.back .foto .no { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 2.5mm; height: 8mm; margin-top: 2mm; }
+.back .foto .no span { font: 600 12pt/1 var(--serif); }
+.back .foto .no i { flex: 1; border-bottom: .3mm solid var(--g700); }
 .back .foto b { display: block; font: 600 15pt/1.05 var(--serif); }
 .back .foto p { font: 500 7.2pt/1.5 var(--sans); margin-top: 1.8mm; color: var(--g800); }
 .back .sign { position: absolute; bottom: 5mm; left: 0; right: 0; font: 600 6.5pt/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(250,247,239,.72); }
@@ -131,6 +135,7 @@ body { background: #CFD8CB; display: flex; flex-wrap: wrap; gap: 10mm; justify-c
     <div class="foto">
       <svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR kod: https://sayegarden.vercel.app/foto"><path d="M0 0h7v1h-7ZM10 0h6v1h-6ZM18 0h3v1h-3ZM22 0h7v1h-7ZM0 1h1v1h-1ZM6 1h1v1h-1ZM10 1h9v1h-9ZM22 1h1v1h-1ZM28 1h1v1h-1ZM0 2h1v1h-1ZM2 2h3v1h-3ZM6 2h1v1h-1ZM8 2h6v1h-6ZM15 2h1v1h-1ZM19 2h1v1h-1ZM22 2h1v1h-1ZM24 2h3v1h-3ZM28 2h1v1h-1ZM0 3h1v1h-1ZM2 3h3v1h-3ZM6 3h1v1h-1ZM8 3h1v1h-1ZM10 3h1v1h-1ZM12 3h1v1h-1ZM14 3h2v1h-2ZM17 3h1v1h-1ZM20 3h1v1h-1ZM22 3h1v1h-1ZM24 3h3v1h-3ZM28 3h1v1h-1ZM0 4h1v1h-1ZM2 4h3v1h-3ZM6 4h1v1h-1ZM8 4h1v1h-1ZM12 4h1v1h-1ZM15 4h2v1h-2ZM18 4h3v1h-3ZM22 4h1v1h-1ZM24 4h3v1h-3ZM28 4h1v1h-1ZM0 5h1v1h-1ZM6 5h1v1h-1ZM8 5h2v1h-2ZM12 5h1v1h-1ZM20 5h1v1h-1ZM22 5h1v1h-1ZM28 5h1v1h-1ZM0 6h7v1h-7ZM8 6h1v1h-1ZM10 6h1v1h-1ZM12 6h1v1h-1ZM14 6h1v1h-1ZM16 6h1v1h-1ZM18 6h1v1h-1ZM20 6h1v1h-1ZM22 6h7v1h-7ZM8 7h2v1h-2ZM11 7h2v1h-2ZM14 7h1v1h-1ZM16 7h1v1h-1ZM20 7h1v1h-1ZM0 8h1v1h-1ZM2 8h5v1h-5ZM10 8h1v1h-1ZM12 8h1v1h-1ZM17 8h1v1h-1ZM22 8h5v1h-5ZM0 9h1v1h-1ZM2 9h1v1h-1ZM7 9h1v1h-1ZM10 9h6v1h-6ZM17 9h8v1h-8ZM28 9h1v1h-1ZM0 10h1v1h-1ZM2 10h1v1h-1ZM6 10h1v1h-1ZM12 10h5v1h-5ZM23 10h2v1h-2ZM0 11h3v1h-3ZM4 11h2v1h-2ZM7 11h2v1h-2ZM12 11h2v1h-2ZM16 11h1v1h-1ZM18 11h3v1h-3ZM22 11h4v1h-4ZM27 11h1v1h-1ZM0 12h1v1h-1ZM2 12h5v1h-5ZM9 12h1v1h-1ZM11 12h2v1h-2ZM14 12h1v1h-1ZM17 12h2v1h-2ZM20 12h1v1h-1ZM25 12h2v1h-2ZM1 13h2v1h-2ZM4 13h1v1h-1ZM9 13h1v1h-1ZM11 13h1v1h-1ZM16 13h9v1h-9ZM28 13h1v1h-1ZM0 14h1v1h-1ZM5 14h2v1h-2ZM9 14h1v1h-1ZM11 14h2v1h-2ZM15 14h1v1h-1ZM17 14h1v1h-1ZM21 14h1v1h-1ZM23 14h4v1h-4ZM0 15h1v1h-1ZM2 15h1v1h-1ZM4 15h1v1h-1ZM7 15h1v1h-1ZM12 15h1v1h-1ZM14 15h3v1h-3ZM18 15h3v1h-3ZM27 15h1v1h-1ZM0 16h2v1h-2ZM3 16h1v1h-1ZM6 16h2v1h-2ZM9 16h4v1h-4ZM15 16h3v1h-3ZM19 16h1v1h-1ZM23 16h1v1h-1ZM25 16h2v1h-2ZM0 17h1v1h-1ZM5 17h1v1h-1ZM8 17h1v1h-1ZM10 17h5v1h-5ZM16 17h1v1h-1ZM18 17h2v1h-2ZM22 17h3v1h-3ZM26 17h1v1h-1ZM28 17h1v1h-1ZM0 18h1v1h-1ZM3 18h4v1h-4ZM8 18h1v1h-1ZM10 18h1v1h-1ZM13 18h4v1h-4ZM18 18h1v1h-1ZM21 18h1v1h-1ZM23 18h2v1h-2ZM26 18h1v1h-1ZM0 19h1v1h-1ZM4 19h2v1h-2ZM9 19h1v1h-1ZM11 19h1v1h-1ZM13 19h1v1h-1ZM16 19h1v1h-1ZM19 19h4v1h-4ZM24 19h1v1h-1ZM27 19h1v1h-1ZM0 20h1v1h-1ZM2 20h3v1h-3ZM6 20h6v1h-6ZM14 20h1v1h-1ZM17 20h1v1h-1ZM19 20h6v1h-6ZM26 20h3v1h-3ZM8 21h1v1h-1ZM16 21h1v1h-1ZM20 21h1v1h-1ZM24 21h5v1h-5ZM0 22h7v1h-7ZM9 22h2v1h-2ZM15 22h1v1h-1ZM18 22h3v1h-3ZM22 22h1v1h-1ZM24 22h3v1h-3ZM0 23h1v1h-1ZM6 23h1v1h-1ZM8 23h1v1h-1ZM11 23h2v1h-2ZM14 23h1v1h-1ZM16 23h1v1h-1ZM18 23h3v1h-3ZM24 23h1v1h-1ZM27 23h2v1h-2ZM0 24h1v1h-1ZM2 24h3v1h-3ZM6 24h1v1h-1ZM8 24h1v1h-1ZM11 24h2v1h-2ZM15 24h1v1h-1ZM17 24h1v1h-1ZM20 24h5v1h-5ZM26 24h2v1h-2ZM0 25h1v1h-1ZM2 25h3v1h-3ZM6 25h1v1h-1ZM8 25h1v1h-1ZM11 25h4v1h-4ZM16 25h1v1h-1ZM19 25h1v1h-1ZM25 25h4v1h-4ZM0 26h1v1h-1ZM2 26h3v1h-3ZM6 26h1v1h-1ZM8 26h1v1h-1ZM10 26h1v1h-1ZM13 26h4v1h-4ZM18 26h2v1h-2ZM21 26h7v1h-7ZM0 27h1v1h-1ZM6 27h1v1h-1ZM9 27h1v1h-1ZM13 27h2v1h-2ZM16 27h1v1h-1ZM18 27h1v1h-1ZM20 27h1v1h-1ZM23 27h1v1h-1ZM25 27h1v1h-1ZM27 27h1v1h-1ZM0 28h7v1h-7ZM8 28h5v1h-5ZM14 28h1v1h-1ZM17 28h3v1h-3ZM21 28h1v1h-1ZM24 28h3v1h-3Z" fill="#173F28"/></svg>
       <div><b>İlk gün fotoğrafı</b><p>Kodu okutun, bitkinizin fotoğrafını 48 saat içinde gönderin; 30 günlük garantiniz geçerli olsun.</p></div>
+      <div class="no"><span>Sipariş no</span><i></i></div>
     </div>
     <div class="sign">Özenle seçildi · Özenle paketlendi</div>
   </div>
