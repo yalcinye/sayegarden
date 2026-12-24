@@ -6,7 +6,7 @@ import useTitle, { useDescription } from '../lib/useTitle.js'
 
 export default function Sets() {
   useTitle('Hazır Setler')
-  useDescription('Aynı ışığı seven, yan yana yakışan salon bitkileri. Köşenizi seçin, seti tek dokunuşla sepete ekleyin.')
+  useDescription('Aynı ışığı seven, yan yana yakışan salon bitkileri. Köşenizi seçin; bitkileri tek tek ya da birlikte sepete ekleyin.')
   const { products, loading } = useProducts()
   const [first, ...rest] = buildSets(products)
   return (
@@ -14,7 +14,7 @@ export default function Sets() {
       <div className="max-w-2xl">
         <p className="eyebrow">Hazır setler</p>
         <h1 className="h-display mt-2 text-5xl sm:text-6xl">Köşenizi tamamlayın</h1>
-        <p className="mt-4 font-ui leading-relaxed text-ink/75">Aynı ışığı seven, yan yana yakışan bitkileri sizin için bir araya getirdik. Odanıza uyan köşeyi seçin, saksı rengini belirleyin.</p>
+        <p className="mt-4 font-ui leading-relaxed text-ink/75">Aynı ışığı seven, yan yana yakışan bitkileri sizin için bir araya getirdik. Odanıza uyan köşeden bir bitki de alabilirsiniz, hepsini de.</p>
       </div>
       {first ? (
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:gap-7">

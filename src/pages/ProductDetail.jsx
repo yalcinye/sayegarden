@@ -332,7 +332,7 @@ export default function ProductDetail() {
       {inSet && (
         <section className="container-x pt-16">
           <h2 className="h-display mb-8 text-3xl text-moss">Bu bitkiyle yakışanlar</h2>
-          <SetCard set={inSet} wide />
+          <SetCard key={p.id} set={inSet} wide first={inSet.items.find((i) => i.p.id !== p.id).p.id} />
         </section>
       )}
       {related.length > 0 && (

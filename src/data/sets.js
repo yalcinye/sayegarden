@@ -17,9 +17,8 @@ export function buildSets(products) {
     const items = s.plants.map(([latin, size, x]) => {
       // Aynı boyda birden çok paket varsa en uygun fiyatlısı, eşitse listede ilk gelen alınır.
       const p = products.filter((q) => key(q) === latin && q.size === size).sort((a, b) => a.price - b.price)[0]
-      return p && { p, x }
+      return p && { p, x, weeks: guideFor(p)?.weeks ?? 4 }
     }).filter(Boolean)
-    const weeks = Math.min(...items.map((i) => guideFor(i.p)?.weeks ?? 4))
-    return { ...s, items, weeks, total: items.reduce((t, i) => t + i.p.price, 0) }
+    return { ...s, items }
   }).filter((s) => s.items.length >= 2)
 }

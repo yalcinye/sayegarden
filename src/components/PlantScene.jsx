@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import PlantArt, { plantHeightCm } from './PlantArt.jsx'
 
 // Çizimin boş üst kısmını ölçüp kırpar, bitkiyi gerçek boyuyla zemine oturtur.
-function Standing({ product, potColor, x, floor, unit }) {
+function Standing({ product, potColor, x, floor, unit, on, onPick }) {
   const ref = useRef(null)
   const [top, setTop] = useState(0)
   const h = plantHeightCm(product) * unit
@@ -14,7 +14,7 @@ function Standing({ product, potColor, x, floor, unit }) {
     const set = { x: x - w / 2, y: floor - h, width: w, height: h, viewBox: `0 ${top} 600 ${1000 - top}`, overflow: 'visible' }
     Object.entries(set).forEach(([k, v]) => el.setAttribute(k, v))
   })
-  return <g><ellipse cx={x} cy={floor + 1} rx={product.size === 'Büyük' ? 34 : 27} ry="4.5" fill="#262B26" opacity=".16" /><PlantArt ref={ref} product={product} potColor={potColor} /></g>
+  return <g onClick={onPick} style={{ opacity: on ? 1 : 0.28, transition: 'opacity .4s', cursor: onPick && 'pointer' }}><ellipse cx={x} cy={floor + 1} rx={product.size === 'Büyük' ? 34 : 27} ry="4.5" fill="#262B26" opacity=".16" /><PlantArt ref={ref} product={product} potColor={potColor} /></g>
 }
 
 function Props({ kind }) {
@@ -39,8 +39,8 @@ const Cat = ({ floor }) => (
   </g>
 )
 
-// Setin bitkilerini aynı odada, birbirine göre gerçek boylarıyla gösterir.
-export default function PlantScene({ items, potColor, scene, bg, label, className = '' }) {
+// Setin bitkilerini aynı odada, birbirine göre gerçek boylarıyla gösterir. active verilirse seçilmeyen bitkiler soluk çizilir.
+export default function PlantScene({ items, active, onPick, potColor, scene, bg, label, className = '' }) {
   const id = useId().replace(/:/g, '')
   const floor = 250
   const unit = Math.min(2.2, 205 / Math.max(...items.map((i) => plantHeightCm(i.p))))
@@ -51,7 +51,7 @@ export default function PlantScene({ items, potColor, scene, bg, label, classNam
       <rect x="-200" y={floor - 10} width="760" height="50" fill="#C4A781" />
       <rect x="-200" y={floor - 18} width="760" height="8" fill="#FBF8F2" opacity=".9" />
       <Props kind={scene} />
-      {items.map((i, n) => <Standing key={i.p.id} product={i.p} potColor={potColor} x={i.x * 360} floor={floor + 4 + n * 5} unit={unit} />)}
+      {items.map((i, n) => <Standing key={i.p.id} product={i.p} potColor={potColor} x={i.x * 360} floor={floor + 4 + n * 5} unit={unit} on={!active || active.includes(i.p.id)} onPick={onPick && (() => onPick(i.p.id))} />)}
       {scene === 'kedi' && <Cat floor={floor + 10} />}
     </svg>
   )
