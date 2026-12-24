@@ -113,7 +113,7 @@ function PlantCard({ x, plant, say, i }) {
           <p className="flex-1 leading-snug text-ink/75">{f.left <= 0 ? <><b className="font-medium text-ink">Besin zamanı.</b> Etiketteki dozun {f.dose}, önce suyla karıştırın.</> : <><b className="font-medium text-ink">Sıradaki besin:</b> {fmt(f.date)}</>}</p>
           {f.left <= 0 && <button onClick={() => { patchPlant(x.id, { fed: now }); say(`${title}: besin verildi.`) }} className="shrink-0 rounded-full bg-moss px-4 py-2 text-xs font-medium text-cream">Verdim</button>}
         </div>
-        <FirstDayPhoto x={x} title={title} say={say} day={fmt(toDate(x.since))} />
+        <FirstDayPhoto x={x} title={title} say={say} day={fmt(toDate(x.since))} until={today() <= plusDays(toDate(x.since), 2) ? fmt(plusDays(toDate(x.since), 2)) : ''} />
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-ui text-sm text-moss">
           <Link to={plant ? `/bakim/${x.slug}` : '/bakim'} className="underline underline-offset-4">Bakım rehberi</Link>
           <Link to={`/bitki-doktoru?bitki=${x.slug}`} className="underline underline-offset-4">Bir sorunu var</Link>

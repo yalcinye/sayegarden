@@ -117,7 +117,7 @@ export default function OrderJourney({ pot }) {
     bursa
       ? { art: 'yol', when: longDay(d.ship), title: 'Ekibimiz getirir', text: `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verilen Bursa siparişini aynı gün kendi ekibimiz teslim eder.` }
       : { art: 'yol', when: '1–3 iş günü', title: 'Yola çıkar', text: `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verilen sipariş aynı gün kargoya verilir.` },
-    { art: 'kapi', when: bursa ? longDay(d.ship) : dayRange(d.from, d.to), title: 'Evinize yerleşir', text: 'Şeridi çekip bitkinizi çıkarırsınız. 30 günlük garantiniz teslimatla başlar.', link: true },
+    { art: 'kapi', when: bursa ? longDay(d.ship) : dayRange(d.from, d.to), title: 'Evinize yerleşir', text: 'Şeridi çekip bitkinizi çıkarırsınız. 30 günlük garanti için ilk 48 saatte fotoğrafını bize gönderirsiniz.', link: true },
   ]
   return (
     <section className="container-x pt-8 lg:pt-14" aria-labelledby="yolculuk">
@@ -144,7 +144,7 @@ export default function OrderJourney({ pot }) {
                     <p className="font-ui text-xs font-medium text-brass-light">{s.when}</p>
                     <h3 className="mt-1 text-2xl leading-tight">{s.title}</h3>
                     <p className="mt-1.5 font-ui text-sm leading-relaxed text-cream/80">{s.text}</p>
-                    {s.link && <Link to="/bitkilerim" className="mt-1 inline-block py-1.5 font-ui text-sm underline underline-offset-4 hover:text-brass-light">İlk gün fotoğrafınızı saklayın</Link>}
+                    {s.link && <Link to="/sss#ilk-gun-fotografi-zorunlu-mu" className="mt-1 inline-block py-1.5 font-ui text-sm underline underline-offset-4 hover:text-brass-light">İlk gün fotoğrafı nasıl gönderilir?</Link>}
                   </div>
                 </li>
               )

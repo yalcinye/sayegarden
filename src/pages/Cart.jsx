@@ -78,6 +78,7 @@ export default function Cart() {
               <span className="text-ink/70">Hediye notu (isteğe bağlı)</span>
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={200} className="mt-2 w-full rounded-md border border-moss/20 bg-cream p-3 focus:border-moss focus:outline-none" placeholder="İyi ki varsın..." />
             </label>
+            {living && <p className="mt-5 text-xs leading-relaxed text-ink/70">30 günlük bitki garantisi için, bitkiniz geldikten sonraki 48 saat içinde fotoğrafını bize göndermeniz gerekir. <Link to="/sss#ilk-gun-fotografi-zorunlu-mu" className="underline underline-offset-2 hover:text-moss">Ayrıntılar</Link></p>}
             <button className="btn-accent mt-5 w-full" onClick={() => { setPlaced(true); window.scrollTo(0, 0) }}>Siparişi tamamla</button>
             <p className="mt-3 text-center text-xs text-ink/50">Online siparişlerimiz çok yakında açılıyor.</p>
           </aside>

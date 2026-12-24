@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 // Bitkilerim: müşterinin evindeki bitkiler yalnızca bu tarayıcıda saklanır, üyelik gerekmez.
-// Kayıt: { id, slug, name, nick, weeks, since: geldiği gün, last: haznenin son dolduğu gün, snooze: ertelenen gün, fed: son besin günü, photo: ilk gün fotoğrafı (küçültülmüş) }
+// Kayıt: { id, slug, name, nick, weeks, since: geldiği gün, last: haznenin son dolduğu gün, snooze: ertelenen gün, fed: son besin günü, photo: ilk gün fotoğrafı (küçültülmüş), sent: fotoğraf bize gönderildi }
 const KEY = 'saye-bitkilerim'
 const EMPTY = []
 const read = () => {

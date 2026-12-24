@@ -164,7 +164,7 @@ export default function LuckyBamboo() {
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> Bursa içi aynı gün teslimat <span className="text-ink/50">(hafta içi {SAME_DAY_CUTOFF}’e kadar)</span></li>
-              <li className="flex items-center gap-2"><Shield width={18} height={18} /> 30 gün sağlıklı bitki garantisi</li>
+              <li className="flex items-center gap-2"><Shield width={18} height={18} /> 30 gün sağlıklı bitki garantisi <span className="text-ink/50">(ilk 48 saatte fotoğrafla)</span></li>
             </ul>
           </div>
         </div>
