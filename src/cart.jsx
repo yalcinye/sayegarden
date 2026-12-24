@@ -70,11 +70,12 @@ export function CartProvider({ children }) {
     setOpen(true)
   }
   // Aksesuar (toprak, taş, besin…): bitkiden bağımsız satır; aynısı eklenince adedi artar.
-  const addAccessory = (acc, qty = 1) => {
+  // show = false: sepetin içinden eklenince çekmece açılmaz.
+  const addAccessory = (acc, qty = 1, show = true) => {
     const key = `aks:${acc}`
     setItems((prev) => (prev.some((i) => i.key === key) ? prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i)) : [...prev, { key, acc, qty }]))
     setLast(null)
-    setOpen(true)
+    if (show) setOpen(true)
   }
   // Şans bambusu: dal adedi, isteğe bağlı cam vazo ve taş; aynısı eklenince adedi artar.
   const addBamboo = (n, vase, stone, qty = 1) => {

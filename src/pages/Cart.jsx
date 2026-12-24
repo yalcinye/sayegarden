@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CartLines from '../components/CartLines.jsx'
+import AccessoryUpsell from '../components/AccessoryUpsell.jsx'
 import ColdCheck from '../components/ColdCheck.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { SAME_DAY_CUTOFF } from '../data/products.js'
@@ -44,7 +45,7 @@ export default function Cart() {
         </div>
       ) : (
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.6fr_1fr]">
-          <div><CartLines /></div>
+          <div className="min-w-0"><CartLines /><AccessoryUpsell className="mt-8" /></div>
           <aside className="h-fit rounded-lg bg-sand/60 p-6">
             <h2 className="font-serif text-xl">Sipariş özeti</h2>
             <dl className="mt-5 space-y-2 text-sm">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Close } from './Icons.jsx'
 import CartLines from './CartLines.jsx'
 import CartUpsell from './CartUpsell.jsx'
+import AccessoryUpsell from './AccessoryUpsell.jsx'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 
 export default function CartDrawer() {
@@ -37,7 +38,7 @@ export default function CartDrawer() {
               <p className="text-xs text-ink/70">{left > 0 ? <>Ücretsiz kargo için <b>{tl(left)}</b> kaldı</> : 'Kargonuz ücretsiz'}</p>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-sand"><div className="h-full bg-brass transition-all" style={{ width: `${pct}%` }} /></div>
             </div>
-            <div className="flex-1 overflow-y-auto"><CartUpsell /><div className="px-6"><CartLines onNavigate={() => setOpen(false)} /></div></div>
+            <div className="flex-1 overflow-y-auto"><CartUpsell /><div className="px-6"><CartLines onNavigate={() => setOpen(false)} /></div><AccessoryUpsell className="mx-6 mb-6 mt-2" /></div>
             <div className="border-t border-moss/10 px-6 py-5">
               <div className="flex justify-between text-sm"><span>Ara toplam</span><span className="font-medium">{tl(subtotal)}</span></div>
               <Link to="/sepet" onClick={() => setOpen(false)} className="btn-primary mt-4 w-full">Sepete git</Link>
