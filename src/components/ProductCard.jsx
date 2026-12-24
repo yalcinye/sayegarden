@@ -12,7 +12,7 @@ export default function ProductCard({ product, className = '' }) {
     const t = setTimeout(() => setDone(false), 1600)
     return () => clearTimeout(t)
   }, [done])
-  const tag = product.badge || (product.categories.includes('evcil-dostu') ? 'Evcil dostu' : product.categories.includes('az-isik') ? 'Az ışık' : '')
+  const tag = product.badge || (product.categories.includes('evcil-dostu') ? 'Evcil dostu' : product.categories.includes('az-isik') ? 'Az ışığa uygun' : '')
   const to = `/bitkiler/${product.slug}`
   return (
     <article className={`group relative flex flex-col ${className}`}>

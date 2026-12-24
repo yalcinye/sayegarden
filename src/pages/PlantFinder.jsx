@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { potColors } from '../data/products.js'
-import { SPOTS, spotsFor } from '../components/CareArt.jsx'
+import { SPOTS, spotsFor, bestSpots } from '../components/CareArt.jsx'
 import { plantHeightCm } from '../components/PlantArt.jsx'
 import { ICONS, ink } from '../components/FinderIcons.jsx'
 import ProductCard from '../components/ProductCard.jsx'
@@ -19,7 +19,7 @@ import useTitle, { useDescription } from '../lib/useTitle.js'
 
 // Bitki Bulucu: dört soruda evinize ve yaşamınıza uyan bitkiyi önerir.
 // Cevaplar adres satırında durur (?isik=b&bakim=az&evcil=hayir&boy=Orta): sayfa paylaşılabilir, geri tuşu çalışır.
-// Puan: ışık 40, bakım 30, evcil hayvan 15, boy 15.
+// Puan: ışık 40 (en iyi yeri değil ama uyum sağlıyorsa 32), bakım 30, evcil hayvan 15, boy 15.
 // Kesin filtreler: evcil hayvan "evet" ise dost olmayan bitkiler, boy seçildiyse diğer boydaki bitkiler hiç gösterilmez.
 
 
@@ -43,7 +43,9 @@ export function scorePlant(p, ans, anySize = false) {
   const weeks = guide?.weeks
   const why = []
   let s = 0
-  if (spots.includes(ans.isik)) { s += 40; why.push(`${SPOTS.find(([id]) => id === ans.isik)[1]} için uygun`) }
+  const spot = SPOTS.find(([id]) => id === ans.isik)[1]
+  if (bestSpots(p, guide).includes(ans.isik)) { s += 40; why.push(`En sevdiği yer: ${spot.toLocaleLowerCase('tr-TR')}`) }
+  else if (spots.includes(ans.isik)) { s += 32; why.push({ a: 'Sabah güneşine dayanır, öğle güneşinden korunmalı', b: 'Aydınlık odaya uyum sağlar, pencereye yakın durmalı', c: 'Loş köşeye dayanır, yavaş büyür', d: 'Uzun süre açık kalan lambayla idare eder' }[ans.isik]) }
   else {
     const near = Math.max(0, ...[...spots].map((x) => NEAR[ans.isik]?.[x] || 0))
     s += near

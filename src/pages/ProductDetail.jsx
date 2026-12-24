@@ -15,7 +15,7 @@ import ProductCard from '../components/ProductCard.jsx'
 import { Leaf, Sun, Drop, Ruler, Truck, Shield, Box, Check, ChevronDown } from '../components/Icons.jsx'
 import StandArt from '../components/StandArt.jsx'
 import StoneArt from '../components/StoneArt.jsx'
-import { LightRoom, WaterSteps, spotsFor } from '../components/CareArt.jsx'
+import { LightRoom, WaterSteps, spotsFor, bestSpots } from '../components/CareArt.jsx'
 import PhotoCredit from '../components/PhotoCredit.jsx'
 import { family, plantName, careUrl, lightText, guideFor } from '../lib/plants.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
@@ -70,7 +70,7 @@ function buildSections(p) {
       body: (
         <>
           <p className="whitespace-pre-line">{light}</p>
-          <div className="mt-5"><LightRoom spots={spotsFor(p, guide)} name={p.name} /></div>
+          <div className="mt-5"><LightRoom spots={spotsFor(p, guide)} best={bestSpots(p, guide)} name={p.name} /></div>
         </>
       ),
     },

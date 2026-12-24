@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
+import { AccessoryPopup } from './components/AccessoryUpsell.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
 import Home from './pages/Home.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -97,6 +98,7 @@ export default function App() {
       <Footer />
       <WhatsAppButton />
       <CartDrawer />
+      <AccessoryPopup />
     </div>
   )
 }

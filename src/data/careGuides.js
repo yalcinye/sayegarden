@@ -1,5 +1,7 @@
 // Bakım Kütüphanesi'nin bitkiye özel metinleri. Anahtar: ürünün Latince adı (küçük harfle).
-// spots: odadaki uygun konumlar (a güneşli pencere önü, b aydınlık oda, c loş köşe, d yalnız lamba).
+// Odadaki konumlar: a güneşli pencere önü, b aydınlık oda, c loş köşe, d yalnız lamba.
+// best: bitkinin en iyi durduğu yer. spots: best ile birlikte uyum sağladığı bütün yerler. Kullanımı: components/CareArt.jsx.
+// Işık kaynakları: Missouri Botanical Garden, NC State Extension, RHS, Clemson HGIC.
 // weeks: su haznesine kaç haftada bir bakılacağı.
 // Yeni bir bitki eklenince sayfası kendiliğinden açılır; buraya da rehberi yazılırsa ayrıntılı hâle gelir.
 // toxic: '' ise bitki hayvan dostudur ve sayfada belirtilir. Doluysa sitede gösterilmez (kayıt için durur);
@@ -12,7 +14,7 @@ const SAPONIN = 'Saponin adlı doğal maddeler içerir. Kedi ve köpeklerde kusm
 
 export const careGuides = {
   'monstera deliciosa': {
-    spots: 'b', weeks: 4,
+    best: 'b', spots: 'b', weeks: 4,
     names: ['Monstera', 'İsviçre peyniri bitkisi'],
     bio: 'Meksika’nın güneyinden Orta Amerika’ya uzanan tropik ormanlardan gelir. Doğada ağaçlara tutunarak ışığa tırmanır. Türkçe adını, deve ayağına benzetilen iri yapraklarından alır.',
     about: 'Genç yaprakları düz ve kalp biçimlidir; bitki olgunlaştıkça yarıklar ve delikler belirir. Gövdesinden sarkan kahverengi uzantılar hava kökleridir, doğada ağaca bunlarla tutunur.',
@@ -33,13 +35,13 @@ export const careGuides = {
     ],
   },
   'dracaena trifasciata': {
-    spots: 'abc', weeks: 4,
+    best: 'b', spots: 'abc', weeks: 4,
     names: ['Sansevieria', 'Kaynana dili', 'Yılan bitkisi'],
     bio: 'Tropik Batı Afrika’dan, Nijerya’dan Kongo’ya uzanan bölgeden gelir. Doğada kurak mevsimi olan tropik bölgelerde yetişir; suyu kalın yapraklarında depoladığı için susuzluğa dayanıklıdır. Adını kılıcı andıran sivri yapraklarından alır.',
     about: 'Uzun yıllar Sansevieria adıyla bilindi; bugün Dracaena cinsinde sayılıyor. Gözeneklerini çoğunlukla gece açar, böylece gündüz sıcağında su kaybetmez.',
     water: 'Toprağın tamamı kuruyunca sulayın. Yazın iki üç haftada bir, kışın ayda bir çoğu zaman yeter.',
     dry: true,
-    light: 'Loş bir koridorda da yaşar, aydınlık bir odada ise belirgin biçimde daha hızlı büyür. Sabah güneşini sorunsuz alır. Hiç gün ışığı almayan bir odada bırakmayın.',
+    light: 'Güneş vurmayan aydınlık bir odada en iyi hâlini alır. Loş bir koridorda da yaşar, yalnızca çok daha yavaş büyür. Sabah güneşine dayanır; yazın sıcak öğle güneşinden koruyun. Hiç gün ışığı almayan bir odada bırakmayın.',
     care: ['Yaprakları iki ayda bir nemli bezle silin.', 'Yaprakların ortasında su biriktirmeyin, dipten çürüyebilir.', 'Uzayan yaprağın ucunu kesmeyin; kesilen yaprak yeniden uzamaz.', 'Saksısında sıkışık durmayı sever, saksı değiştirmek için acele etmeyin.'],
     growth: 'Çeşidine göre 60–120 santime ulaşır. Yavaş büyür ve dipten yeni sürgünler vererek sıklaşır.',
     temp: '16–30 °C', climate: 'Kuru ev havası ona uygundur, ek nem istemez. 10 °C’nin altında yaprakları zarar görür.',
@@ -55,7 +57,7 @@ export const careGuides = {
     ],
   },
   'zamioculcas zamiifolia': {
-    spots: 'bcd', weeks: 4,
+    best: 'b', spots: 'bcd', weeks: 4,
     names: ['ZZ bitkisi', 'Zamiokulkas'],
     bio: 'Afrika’nın doğusundan, Kenya’dan Güney Afrika’ya uzanan ve kurak dönemler yaşayan bölgelerden gelir. Suyu toprak altındaki patatese benzeyen kök gövdesinde ve etli yapraklarında depolar, bu yüzden susuzluğa dayanıklıdır.',
     about: 'Dal gibi görünen her parça aslında tek bir yapraktır; parlak yeşil parçalar da onun yaprakçıklarıdır. Parlaklığı doğaldır, cila gerektirmez.',
@@ -77,7 +79,7 @@ export const careGuides = {
     ],
   },
   'schefflera arboricola': {
-    spots: 'b', weeks: 4,
+    best: 'b', spots: 'b', weeks: 4,
     names: ['Şemsiye bitkisi', 'Cüce şemsiye ağacı'],
     about: 'Her sapın ucunda çember gibi dizilen yedi ila dokuz yaprakçık vardır. Düz yeşil ve sarı alacalı çeşitleri bulunur.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın haftada bir, kışın iki haftada bir çoğu zaman yeter.',
@@ -97,12 +99,12 @@ export const careGuides = {
     ],
   },
   'dypsis lutescens': {
-    spots: 'ab', weeks: 2,
+    best: 'b', spots: 'b', weeks: 2,
     names: ['Altın kamış palmiyesi', 'Kelebek palmiyesi'],
     bio: 'Madagaskar’dan gelir. Doğada dipten çok sayıda gövde vererek küme hâlinde büyür. Kavisli yaprakları kelebek kanadını andırdığı için kelebek palmiyesi, sarımsı gövdeleri yüzünden de altın kamış palmiyesi diye anılır.',
     about: 'Dipten çıkan çok sayıda ince gövdesiyle dolgun durur. Gövdelerinin sarımsı olması çeşidin özelliğidir, hastalık belirtisi değildir.',
     water: 'Toprağın yüzeyi kuruyunca sulayın. Hafif nemli toprağı sever ama suda beklemekten hoşlanmaz. Yazın haftada bir iki, kışın on günde bir uygundur.',
-    light: 'Tül perdeli bir güney penceresi ya da doğu penceresinin önü idealdir. Sabah güneşi iyi gelir. Uzun süre loş kalırsa incelir ve yeni yaprak vermeyi bırakır.',
+    light: 'Bol ışık alan ama güneş vurmayan bir yer idealdir: doğu penceresinin yakını ya da tül perdeli bir güney penceresi. Camdan doğrudan vuran güneş yapraklarını yakabilir. Uzun süre loş kalırsa incelir ve yeni yaprak vermeyi bırakır.',
     care: ['Kuruyan uçları, yeşil kısma girmeden makasla düzeltin.', 'Tamamen kahverengileşen yaprağı dipten kesin.', 'Gövdelerin tepesini kesmeyin; palmiye o gövdeden bir daha büyümez.', 'Ayda bir ılık suyla yaprak tozunu alın.'],
     growth: 'Evde yıllar içinde 1,8–2,5 metreye ulaşabilir. İyi ışıkta yılda 15–25 santim uzar.',
     temp: '18–27 °C', climate: 'Nemi sever. Kış aylarında kalorifer ve klimadan uzak tutun; yanına başka bitkiler ya da su dolu bir çakıl tepsisi koymak işe yarar. 13 °C’nin altına inmemeli.',
@@ -118,7 +120,7 @@ export const careGuides = {
     ],
   },
   'spathiphyllum wallisii': {
-    spots: 'bc', weeks: 2,
+    best: 'b', spots: 'bc', weeks: 2,
     names: ['Spatifilyum', 'Yelken çiçeği'],
     bio: 'Kolombiya ve Venezuela’nın nemli tropik ormanlarından gelir; doğada ağaçların gölgesinde, orman tabanında yetişir. Beyaz bayrağa benzeyen kısmı aslında çiçek değil, çiçek başağını saran özel bir yapraktır. Barış çiçeği adını da bu görünümünden alır.',
     about: 'Beyaz yaprağın ortasındaki krem rengi başakta onlarca minik çiçek dizilidir. Çiçeklenme haftalarca sürer, beyaz kısım zamanla yeşile döner.',
@@ -139,12 +141,12 @@ export const careGuides = {
     ],
   },
   'yucca elephantipes': {
-    spots: 'ab', weeks: 4,
+    best: 'a', spots: 'ab', weeks: 4,
     names: ['Avize ağacı', 'Dikensiz yuka'],
     about: 'Kalın gövdesinin tepesinden kılıç gibi yapraklar çıkar. Birçok yucca türünün aksine yaprak uçları yumuşaktır, bu yüzden evde rahatça yetiştirilir.',
     water: 'Toprağın en az üst yarısı kuruyunca sulayın. Yazın on on beş günde bir, kışın ayda bir yeterlidir.',
     dry: true,
-    light: 'Evin en aydınlık yerini verin: güney ya da batı penceresinin önü uygundur. Loş bir yerden güneşe alacaksanız bunu bir iki haftaya yayarak yapın, yaprakları alışsın.',
+    light: 'Evin en aydınlık yerini verin: kışın güney, yazın doğu ya da batı penceresinin önü idealdir. Yazın sert öğle güneşinde araya tül perde çekin. Loş bir yerden güneşe alacaksanız bunu bir iki haftaya yayarak yapın, yaprakları alışsın.',
     care: ['Alttan kuruyan yaprakları aşağı doğru çekerek temizleyin.', 'Yaprakların tozunu nemli bezle alın.', 'Saksıyı ayda bir çevirin, ışığa doğru eğilmesin.', 'Uzun gövdeli bitkiyi devrilmeyeceği düz bir zemine koyun.'],
     growth: 'Evde yıllar içinde 1,5–3 metreye ulaşabilir. Boyu tepedeki yaprak demetinin yükselmesiyle artar; gövdesi ise çok yavaş kalınlaşır, bu yüzden aldığınız gövde kalınlığı yıllarca hemen hemen aynı kalır.',
     temp: '16–28 °C', climate: 'Kuru havayı sever, ek nem gerektirmez. Kısa süreli serinliğe dayanır ama 8–10 °C’nin altında bırakmayın.',
@@ -160,7 +162,7 @@ export const careGuides = {
     ],
   },
   'dracaena marginata': {
-    spots: 'b', weeks: 4,
+    best: 'b', spots: 'b', weeks: 4,
     names: ['Ejder ağacı', 'Madagaskar ejder ağacı'],
     about: 'Alt yapraklarını döktükçe ince gövdesi ortaya çıkar ve küçük bir palmiyeyi andırır. Gövdedeki izler, dökülen yaprakların yeridir.',
     water: 'Toprağın üst yarısı kuruyunca sulayın. Yazın on günde bir, kışın iki üç haftada bir yeterlidir. Kireçli musluk suyuna duyarlıdır, yağmur suyu ya da arıtılmış su daha iyidir.',
@@ -181,7 +183,7 @@ export const careGuides = {
     ],
   },
   "dracaena fragrans 'compacta'": {
-    spots: 'bcd', weeks: 4,
+    best: 'b', spots: 'bcd', weeks: 4,
     names: ['Dracaena Janet Craig Compacta', 'Kompakt ejder ağacı'],
     about: 'Koyu yeşil, parlak yaprakları gövdeye sık sık dizilir ve ananas tepesini andırır. Yavaş büyümesi sayesinde yıllarca aynı derli toplu görünümde kalır.',
     water: 'Toprağın üst yarısı kuruyunca sulayın. Yazın iki haftada bir, kışın üç dört haftada bir yeterlidir. Yağmur suyu ya da arıtılmış su yaprak uçlarını korur.',
@@ -202,7 +204,7 @@ export const careGuides = {
     ],
   },
   'epipremnum aureum': {
-    spots: 'bc', weeks: 4,
+    best: 'b', spots: 'bc', weeks: 4,
     names: ['Pothos', 'Altın sarmaşık', 'Şeytan sarmaşığı'],
     about: 'Yapraklarının üzerindeki sarı ve krem desenler her yaprakta farklıdır. Boğumlarındaki küçük kahverengi çıkıntılar, tutunmasını sağlayan hava kökleridir.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın haftada bir, kışın iki haftada bir çoğu zaman yeter. Yaprakları hafifçe yumuşuyorsa susamıştır.',
@@ -222,12 +224,12 @@ export const careGuides = {
     ],
   },
   'strelitzia nicolai': {
-    spots: 'ab', weeks: 2,
+    best: 'a', spots: 'ab', weeks: 2,
     names: ['Beyaz cennet kuşu', 'Dev cennet kuşu'],
     bio: 'Afrika’nın güneydoğusundan; Mozambik, Zimbabve ve Güney Afrika’nın doğu kıyılarından gelir. Doğada ağaç boyuna ulaşır. Cennet kuşu adını, uçan bir kuşa benzeyen çiçeklerinden alır. Evde nadiren çiçek açar, asıl gösterisi yapraklarıdır.',
     about: 'Uzun saplı, muz yaprağına benzeyen dev yapraklar açar. Yaprakların yarılması, doğada rüzgârın yırtmadan geçmesini sağlayan bir uyumdur.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın çok su içer, haftada bir iki kez gerekebilir; kışın iki haftada bir yeterlidir.',
-    light: 'Evinizin en aydınlık köşesini verin. Güney, doğu ya da batı penceresinin önü uygundur. Günde birkaç saat sabah veya akşam güneşi yeni yaprakları hızlandırır.',
+    light: 'Evinizin en aydınlık köşesini verin. Güney, doğu ya da batı penceresinin önü uygundur. Günde birkaç saat sabah veya akşam güneşi yeni yaprakları hızlandırır. Yazın sert öğle güneşinde araya tül perde çekin.',
     care: ['Dev yaprakları iki haftada bir nemli bezle silin.', 'Saksıyı düzenli çevirin, yapraklar tek yöne açılmasın.', 'Yaşlanan dış yaprakları sapıyla dipten kesin.', 'Yapraklara çarpmadan geçilecek kadar boşluk bırakın.'],
     growth: 'Evde 2–3 metreye ulaşabilir ve genişler. Yazın iyi ışıkta yaklaşık ayda bir yeni yaprak açabilir.',
     temp: '18–29 °C', climate: 'Orta ve yüksek nemi sever. 13 °C’nin altından ve kuru klima havasından koruyun.',
@@ -243,7 +245,7 @@ export const careGuides = {
     ],
   },
   alocasia: {
-    spots: 'b', weeks: 2,
+    best: 'b', spots: 'b', weeks: 2,
     names: ['Alokasya'],
     bio: 'Asya’nın tropik bölgelerinden ve Avustralya’nın doğusundan gelir. Adını fil kulağını andıran dev yapraklarından alır. Nemli havada yaprak uçlarından su damlatabilir; bu doğal bir durumdur.',
     about: 'Toprak altındaki yumrusundan uzun saplar üzerinde iri yapraklar çıkarır. Aynı anda az sayıda yaprak taşıması doğaldır; yenisi gelirken en eskisi sararabilir.',
@@ -264,12 +266,12 @@ export const careGuides = {
     ],
   },
   'ficus lyrata': {
-    spots: 'ab', weeks: 4,
+    best: 'b', spots: 'b', weeks: 4,
     names: ['Keman yapraklı incir', 'Pandurata'],
     bio: 'Batı ve Orta Afrika’nın yağmur ormanlarından gelir. Bildiğimiz incirle aynı cinstendir (Ficus). Adını, ortası incelen ve kemana benzeyen büyük yapraklarından alır.',
     about: 'Damarları belirgin, deri gibi sert yaprakları vardır. Alıştığı düzeni sever; doğru yeri bulduğunda uzun yıllar güzel kalır.',
     water: 'Toprağın üst 5 santimi kuruyunca sulayın. Yazın haftada bir, kışın on on beş günde bir uygundur. Aynı aralıklarla sulanmayı sever.',
-    light: 'Büyük bir doğu penceresinin önü ya da tül perdeli güney penceresi idealdir. Yumuşak sabah güneşi iyi gelir. Pencereden üç dört metre uzakta zamanla yaprak kaybeder.',
+    light: 'Büyük bir doğu penceresinin yakını ya da tül perdeli güney penceresi idealdir. Kısa süreli sabah güneşine dayanır, öğle güneşi yapraklarını yakar. Pencereden üç dört metre uzakta zamanla yaprak kaybeder.',
     care: ['Yaprakları iki haftada bir nemli bezle silin.', 'Saksıyı ayda bir çeyrek tur çevirin.', 'Yerini bir kez seçin, zorunlu olmadıkça değiştirmeyin.', 'Dallanması için ilkbaharda tepesini kesebilirsiniz.'],
     growth: 'Evde 2–3 metreye ulaşabilir. İyi ışıkta yılda 30 santim kadar uzar.',
     temp: '18–27 °C', climate: 'Orta nem yeterlidir. Kapı önü, klima ve kalorifer yanı ona göre değildir. 13 °C’nin altından koruyun.',
@@ -285,7 +287,7 @@ export const careGuides = {
     ],
   },
   'pachira aquatica': {
-    spots: 'b', weeks: 4,
+    best: 'b', spots: 'b', weeks: 4,
     names: ['Para ağacı', 'Şans ağacı'],
     about: 'Uzun sapların ucunda el gibi açılan yaprakları vardır. Çoğu zaman birkaç genç gövde örülerek satılır; örgü doğal değildir, yetiştirici yapar.',
     water: 'Toprağın üst 3–5 santimi kuruyunca sulayın. Yazın haftada bir, kışın iki haftada bir uygundur. Sulak yerlerden gelse de saksıda suda beklemekten hoşlanmaz.',

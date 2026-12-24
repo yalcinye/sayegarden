@@ -16,6 +16,8 @@ export default function About() {
         <div>
           <h1 className="h-display text-5xl sm:text-6xl lg:text-7xl">Saye, eski dilde gölge demek.</h1>
           <p className="mt-6 max-w-md font-ui leading-relaxed text-ink/75">Öğleden sonra duvara düşen bir yaprak gölgesi, bir odayı eve dönüştürür. Logomuzdaki dört yapraklı yonca da şansın simgesi: evinize biraz gölge, biraz da şans getirsin diye.</p>
+          <p className="mt-4 max-w-md font-ui leading-relaxed text-ink/75">Bizce herkesin evinde bir bitki yaşayabilir. Çoğu zaman eksik olan ilgi değil, doğru bilgidir: ne kadar su, hangi köşe, ne zaman besin. Bu yüzden her bitkiyi suyu kendi kendine veren bir saksıyla ve sade bir bakım rehberiyle gönderiyor, evinizin ışığına uygun olanı seçmenize yardım ediyoruz.</p>
+          <p className="mt-4 max-w-md font-ui leading-relaxed text-ink/75">Bursa’dayız. Yaprağı sararan bir bitki ya da boş kalmış bir köşe için bize yazmanız yeter; bitkiniz evinize yerleştikten sonra da yanınızdayız.</p>
         </div>
         <img src={img('shade', 1100, 1300)} alt="Duvara gölgesi düşen dracaena yaprakları" className="aspect-[4/5] w-full rounded-lg object-cover" />
       </section>

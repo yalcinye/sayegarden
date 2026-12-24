@@ -11,7 +11,7 @@ export default function CartDrawer() {
   useEffect(() => {
     if (!open) return
     document.body.style.overflow = 'hidden'
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e) => e.key === 'Escape' && !e.defaultPrevented && setOpen(false)
     window.addEventListener('keydown', onKey)
     return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey) }
   }, [open, setOpen])

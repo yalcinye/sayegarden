@@ -14,7 +14,7 @@ Tırmanmayı sever, destek çubuğuyla daha dik büyür`,
 Az ışıklı odalara uyum sağlar
 Dik büyür, dar köşelere sığar`,
   'oamwu3': 'Tropik Batı Afrika’dan, Nijerya’dan Kongo’ya uzanan bölgeden gelir. Doğada kayalık alanlarda ve kurak savanlarda yetişir; suyu kalın yapraklarında depoladığı için susuzluğa dayanıklıdır. Adını kılıcı andıran sivri yapraklarından alır.',
-  '1tymwaf': 'Aydınlık ama doğrudan güneş almayan yerleri sever; sabah güneşini de sorunsuz alır. Az ışıkta da yaşar, yalnızca daha yavaş büyür.',
+  '1tymwaf': 'Aydınlık ama doğrudan güneş almayan yerleri sever; sabah güneşine de dayanır. Az ışıkta da yaşar, yalnızca daha yavaş büyür.',
   'crldcg': `Bakımı çok kolay, unutkanlığı affeder
 Ofisler ve az ışıklı odalar için idealdir
 Yavaş büyür, formunu uzun süre korur`,
@@ -90,7 +90,7 @@ Hızlı büyür; kesilen dalları suda köklenir`,
   'e3w74y': `Saksısında tek gövde bulunur
 Yerini sever, sık sık taşınmaktan hoşlanmaz
 Yapraklarını ara sıra nemli bezle silmek parlak tutar`,
-  '17disc3': 'Bol ve dolaylı ışık ister; pencereye yakın bir yer seçin. Yumuşak sabah güneşi iyi gelir, sert öğle güneşi yapraklarını yakabilir. Loş yerlerde ve soğuk hava akımında yaprak dökebilir.',
+  '17disc3': 'Bol ve dolaylı ışık ister; pencereye yakın bir yer seçin. Kısa süreli sabah güneşine dayanır, sert öğle güneşi yapraklarını yakabilir. Loş yerlerde ve soğuk hava akımında yaprak dökebilir.',
   '1r7brvz': 'İki gövdesi ve keman biçimli dev yapraklarıyla salonunuzun en gösterişli parçası olur.',
   'khhhkj': `Saksısında iki gövde bulunur
 Yerini sever, sık sık taşınmaktan hoşlanmaz

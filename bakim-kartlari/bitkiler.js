@@ -23,7 +23,7 @@ export const plants = {
     lead: 'Az suyla, az ışıkla yetinirim. Beni birkaç hafta unutsanız bile dimdik beklerim.',
     lightShort: 'Az ışığa dayanır', height: '60–120 cm', level: 'Çok kolay',
     origin: 'Batı Afrika', family: 'Kuşkonmazgiller (Asparagaceae)', speed: 'Yavaş',
-    likes: 'Aydınlık bir oda, sabah güneşi, tamamen kuruyan toprak, kuru ev havası.',
+    likes: 'Güneş vurmayan aydınlık bir oda, tamamen kuruyan toprak, kuru ev havası.',
     dislikes: 'Islak toprak, yapraklarımın ortasında biriken su, hiç gün ışığı almayan odalar.',
   },
   'zamioculcas zamiifolia': {
@@ -43,12 +43,12 @@ export const plants = {
     dislikes: 'Ani yer değişikliği, soğuk cereyan, 12 °C’nin altı.',
   },
   'dypsis lutescens': {
-    name: 'Areka Palmiyesi', slug: 'areka-palmiyesi', best: 'a',
+    name: 'Areka Palmiyesi', slug: 'areka-palmiyesi', best: 'b',
     lead: 'Dipten çıkan ince gövdelerim ve kemer gibi eğilen yapraklarımla odanıza tropik bir esinti getiririm.',
     lightShort: 'Bol ışık', height: '1,8–2,5 metre', level: 'Orta zorluk',
     origin: 'Madagaskar', family: 'Palmiyegiller (Arecaceae)', speed: 'Orta',
-    likes: 'Tül perdeli pencere önü, sabah güneşi, nemli hava, dinlenmiş su.',
-    dislikes: 'Kalorifer ve klima havası, kireçli su, uzun süre loş kalmak.',
+    likes: 'Tül perdeli pencerenin yakını, nemli hava, dinlenmiş su.',
+    dislikes: 'Camdan vuran sert güneş, kalorifer ve klima havası, kireçli su, uzun süre loş kalmak.',
   },
   'spathiphyllum wallisii': {
     name: 'Barış Çiçeği', slug: 'baris-cicegi', best: 'b',
@@ -108,11 +108,11 @@ export const plants = {
     firstDays: 'Yeni yaprak açarken en eski yaprağımı sarartabilirim; bu olağandır. İlk haftalarda sıcak ve aydınlık bir yerde dinlenmeme izin verin.',
   },
   'ficus lyrata': {
-    name: 'Keman Yapraklı Kauçuk', slug: 'keman-yaprakli-kaucuk', best: 'a',
+    name: 'Keman Yapraklı Kauçuk', slug: 'keman-yaprakli-kaucuk', best: 'b',
     lead: 'Keman biçimli, deri gibi yapraklarım var. Alıştığım düzeni severim: bana bir yer seçin, orada kalayım.',
     lightShort: 'Bol ışık', height: '2–3 metre', level: 'Orta zorluk',
     origin: 'Batı Afrika', family: 'Dutgiller (Moraceae)', speed: 'Orta',
-    likes: 'Büyük bir doğu penceresi, yumuşak sabah güneşi, düzenli aralıklarla su.',
+    likes: 'Büyük bir doğu penceresinin yakını, düzenli aralıklarla su.',
     dislikes: 'Yerimin değişmesi, kapı önü cereyanı, kalorifer ve klima yanı.',
     firstDays: 'İlk haftalarda birkaç yaprak dökebilirim; taşınmaya verdiğim olağan bir tepki. Yerimi değiştirmeyin, fazladan su vermeyin.',
   },

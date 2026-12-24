@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PlantArt from '../components/PlantArt.jsx'
 import Logo from '../components/Logo.jsx'
-import { spotsFor } from '../components/CareArt.jsx'
+import { spotsFor, bestSpots } from '../components/CareArt.jsx'
 import { ICONS, ink } from '../components/FinderIcons.jsx'
 import { Check } from '../components/Icons.jsx'
 import { potColors } from '../data/products.js'
@@ -47,7 +47,8 @@ function rank(products, a) {
     let s = 0
     const why = []
     if (a.isik === 'bilmiyorum') { s += spots.length * 10; if (spots.length > 1) why.push('Farklı ışıklara uyum sağlar') }
-    else if (spots.includes(a.isik)) { s += 40; why.push('Duracağı yerin ışığına uygun') }
+    else if (bestSpots(p, g).includes(a.isik)) { s += 40; why.push('Duracağı yerin ışığını çok sever') }
+    else if (spots.includes(a.isik)) { s += a.isik === 'c' ? 40 : 28; why.push('Duracağı yerin ışığına uyum sağlar') }
     else if (!strict) return null
     else why.push(a.isik === 'c' ? 'Biraz daha aydınlık bir yer ister' : 'Pencereden bir iki adım geride durmalı')
     if (p.categories.includes('kolay')) { s += 14; why.push('Bakımı kolay') }

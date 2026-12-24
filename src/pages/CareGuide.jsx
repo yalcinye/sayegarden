@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import Accordion from '../components/Accordion.jsx'
 import CalendarButton from '../components/CalendarButton.jsx'
-import { LightRoom, WaterSteps, TempScale, spotsFor } from '../components/CareArt.jsx'
+import { LightRoom, WaterSteps, TempScale, spotsFor, bestSpots } from '../components/CareArt.jsx'
 import PhotoCredit from '../components/PhotoCredit.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Leaf, Drop, Sun, Check, Ruler, Thermo, Paw, Help, Chat } from '../components/Icons.jsx'
@@ -73,7 +73,7 @@ export default function CareGuide() {
         <p><b className="font-medium text-ink">Normal bir saksıda:</b> {g.water}</p>
       </>
     ) },
-    { id: 'isik', icon: Sun, nav: 'Işık', title: 'Nasıl bir ışık ister?', show: g.light || first.light || first.lightInfo, body: <><p className="whitespace-pre-line">{g.light || lightText(first)}</p><LightRoom spots={spotsFor(first, guide)} name={name} /></> },
+    { id: 'isik', icon: Sun, nav: 'Işık', title: 'Nasıl bir ışık ister?', show: g.light || first.light || first.lightInfo, body: <><p className="whitespace-pre-line">{g.light || lightText(first)}</p><LightRoom spots={spotsFor(first, guide)} best={bestSpots(first, guide)} name={name} /></> },
     { id: 'bakim', icon: Check, nav: 'Bakım', title: 'Düzenli bakımı', body: <ul className="space-y-3">{g.care.map((c) => <li key={c} className="flex items-start gap-3"><Check width={18} height={18} className="mt-1 shrink-0 text-brass-dark" />{c}</li>)}</ul> },
     { id: 'buyume', icon: Ruler, nav: 'Büyüme', title: 'Ne kadar büyür?', show: g.growth, body: <p>{g.growth}</p> },
     { id: 'nem', icon: Thermo, nav: 'Sıcaklık ve nem', title: 'Sıcaklık ve nem', body: <><p>En rahat ettiği aralık {g.temp}. {g.climate}</p><TempScale temp={g.temp} /></> },

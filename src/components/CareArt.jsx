@@ -7,9 +7,10 @@ const POT = '#E3D5BC'
 const LEAF = '#4E6B54'
 const LEAF_LIGHT = '#7C9A6E'
 const OK = '#2F6B45'
+const MID = '#8A6420'
 const NO = '#B5533C'
 
-// Odadaki dört konum. Rehberde "spots" alanı hangilerinin uygun olduğunu söyler (ör. 'ab').
+// Odadaki dört konum. Rehberde "best" en iyi yeri, "spots" uyum sağladığı bütün yerleri söyler (ör. best 'b', spots 'bc').
 export const SPOTS = [
   ['a', 'Güneş alan pencere önü', 'Günün bir kısmında güneş doğrudan vurur.'],
   ['b', 'Aydınlık oda, dolaylı ışık', 'Pencereden bir iki metre içeride; güneş vurmaz ama oda aydınlıktır.'],
@@ -24,7 +25,19 @@ export function spotsFor(p, guide) {
   return [/direkt|güneş/.test(t) && 'a', /parlak|orta|dolaylı/.test(t) && 'b', /(^|[^a-zçğıöşü])az([^a-zçğıöşü]|$)|loş/.test(t) && 'c'].filter(Boolean).join('')
 }
 
-function Plant({ x, y, s, n, ok }) {
+// Bitkinin en iyi durduğu yer. Rehberi yoksa: doğrudan güneş istiyorsa pencere önü, değilse aydınlık oda.
+export function bestSpots(p, guide) {
+  if (guide?.best) return guide.best
+  const all = spotsFor(p, guide)
+  return all.includes('a') ? 'a' : all.includes('b') ? 'b' : all
+}
+
+// Işık filtresi: güneşli ve aydınlıkta yalnız orada en iyi duranlar, loşta ve lambada dayanabilenler listelenir.
+// Böylece "burada da yaşar" ile "burası en iyi yeri" birbirine karışmaz.
+export const inLight = (p, guide, id) => (id === 'a' || id === 'b' ? bestSpots(p, guide) : spotsFor(p, guide)).includes(id)
+
+function Plant({ x, y, s, n, level }) {
+  const ok = level !== 'no'
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <g stroke={INK} strokeWidth="1.4" strokeLinejoin="round">
@@ -35,7 +48,7 @@ function Plant({ x, y, s, n, ok }) {
         <rect x="-20" y="-32" width="40" height="6" rx="1" fill={POT} />
       </g>
       <g transform="translate(22 -8)">
-        <circle r="11" fill={ok ? OK : NO} stroke="#FBF8F2" strokeWidth="2" />
+        <circle r="11" fill={{ best: OK, ok: MID, no: NO }[level]} stroke="#FBF8F2" strokeWidth="2" />
         <path d={ok ? 'M-5 0l3.5 3.5L5.5 -4' : 'M-4 -4l8 8M4 -4l-8 8'} stroke="#FBF8F2" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       <g transform="translate(0 -110)">
@@ -46,12 +59,13 @@ function Plant({ x, y, s, n, ok }) {
   )
 }
 
-export function LightRoom({ spots = '', name }) {
-  const ok = (k) => spots.includes(k)
+const LEVEL = { best: ['En iyi yeri', 'bg-[#2F6B45]', 'text-[#2F6B45]'], ok: ['Uyum sağlar', 'bg-[#8A6420]', 'text-[#8A6420]'], no: ['Önermiyoruz', 'bg-[#B5533C]', 'text-[#B5533C]'] }
+export function LightRoom({ spots = '', best = spots, name }) {
+  const level = (k) => (best.includes(k) ? 'best' : spots.includes(k) ? 'ok' : 'no')
   const id = useId().replace(/:/g, '')
   return (
     <figure>
-      <svg viewBox="0 0 640 380" className="w-full rounded-lg" role="img" aria-label={`${name} için uygun ışık: ${SPOTS.filter(([k]) => ok(k)).map(([, t]) => t).join(', ') || 'belirtilmedi'}`}>
+      <svg viewBox="0 0 640 380" className="w-full rounded-lg" role="img" aria-label={`${name} için ışık: ${SPOTS.map(([k, t]) => `${t}: ${LEVEL[level(k)][0]}`).join('; ')}`}>
         <defs>
           <linearGradient id={`${id}d`} x1="0" x2="1"><stop offset="0" stopColor={INK} stopOpacity="0" /><stop offset="1" stopColor={INK} stopOpacity="0.3" /></linearGradient>
           <linearGradient id={`${id}l`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F2D58C" stopOpacity="0.9" /><stop offset="1" stopColor="#F2D58C" stopOpacity="0" /></linearGradient>
@@ -83,17 +97,17 @@ export function LightRoom({ spots = '', name }) {
         <path d="M560 0V40" stroke={INK} strokeWidth="1.4" />
         <path d="M542 52Q560 30 578 52Z" fill="#FBF8F2" stroke={INK} strokeWidth="1.4" />
         <path d="M545 52H575L612 300H508Z" fill={`url(#${id}l)`} opacity="0.75" />
-        <Plant x={178} y={322} s={1.05} n={1} ok={ok('a')} />
-        <Plant x={286} y={262} s={0.82} n={2} ok={ok('b')} />
-        <Plant x={418} y={262} s={0.82} n={3} ok={ok('c')} />
-        <Plant x={566} y={330} s={1.05} n={4} ok={ok('d')} />
+        <Plant x={178} y={322} s={1.05} n={1} level={level('a')} />
+        <Plant x={286} y={262} s={0.82} n={2} level={level('b')} />
+        <Plant x={418} y={262} s={0.82} n={3} level={level('c')} />
+        <Plant x={566} y={330} s={1.05} n={4} level={level('d')} />
       </svg>
       <figcaption>
         <ol className="mt-5 grid gap-x-6 gap-y-4 font-ui text-sm sm:grid-cols-2">
           {SPOTS.map(([k, t, x], i) => (
             <li key={k} className="flex items-start gap-3">
-              <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold text-cream ${ok(k) ? 'bg-[#2F6B45]' : 'bg-[#B5533C]'}`}>{i + 1}</span>
-              <span><b className="font-medium text-ink">{t}</b> <span className={ok(k) ? 'text-[#2F6B45]' : 'text-[#B5533C]'}>· {ok(k) ? 'Uygun' : 'Uygun değil'}</span><span className="block text-ink/60">{x}</span></span>
+              <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold text-cream ${LEVEL[level(k)][1]}`}>{i + 1}</span>
+              <span><b className="font-medium text-ink">{t}</b> <span className={LEVEL[level(k)][2]}>· {LEVEL[level(k)][0]}</span><span className="block text-ink/60">{x}</span></span>
             </li>
           ))}
         </ol>

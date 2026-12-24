@@ -9,14 +9,19 @@ import { BAMBOO, stalks } from '../data/bamboo.js'
 import { categories, sizes } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { plain, guideFor } from '../lib/plants.js'
-import { spotsFor } from '../components/CareArt.jsx'
+import { inLight } from '../components/CareArt.jsx'
 import { ICONS } from '../components/FinderIcons.jsx'
 import { recentIds } from '../lib/recent.js'
 import useTitle from '../lib/useTitle.js'
 import { Search } from '../components/Icons.jsx'
 
-// Işık filtresi: bitkinin bakım rehberindeki yerlerine göre (a: güneşli pencere … d: lamba ışığı)
-const LIGHTS = [['a', 'Güneşli', 'Güneşli pencereler için'], ['b', 'Aydınlık', 'Aydınlık odalar için'], ['c', 'Loş köşe', 'Loş köşeler için'], ['d', 'Lamba ışığı', 'Az ışıklı odalar için']]
+// Işık filtresi: bitkinin bakım rehberindeki yerlerine göre (a: güneşli pencere … d: lamba ışığı). Kural: CareArt.jsx, inLight.
+const LIGHTS = [
+  ['a', 'Güneşli', 'Güneşli pencereler için', 'Güneş alan pencere önünü seven bitkiler. Yazın sert öğle güneşinde araya bir tül perde çekin.'],
+  ['b', 'Aydınlık', 'Aydınlık odalar için', 'Bol ışık alan ama güneş vurmayan bir odada en iyi hâline ulaşan bitkiler.'],
+  ['c', 'Loş köşe', 'Loş köşelere dayananlar', 'Az ışıkta da yeşil kalan bitkiler. Loşta daha yavaş büyürler; aydınlık bir odada daha gür olurlar.'],
+  ['d', 'Lamba ışığı', 'Lamba ışığına dayananlar', 'Her gün 14–16 saat açık kalan bir lambayla idare edebilen bitkiler. Biraz gün ışığı her zaman daha iyidir.'],
+]
 
 const sorts = { onerilen: 'Önerilen', artan: 'Fiyat: düşükten yükseğe', azalan: 'Fiyat: yüksekten düşüğe' }
 
@@ -33,7 +38,7 @@ export default function Shop() {
   const [sort, setSort] = useState('onerilen')
 
   const list = useMemo(() => {
-    let r = products.filter((p) => (!cat || p.categories.includes(cat)) && (!size || p.size === size) && (!light || spotsFor(p, guideFor(p)).includes(light)) && plain(`${p.name} ${p.latin || ''}`).includes(plain(query.trim())))
+    let r = products.filter((p) => (!cat || p.categories.includes(cat)) && (!size || p.size === size) && (!light || inLight(p, guideFor(p), light)) && plain(`${p.name} ${p.latin || ''}`).includes(plain(query.trim())))
     if (sort === 'artan') r = [...r].sort((a, b) => a.price - b.price)
     if (sort === 'azalan') r = [...r].sort((a, b) => b.price - a.price)
     return r
@@ -52,6 +57,7 @@ export default function Shop() {
 
   const title = categories.find((c) => c.id === cat)?.name || (size ? `${size} Bitkiler` : light ? LIGHTS.find(([id]) => id === light)[2] : 'Tüm Bitkiler')
   useTitle(title)
+  const note = LIGHTS.find(([id]) => id === (light || (cat === 'az-isik' && 'c')))?.[3]
   const setFilter = (key, value) => {
     const next = new URLSearchParams(params)
     value || key === 'ara' ? next.set(key, value) : next.delete(key)
@@ -85,6 +91,8 @@ export default function Shop() {
           ))}
         </div>
       </div>
+
+      {note && <p className="mt-5 max-w-2xl font-ui text-[15px] leading-relaxed text-ink/75">{note}</p>}
 
       {cat === 'hediye' && (
         <><Link to="/hediye-sihirbazi" className="mt-8 flex items-center justify-between gap-5 rounded-lg bg-moss p-5 text-cream transition-colors hover:bg-moss-dark sm:p-7">
