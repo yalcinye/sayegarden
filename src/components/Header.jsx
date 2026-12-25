@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
-import { Bag, Menu, Close, Search } from './Icons.jsx'
+import { Bag, Menu, Close, Search, PawMark } from './Icons.jsx'
 import { useCart, FREE_SHIPPING, tl } from '../cart.jsx'
 import { useFavs } from '../favorites.jsx'
 import { Heart } from './FavButton.jsx'
@@ -13,7 +13,7 @@ const links = [
   { to: '/setler', label: 'Hazır Setler' },
   { to: '/bitkiler?kategori=kolay', label: 'Bakımı Kolay' },
   { to: '/bitkiler?kategori=az-isik', label: 'Az Işığa Uygun' },
-  { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Hayvan Dostu' },
+  { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Hayvan Dostu', paw: true },
   { to: '/bitkiler?boyut=Büyük', label: 'Büyük Bitkiler' },
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
   { to: '/hediye-sihirbazi', label: 'Hediye Sihirbazı' },
@@ -40,7 +40,7 @@ const cats = [
   { to: '/bitkiler?kategori=az-isik', label: 'Az Işığa Uygun' },
   { to: '/sans-bambusu', label: 'Şans Bambusu' },
   { to: '/setler', label: 'Setler' },
-  { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Dostu' },
+  { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Dostu', paw: true },
   { to: '/bitkiler?kategori=hediye', label: 'Hediyelik' },
   { to: '/toprak-ve-bakim', label: 'Toprak ve Bakım' },
   { to: '/saksi-degisimi', label: 'Saksı Değişimi' },
@@ -105,7 +105,7 @@ export default function Header() {
               const on = (['/bitki-doktoru', '/bitki-bulucu'].includes(c.to) && pathname === c.to) || pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to || (['/bakim', '/blog'].includes(c.to) && pathname.startsWith(`${c.to}/`))
               return (
                 <li key={c.to} className="shrink-0">
-                  <Link to={c.to} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-1.5 lg:text-[13px] min-[1340px]:text-sm 2xl:px-2 2xl:text-[15px] ${on ? 'bg-moss text-cream' : c.star ? 'bg-mint text-moss hover:bg-moss hover:text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.star && <span aria-hidden="true" className="text-brass">✦</span>}{c.label}</Link>
+                  <Link to={c.to} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-1.5 lg:text-[13px] min-[1340px]:text-sm 2xl:px-2 2xl:text-[15px] ${on ? 'bg-moss text-cream' : c.star ? 'bg-mint text-moss hover:bg-moss hover:text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.star && <span aria-hidden="true" className="text-brass">✦</span>}{c.paw && <PawMark className={`h-[15px] w-[15px] shrink-0 ${on ? 'text-brass-light' : 'text-[#B5533C]'}`} />}{c.label}</Link>
                 </li>
               )
             })}
@@ -122,7 +122,7 @@ export default function Header() {
           </div>
           <nav className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6 py-3">
             {links.map((l) => (
-              <NavLink key={l.label} to={l.to} className="border-b border-ink/5 py-2 font-serif text-2xl text-ink hover:text-moss">{l.label}</NavLink>
+              <NavLink key={l.label} to={l.to} className="border-b border-ink/5 py-2 font-serif text-2xl text-ink hover:text-moss">{l.label}{l.paw && <PawMark className="ml-2.5 inline-block h-5 w-5 align-[-2px] text-[#B5533C]" />}</NavLink>
             ))}
           </nav>
           <p className="shrink-0 border-t border-ink/10 px-6 py-5 pr-24 font-ui text-sm text-ink/60">Sorunuz mu var? Sağ alttaki WhatsApp butonundan bize yazın.</p>

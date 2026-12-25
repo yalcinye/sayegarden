@@ -24,7 +24,7 @@ import { homeFaqs } from '../data/faqs.js'
 import { useProducts } from '../products.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
-import { Truck, Shield, Drop, Leaf } from '../components/Icons.jsx'
+import { Truck, Shield, Drop, Leaf, PawMark } from '../components/Icons.jsx'
 
 // Ana sayfada öne çıkan ürünler. Yayından kalkan olursa yerini sıradaki ürün alır.
 const FEATURED = ['deve-tabani-buyuk', 'keman-yaprakli-kaucuk-2-li-buyuk', 'starlice-2-li-buyuk', 'seflera-orta']
@@ -137,7 +137,7 @@ export default function Home() {
     { label: 'Orta boy', to: '/bitkiler?boyut=Orta', image: pic((p) => p.size === 'Orta', 'size-orta') },
     { label: 'Bakımı kolay', to: '/bitkiler?kategori=kolay', image: pic((p) => p.categories.includes('kolay') && p.size !== 'Büyük', 'care') },
     { label: 'Az ışığa uygun', to: '/bitkiler?kategori=az-isik', image: pic((p) => p.categories.includes('az-isik'), 'shade') },
-    { label: 'Evcil dostu', to: '/bitkiler?kategori=evcil-dostu', image: pic((p) => p.categories.includes('evcil-dostu'), 'pet') },
+    { label: 'Evcil dostu', to: '/bitkiler?kategori=evcil-dostu', image: pic((p) => p.categories.includes('evcil-dostu'), 'pet'), paw: true },
     { label: 'Hediyelik', to: '/bitkiler?kategori=hediye', image: pic((p) => p.categories.includes('hediye'), 'gift') },
     { label: 'Saksı değişimi', to: '/saksi-degisimi', image: img('care', 300, 300) },
   ]
@@ -162,10 +162,13 @@ export default function Home() {
           {cats.map((c) => (
             <li key={c.label} className="w-[84px] shrink-0 sm:w-28 lg:w-auto">
               <Link to={c.to} className="group block text-center">
+                <span className="relative block">
                 <span className="block aspect-square overflow-hidden rounded-full bg-sand ring-1 ring-ink/10 transition group-hover:ring-2 group-hover:ring-moss">
                   {c.bamboo ? <img src={bambooPhoto(320, 320)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" /> : c.art
                     ? <AccessoryArt item={c.art} option={c.art.options[2]} className="mx-auto mt-[7%] h-[84%] w-auto transition-transform duration-700 group-hover:scale-110" />
                     : <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />}
+                </span>
+                {c.paw && <span className="absolute bottom-0 right-0 grid h-7 w-7 place-items-center rounded-full bg-[#B5533C] text-white ring-2 ring-cream transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110 sm:h-8 sm:w-8"><PawMark className="h-4 w-4 sm:h-[18px] sm:w-[18px]" /></span>}
                 </span>
                 <span className="mt-2.5 block font-ui text-[13px] font-medium leading-tight text-ink sm:text-sm">{c.label}</span>
               </Link>

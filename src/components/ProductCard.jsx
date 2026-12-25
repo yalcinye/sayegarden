@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useCart, tl } from '../cart.jsx'
 import { potColors } from '../data/products.js'
 import FavButton from './FavButton.jsx'
+import { PawMark } from './Icons.jsx'
 
 export default function ProductCard({ product, className = '' }) {
   const { add } = useCart()
@@ -18,7 +19,7 @@ export default function ProductCard({ product, className = '' }) {
     <article className={`group relative flex flex-col ${className}`}>
       <Link to={to} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden rounded-2xl bg-sand">
         <img src={product.image} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.04]" />
-        {tag && <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-cream/95 px-3 py-1 font-ui text-[11px] font-medium tracking-wide text-ink shadow-sm">{tag}</span>}
+        {tag && <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-cream/95 px-3 py-1 font-ui text-[11px] font-medium tracking-wide text-ink shadow-sm">{tag === 'Evcil dostu' && <PawMark className="h-3 w-3 text-[#B5533C]" />}{tag}</span>}
         {product.size && <span className="pointer-events-none absolute bottom-3 left-3 hidden rounded-full bg-moss/85 px-2.5 py-1 font-ui text-[11px] text-cream backdrop-blur sm:block">{product.size}</span>}
       </Link>
       <FavButton product={product} className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3" />

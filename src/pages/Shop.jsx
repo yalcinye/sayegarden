@@ -13,7 +13,8 @@ import { inLight } from '../components/CareArt.jsx'
 import { ICONS } from '../components/FinderIcons.jsx'
 import { recentIds } from '../lib/recent.js'
 import useTitle from '../lib/useTitle.js'
-import { Search } from '../components/Icons.jsx'
+import PetBanner from '../components/PetBanner.jsx'
+import { Search, PawMark } from '../components/Icons.jsx'
 
 // Işık filtresi: bitkinin bakım rehberindeki yerlerine göre (a: güneşli pencere … d: lamba ışığı). Kural: CareArt.jsx, inLight.
 const LIGHTS = [
@@ -78,7 +79,7 @@ export default function Shop() {
       <div className="no-scrollbar -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
         <button className={chip(!cat && !size && !query && !light)} onClick={() => setParams({})}>Tümü</button>
         {sizes.map((s) => <button key={s} className={chip(size === s)} onClick={() => setFilter('boyut', size === s ? '' : s)}>{s}</button>)}
-        {categories.filter((c) => c.id !== 'buyuk' || cat === 'buyuk').map((c) => <button key={c.id} className={chip(cat === c.id)} onClick={() => setFilter('kategori', cat === c.id ? '' : c.id)}>{c.name}</button>)}
+        {categories.filter((c) => c.id !== 'buyuk' || cat === 'buyuk').map((c) => <button key={c.id} className={chip(cat === c.id)} onClick={() => setFilter('kategori', cat === c.id ? '' : c.id)}>{c.id === 'evcil-dostu' && <PawMark className={`mr-1.5 inline-block h-3.5 w-3.5 align-[-2px] ${cat === c.id ? 'text-brass-light' : 'text-[#B5533C]'}`} />}{c.name}</button>)}
       </div>
 
       <div className="mt-5 flex items-center gap-3">
@@ -93,6 +94,8 @@ export default function Shop() {
       </div>
 
       {note && <p className="mt-5 max-w-2xl font-ui text-[15px] leading-relaxed text-ink/75">{note}</p>}
+
+      {cat === 'evcil-dostu' && <PetBanner />}
 
       {cat === 'hediye' && (
         <><Link to="/hediye-sihirbazi" className="mt-8 flex items-center justify-between gap-5 rounded-lg bg-moss p-5 text-cream transition-colors hover:bg-moss-dark sm:p-7">
