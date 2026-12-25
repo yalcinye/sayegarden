@@ -28,7 +28,7 @@ Son okunan: doktor ve bulucu (2026-12-25). Sıradaki: ürünler.
 - "Bitkinizi görün, sonra gönderelim" (kargodan önce müşteriye kendi bitkisinin fotoğrafı, onayıyla gönderim): önerildi, cevap bekleniyor
 - "Tatile çıkıyorum" (müşteri kaç gün evde olmayacağını yazar, hangi bitki için ne yapacağını görür): önerildi, cevap bekleniyor
 - "Köşemin ışığı" (pencere yönü ve uzaklıktan köşenin ışığını söyler, Bitki Bulucu’ya aktarır): önerildi, cevap bekleniyor
-- "Tek hazne günü" (Bitkilerim’deki bütün bitkiler için ortak bir su günü ve tek takvim hatırlatması): önerildi, cevap bekleniyor
+- "Tek hazne günü" (Bitkilerim’deki bütün bitkiler için ortak bir su günü ve tek takvim hatırlatması): ertelendi, yakında tekrar önerme
 - "Sizinki gibi bir köşede" (ürün sayfasında aynı ışıktaki gerçek müşteri fotoğrafları, izinle; satış başlayınca): önerildi, cevap bekleniyor
 
 ## Bakılan siteler (bir daha seçilmez)
