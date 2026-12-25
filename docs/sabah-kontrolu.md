@@ -28,6 +28,9 @@ Son okunan: setler ve hediye (2026-12-24). Sıradaki: doktor ve bulucu.
 - "Tatile çıkıyorum" (müşteri kaç gün evde olmayacağını yazar, hangi bitki için ne yapacağını görür): önerildi, cevap bekleniyor
 - "Köşemin ışığı" (pencere yönü ve uzaklıktan köşenin ışığını söyler, Bitki Bulucu’ya aktarır): önerildi, cevap bekleniyor
 
+## Bakılan siteler (bir daha seçilmez)
+Her sabah her alandan farklı 10 yurt dışı e-ticaret sitesi incelenir: bize ne uyarlayabiliriz? Bakılan siteler buraya tarihiyle, tek satırda eklenir.
+
 ## Günlük kayıtlar (en yeni üstte)
 - 2026-12-24: Gezilen sayfalar sağlam, ama gezinti yarım kaldı (Vercel robot sanıp engelledi). Setler ve hediye metinleri okundu, hata yok. Düzeltme yok. Fikir: “Köşemin ışığı”.
 - 2026-12-23 (ikinci kontrol, bulut denemesi): Site sağlam, düzeltme yok. Fikir: “Tatile çıkıyorum”.
