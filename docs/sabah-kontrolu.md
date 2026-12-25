@@ -28,11 +28,11 @@ Son okunan: doktor ve bulucu (2026-12-25). Sıradaki: ürünler.
 - "Bitkinizi görün, sonra gönderelim" (kargodan önce müşteriye kendi bitkisinin fotoğrafı, onayıyla gönderim): önerildi, cevap bekleniyor
 - "Tatile çıkıyorum" (müşteri kaç gün evde olmayacağını yazar, hangi bitki için ne yapacağını görür): önerildi, cevap bekleniyor
 - "Köşemin ışığı" (pencere yönü ve uzaklıktan köşenin ışığını söyler, Bitki Bulucu’ya aktarır): önerildi, cevap bekleniyor
+- "Tek hazne günü" (Bitkilerim’deki bütün bitkiler için ortak bir su günü ve tek takvim hatırlatması): önerildi, cevap bekleniyor
+- "Sizinki gibi bir köşede" (ürün sayfasında aynı ışıktaki gerçek müşteri fotoğrafları, izinle; satış başlayınca): önerildi, cevap bekleniyor
 
 ## Bakılan siteler (bir daha seçilmez)
 Her sabah her alandan farklı 10 yurt dışı e-ticaret sitesi incelenir: bize ne uyarlayabiliriz? Bakılan siteler buraya tarihiyle, tek satırda eklenir.
-- "Tek hazne günü" (Bitkilerim’deki bütün bitkiler için ortak bir su günü ve tek takvim hatırlatması): önerildi, cevap bekleniyor
-- "Sizinki gibi bir köşede" (ürün sayfasında aynı ışıktaki gerçek müşteri fotoğrafları, izinle; satış başlayınca): önerildi, cevap bekleniyor
 
 ## Günlük kayıtlar (en yeni üstte)
 - 2026-12-25: Site sağlam, 45 sayfa gezildi, telefon ve bilgisayar genişliği denendi. Bitki Doktoru’nda besin ölçüsü sitenin besin planıyla eşitlendi (ilk yıl dörtte bir, sonra yarısı; önce şişede suyla karıştırılır). Fikirler: “Tek hazne günü”, “Sizinki gibi bir köşede”.
