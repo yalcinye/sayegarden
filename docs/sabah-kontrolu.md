@@ -5,11 +5,12 @@ Bu dosya sitede görünmez; depo herkese açık olduğu için buraya kişisel bi
 
 ## Okuma sırası
 Her gün bir grup yakından okunur, sırayla: ürünler → bakım rehberleri → blog ve SSS → setler ve hediye → doktor ve bulucu.
-Son okunan: setler ve hediye (2026-12-24). Sıradaki: doktor ve bulucu.
+Son okunan: doktor ve bulucu (2026-12-25). Sıradaki: ürünler.
 
 ## Gezinti notları
 - Çok hızlı gezince Vercel robot sanıp sayfaları boş gösteriyor (24 Aralık). Sayfaları tek tek, aralarında birkaç saniye bekleyerek aç. Engellenirse zorlama, raporda yaz.
-- Önce ana akışları dene, bütün bağlantıları gezmeyi sona bırak. 24 Aralık’ta denenemeyenler: bilgisayar genişliği, sepete ekleme, soğuk hava kontrolü, 3B görünüm, Bitki Bulucu, Bitki Doktoru, Bitkilerim.
+- Önce ana akışları dene, bütün bağlantıları gezmeyi sona bırak. 25 Aralık’ta denenemeyenler: 3B’de “Ölçüler” düğmesi (robot basamadı, elle bakılmalı), Hediye Sihirbazı’nın adımları, Bitkilerim’in içi (yalnızca açıldı), Bitki Doktoru ve Bitki Bulucu’nun bütün cevap yolları (birer örnek denendi).
+- Dracaena Compacta fotoğrafları Wikimedia’dan gelir; hızlı gezince “çok fazla istek” (429) deyip açılmayabilir. Tek tek açılınca çalışıyor (25 Aralık).
 
 ## Önerilen fikirler (bir daha önerilmez)
 - Gündüz/akşam ışığı, 3B paylaşım, Bitkilerim, Hazır Setler, Hediye Sihirbazı: yayında
@@ -30,8 +31,11 @@ Son okunan: setler ve hediye (2026-12-24). Sıradaki: doktor ve bulucu.
 
 ## Bakılan siteler (bir daha seçilmez)
 Her sabah her alandan farklı 10 yurt dışı e-ticaret sitesi incelenir: bize ne uyarlayabiliriz? Bakılan siteler buraya tarihiyle, tek satırda eklenir.
+- "Tek hazne günü" (Bitkilerim’deki bütün bitkiler için ortak bir su günü ve tek takvim hatırlatması): önerildi, cevap bekleniyor
+- "Sizinki gibi bir köşede" (ürün sayfasında aynı ışıktaki gerçek müşteri fotoğrafları, izinle; satış başlayınca): önerildi, cevap bekleniyor
 
 ## Günlük kayıtlar (en yeni üstte)
+- 2026-12-25: Site sağlam, 45 sayfa gezildi, telefon ve bilgisayar genişliği denendi. Bitki Doktoru’nda besin ölçüsü sitenin besin planıyla eşitlendi (ilk yıl dörtte bir, sonra yarısı; önce şişede suyla karıştırılır). Fikirler: “Tek hazne günü”, “Sizinki gibi bir köşede”.
 - 2026-12-24: Gezilen sayfalar sağlam, ama gezinti yarım kaldı (Vercel robot sanıp engelledi). Setler ve hediye metinleri okundu, hata yok. Düzeltme yok. Fikir: “Köşemin ışığı”.
 - 2026-12-23 (ikinci kontrol, bulut denemesi): Site sağlam, düzeltme yok. Fikir: “Tatile çıkıyorum”.
 - 2026-12-23: Site sağlam. SSS’de toprak kuruluğu ölçüsü bakım rehberleriyle eşitlendi; Hediye Sihirbazı’nda Anneler Günü notu annesine gitmiyorsa artık “Canım annem” diye başlamıyor. Fikir: “Bitkinizi görün, sonra gönderelim”, cevap bekleniyor.
