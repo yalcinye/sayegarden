@@ -1,7 +1,7 @@
 // Saye Plant QR bakım kartı: iki yüzlü, 100 × 150 mm (her kenarda 3 mm taşma payıyla 106 × 156 mm).
 //   node bakim-kartlari/qr-kart/kart.mjs        → baski.html (matbaa) ve sunum.html
 //   node bakim-kartlari/qr-kart/kart.mjs --pdf  → ayrıca kart-baski.pdf (Microsoft Edge ile)
-// QR kodu qr-matris.json'dan çizilir. Adres https://sayegarden.vercel.app/qr; sitede vercel.json bu adresi /bakim'e yönlendirir.
+// QR kodu qr-matris.json'dan çizilir. Adres https://www.sayeplant.com/qr; sitede vercel.json bu adresi /bakim'e yönlendirir.
 // Alan adı değişince: yeni adresle qr-matris.json yeniden üretilir (npm "qrcode" paketi, hata düzeltme H), kart yeniden basılır.
 // Arka yüzdeki küçük QR qr-matris-foto.json'dandır: /foto adresi vercel.json ile ilk gün fotoğrafı sayfasına (/ilk-gun) gider.
 // Yalnızca QR'ın açtığı sayfa değişecekse kartı yeniden basmaya gerek yok: vercel.json'daki yönlendirme değiştirilir.
@@ -17,8 +17,8 @@ const DIR = dirname(fileURLToPath(import.meta.url))
 const qr = JSON.parse(readFileSync(join(DIR, 'qr-matris.json'), 'utf8'))
 const qrFoto = JSON.parse(readFileSync(join(DIR, 'qr-matris-foto.json'), 'utf8'))
 const WHATSAPP = '+90 539 989 29 29'
-// Kartın altında yazan adres QR ile aynı alan adını kullanır.
-const shortUrl = new URL(qr.url).host + '/bakim'
+// Kartın altında yazan adres QR ile aynı alan adını kullanır (www'suz, kısa hâli).
+const shortUrl = new URL(qr.url).host.replace('www.', '') + '/bakim'
 
 const FONTS = '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />'
 
@@ -288,7 +288,7 @@ footer { text-align: center; padding: 40px 0 60px; font: 600 11px/1 var(--sans);
   <div class="eyebrow">Baskıdan önce</div>
   <h2>Bilmeniz <em>gerekenler</em></h2>
   <div class="notes">
-    <div><b>QR şimdilik geçici adreste</b><p>Kod <strong>${qr.url.replace('https://', '')}</strong> adresini açıyor, bu adres de Bakım Kütüphanesi’ne yönleniyor. Alan adınız hazır olduğunda kodu yeni adresle üretip kartı öyle bastırmanızı öneririm; deneme baskısı için bu hâli yeterli.</p></div>
+    <div><b>QR kalıcı adresinizde</b><p>Kod <strong>${qr.url.replace('https://', '')}</strong> adresini açıyor, bu adres de Bakım Kütüphanesi’ne yönleniyor. sayeplant.com alan adı sizde kaldığı sürece basılan kartlar çalışır; alan adının yıllık yenilemesini kaçırmayın.</p></div>
     <div><b>Yön değiştirmek için yeniden baskı yok</b><p>QR’ın açacağı sayfayı değiştirmek istersek (ör. kampanya ya da yeni rehber sayfası) kartı yeniden bastırmadan sitedeki tek satırlık yönlendirmeyi değiştiririz.</p></div>
     <div><b>Deneme baskısı</b><p>Seri baskıdan önce bir iki adet basıp QR’ı farklı telefonlarla, loş ışıkta da okutun. Kod en yüksek hata düzeltme seviyesinde (H) üretildi; ortadaki logo okumayı etkilemez.</p></div>
     <div><b>QR okutmayanlar için</b><p>Kartın altında WhatsApp numarası ve kısa site adresi de yazılı; müşteri kamerasız da ulaşabilir.</p></div>

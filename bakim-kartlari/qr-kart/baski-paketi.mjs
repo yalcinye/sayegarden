@@ -262,9 +262,9 @@ footer { text-align: center; padding: 30px 0 60px; font: 600 11px/1 var(--sans);
 <section class="s"><div class="wrap">
   <div class="eyebrow">Baskıdan önce</div>
   <h2>Onay <em>adımları</em></h2>
-  <div class="warn"><div class="ic">!</div><div><b>QR şu an geçici adreste: ${host}</b><p>Seri baskıdan önce alan adınızı netleştirelim. Alan adı gelince QR’ı ve kartın altındaki adresi yeni adresle tek komutla yeniden üretirim; basılmış kartlar boşa gitmez. Bu adresle basarsanız da kartlar çalışmaya devam eder: sitenin /qr yönlendirmesi kaldığı sürece kod hep Bakım Kütüphanesi’ni açar.</p></div></div>
+  <div class="warn"><div class="ic">!</div><div><b>QR kalıcı adresinizde: ${host}</b><p>Kod, sitenin /qr yönlendirmesiyle Bakım Kütüphanesi’ni açar; açılan sayfayı kartı yeniden basmadan değiştirebiliriz. Alan adının yıllık yenilemesini kaçırmayın: adres kapanırsa basılmış kartlardaki kodlar da çalışmaz.</p></div></div>
   <ol class="steps">
-    <li><b>Alan adını netleştirin,</b> QR’ı son adresle üreteyim.</li>
+    <li><b>QR’ı kendi telefonunuzla okutun,</b> doğru sayfanın açıldığını görün.</li>
     <li><b>Teklif alın:</b> aşağıdaki mesajı 2–3 matbaaya gönderin.</li>
     <li><b>Matbaanın şartnamesini isteyin;</b> yaldız ve lak dosyalarını kendi şablonlarına oturtmamı isterlerse yaparım.</li>
     <li><b>Islak prova isteyin:</b> gerçek kâğıt, kaplama, yaldız ve lak ile bir iki adet.</li>

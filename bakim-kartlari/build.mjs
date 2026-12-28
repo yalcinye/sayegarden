@@ -16,7 +16,7 @@ import { art } from './cizimler.js'
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const OUT = join(ROOT, 'kartlar')
 const PDF = join(ROOT, 'pdf')
-const SITE = 'sayegarden.vercel.app'
+const SITE = 'sayeplant.com'
 const WHATSAPP = '+90 539 989 29 29'
 const css = readFileSync(join(ROOT, 'kart.css'), 'utf8')
 

@@ -212,7 +212,7 @@ p, li { font-size: 7.4pt; line-height: 1.5; }
     <g id="leaf"><path d="M0-6C-14 4-50 0-58-40C-66-82-40-120 6-136C40-116 64-84 58-42C52-2 16 4 0-6Z" mask="url(#slits)" /></g>
     <g id="clover">
       <path d="M0 0C-9 18-12 40 3 60" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" />
-      <g id="petal"><path d="M0-2C-3-8-16-12-16-22C-16-29-11-32-7-32C-3-32 0-30 0-26C0-30 3-32 7-32C11-32 16-29 16-22C16-12 3-8 0-2Z" fill="currentColor" /><path d="M0-6V-21M-1-9C-4-14-6-18-8-25M1-9C4-14 6-18 8-25" stroke="#BE9C67" stroke-width="1.3" fill="none" stroke-linecap="round" /></g>
+      <g id="petal"><path d="M0-2C-3-8-16-12-16-22C-16-29-11-32-7-32C-3-32 0-30 0-26C0-30 3-32 7-32C11-32 16-29 16-22C16-12 3-8 0-2Z" style="fill:var(--petal, currentColor)" /><path d="M0-6V-21M-1-9C-4-14-6-18-8-25M1-9C4-14 6-18 8-25" style="stroke:var(--vein, #BE9C67)" stroke-width="1.3" fill="none" stroke-linecap="round" /></g>
       <use href="#petal" transform="rotate(18)" /><use href="#petal" transform="rotate(108)" /><use href="#petal" transform="rotate(198)" /><use href="#petal" transform="rotate(288)" />
     </g>
   </defs>
@@ -378,12 +378,12 @@ p, li { font-size: 7.4pt; line-height: 1.5; }
       <div class="eyebrow">Sorun giderme</div>
       <h2>Bir şey mi <em>var?</em></h2>
       <div class="issues">
-        <div class="issue"><h3>Yaprak uçları kahverengi</h3><p>Kireçli, florürlü su ya da kuru hava yapar. Dinlenmiş veya filtrelenmiş suya geçin.</p></div>
-        <div class="issue"><h3>Yapraklar sararıyor</h3><p>Toprak çok ıslak kalıyordur. Hazneyi boş bırakın ve kurumasını bekleyin.</p></div>
+        <div class="issue"><h3>Yaprak uçları kahverengi</h3><p>Kireçli, florürlü su ya da kuru hava yapar. Yağmur suyuna ya da arıtılmış suya geçin.</p></div>
+        <div class="issue"><h3>Yapraklar sararıyor</h3><p>Toprak ıslaksa hazneyi boş bırakın ve kurumasını bekleyin. Toprak kuruysa soğuk hava ya da çok az ışık da sarartabilir.</p></div>
         <div class="issue"><h3>Yapraklarda açık renkli lekeler</h3><p>Güneş yanığıdır. Güneş almayan bir yere çekin; lekeli yaprak düzelmez ama yenileri sağlıklı çıkar.</p></div>
       </div>
       <div class="faq">
-        <div><b>Yalnızca lambayla aydınlanan bir ofiste yaşar mı?</b><p>Günde 10–12 saat açık kalan beyaz ışıkta uzun süre idare eder. Biraz gün ışığı alması her zaman daha iyidir.</p></div>
+        <div><b>Yalnızca lambayla aydınlanan bir ofiste yaşar mı?</b><p>Lamba her gün 14–16 saat açık kalıyorsa uzun süre idare eder; gece karanlıkta dinlenmesi gerekir. Yalnızca mesai saatlerinde yanan ışık çoğu zaman yetmez. Biraz gün ışığı alması her zaman daha iyidir.</p></div>
         <div><b>Hiç uzamıyor, bir sorun mu var?</b><p>Hayır. Çok yavaş büyüyen bir çeşittir. Yaprakları diri ve koyu yeşilse sağlığı yerindedir.</p></div>
       </div>
       <div class="notes"><h3>Notlarım</h3><div></div><div></div></div>
@@ -400,7 +400,7 @@ p, li { font-size: 7.4pt; line-height: 1.5; }
       <p>Bitkiniz iki haftadan uzun süre yorgun görünüyorsa bir fotoğrafını gönderin, birlikte bakalım. Hasarlı geldiyse ücretsiz yenisini yollarız.</p>
       <div class="contact">
         <div><svg viewBox="0 0 24 24" fill="#CDB083"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.9c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.1 8.1 0 1 1 12 20.1Zm4.5-6c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><div><small>WhatsApp</small><strong>+90 539 989 29 29</strong></div></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="#CDB083" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><div><small>Dracaena Compacta bakım rehberi</small><strong class="url">sayegarden.vercel.app/bakim/dracaena-compacta</strong></div></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#CDB083" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><div><small>Dracaena Compacta bakım rehberi</small><strong class="url">sayeplant.com/bakim/dracaena-compacta</strong></div></div>
       </div>
       <div class="sign">
         <svg viewBox="-35 -35 70 98" style="width:7mm;color:#CDB083"><use href="#clover" /></svg>
