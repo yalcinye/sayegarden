@@ -5,6 +5,7 @@ import Footer from './components/Footer.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
 import { AccessoryPopup } from './components/AccessoryUpsell.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
+import CookieBar from './components/CookieBar.jsx'
 import Home from './pages/Home.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { SALES_OPEN } from './data/products.js'
@@ -100,6 +101,7 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppButton />
+      <CookieBar />
       {SALES_OPEN && <CartDrawer />}
       {SALES_OPEN && <AccessoryPopup />}
     </div>

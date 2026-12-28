@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
+import { openCookies } from '../lib/cookies.js'
 import { SALES_OPEN } from '../data/products.js'
 
 const cols = [
@@ -32,7 +33,7 @@ export default function Footer() {
           <a href={wa()} {...ext} className="link-line mt-4 inline-block">WhatsApp’tan yazın</a>
         </div>
       </div>
-      <p className="container-x border-t border-cream/15 py-6 font-ui text-xs text-cream/60">© {new Date().getFullYear()} Saye Plant</p>
+      <p className="container-x flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-cream/15 py-6 font-ui text-xs text-cream/60">© {new Date().getFullYear()} Saye Plant <button type="button" onClick={openCookies} className="py-1 underline underline-offset-4 hover:text-white">Çerez tercihleri</button></p>
     </footer>
   )
 }
