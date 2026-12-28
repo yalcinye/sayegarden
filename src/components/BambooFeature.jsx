@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BAMBOO, stalks, stalkOf, bambooPhoto } from '../data/bamboo.js'
-import { tl } from '../cart.jsx'
+import { priceText } from './Soon.jsx'
 
 // Ana sayfadaki Şans Bambusu tanıtımı: sayıya dokununca anlamı değişir.
 export default function BambooFeature() {
@@ -24,7 +24,7 @@ export default function BambooFeature() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-5">
           <Link to={`${BAMBOO.to}?adet=${n}`} className="btn-light">Dallarınızı seçin</Link>
-          <span className="font-ui text-sm text-cream/80">{tl(s.price)} · {BAMBOO.height}<span className="block text-xs text-cream/65">Cam vazo ve taş isteğe bağlı</span></span>
+          <span className="font-ui text-sm text-cream/80">{priceText(s.price)} · {BAMBOO.height}<span className="block text-xs text-cream/65">Cam vazo ve taş isteğe bağlı</span></span>
         </div>
       </div>
       <Link to={`${BAMBOO.to}?adet=${n}`} tabIndex={-1} aria-hidden="true" className="relative order-first block h-[380px] overflow-hidden bg-sand md:order-none md:h-auto md:min-h-[560px]">

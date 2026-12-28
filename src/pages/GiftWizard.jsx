@@ -5,7 +5,8 @@ import Logo from '../components/Logo.jsx'
 import { spotsFor, bestSpots } from '../components/CareArt.jsx'
 import { ICONS, ink } from '../components/FinderIcons.jsx'
 import { Check } from '../components/Icons.jsx'
-import { potColors } from '../data/products.js'
+import { potColors, SALES_OPEN } from '../data/products.js'
+import { SOON, NotifyLink } from '../components/Soon.jsx'
 import { OCCASIONS, notesFor, readGiftNote, saveGiftNote } from '../data/giftNotes.js'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
@@ -99,7 +100,7 @@ function Result({ a, matches, onChange, reset }) {
                 <img src={x.p.image} alt="" className="h-24 w-20 shrink-0 rounded-xl bg-sand object-cover" />
                 <span className="min-w-0 flex-1">
                   {i === 0 && <span className="font-ui text-xs font-medium text-brass-dark">İlk önerimiz</span>}
-                  <span className="flex items-start justify-between gap-3"><span className="font-serif text-2xl leading-tight">{x.p.name}</span><span className="pt-1 font-ui text-sm font-semibold">{tl(x.p.price)}</span></span>
+                  <span className="flex items-start justify-between gap-3"><span className="font-serif text-2xl leading-tight">{x.p.name}</span>{SALES_OPEN && <span className="pt-1 font-ui text-sm font-semibold">{tl(x.p.price)}</span>}</span>
                   <span className="mt-1.5 block space-y-0.5 font-ui text-xs text-ink/70">{x.why.map((w) => <span key={w} className="flex gap-1.5"><Check width={14} height={14} className="mt-0.5 shrink-0 text-moss" />{w}</span>)}</span>
                 </span>
               </button>
@@ -113,8 +114,8 @@ function Result({ a, matches, onChange, reset }) {
 
           <div className="mt-7 flex items-center justify-between font-ui text-sm"><label htmlFor="hediye-not" className="font-medium">Hediye notunuz <span className="font-normal text-ink/60">(ücretsiz)</span></label><button onClick={other} className="text-moss underline underline-offset-4">Başka bir not</button></div>
           <textarea id="hediye-not" rows={3} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} className="mt-2 w-full rounded-xl border border-ink/20 bg-white/70 px-4 py-3 font-ui text-base focus:border-moss focus:outline-none" />
-          <button onClick={buy} className="btn-primary mt-5 w-full">{done ? 'Bir tane daha ekle' : 'Hediyeyi sepete ekle'} · {tl(m.p.price)}</button>
-          <p className="mt-3 text-center font-ui text-xs text-ink/60">{done ? 'Notunuz sepet sayfasına yazıldı, orada değiştirebilirsiniz.' : old && old !== note ? 'Sepetinizdeki önceki hediye notunun yerine bu not geçer.' : 'Not, fiyat bilgisi içermeyen özel bir kartla gönderilir.'}</p>
+          {!SALES_OPEN ? <NotifyLink what={`${m.p.name}, ${color.name} saksıyla,`} note={note.trim() && `Hediye notum: ${note.trim()}`} className="btn-primary mt-5 w-full" /> : <button onClick={buy} className="btn-primary mt-5 w-full">{done ? 'Bir tane daha ekle' : 'Hediyeyi sepete ekle'} · {tl(m.p.price)}</button>}
+          <p className="mt-3 text-center font-ui text-xs text-ink/60">{!SALES_OPEN ? `${SOON}. Notunuz WhatsApp mesajına eklenir.` : done ? 'Notunuz sepet sayfasına yazıldı, orada değiştirebilirsiniz.' : old && old !== note ? 'Sepetinizdeki önceki hediye notunun yerine bu not geçer.' : 'Not, fiyat bilgisi içermeyen özel bir kartla gönderilir.'}</p>
         </div>
       </div>
       <p className="mt-14 text-center font-ui text-sm text-ink/70">Karar veremediniz mi? <Link to="/hediye-karti" className="text-moss underline underline-offset-4">Hediye kartı gönderin</Link>, bitkisini kendisi seçsin.</p>

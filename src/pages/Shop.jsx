@@ -6,7 +6,7 @@ import { accessories } from '../data/accessories.js'
 import ProductCard from '../components/ProductCard.jsx'
 import BambooCard from '../components/BambooCard.jsx'
 import { BAMBOO, stalks } from '../data/bamboo.js'
-import { categories, sizes } from '../data/products.js'
+import { categories, sizes, SALES_OPEN } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { plain, guideFor } from '../lib/plants.js'
 import { inLight } from '../components/CareArt.jsx'
@@ -110,12 +110,12 @@ export default function Shop() {
 
       <div className="mt-8 flex items-center justify-between gap-4 font-ui text-sm">
         <span className="text-ink/60">{loading || (!total && hits.length) ? '' : `${total} bitki`}</span>
-        <label className="flex items-center gap-2">
+        {SALES_OPEN && <label className="flex items-center gap-2">
           <span className="text-ink/60">Sırala:</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-md border border-ink/15 bg-transparent px-3 py-1.5 focus:outline-none">
             {Object.entries(sorts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-        </label>
+        </label>}
       </div>
 
       {hits.length > 0 && (

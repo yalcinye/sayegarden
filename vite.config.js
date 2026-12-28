@@ -21,7 +21,7 @@ function sitemap() {
         const products = await res.json()
         const urls = [...products.map((p) => `/bitkiler/${p.slug}`), ...toPlants(products).map((p) => `/bakim/${p.slug}`)]
         const file = path.resolve(config.root, config.build.outDir, 'sitemap.xml')
-        const lines = urls.map((u) => `  <url><loc>https://sayegarden.vercel.app${encodeURI(u)}</loc></url>\n`).join('')
+        const lines = urls.map((u) => `  <url><loc>https://www.sayeplant.com${encodeURI(u)}</loc></url>\n`).join('')
         fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('</urlset>', `${lines}</urlset>`))
         config.logger.info(`Site haritası: ${urls.length} ürün ve bakım sayfası eklendi`)
       } catch (e) {

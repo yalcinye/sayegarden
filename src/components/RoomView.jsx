@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import PlantArt, { plantHeightCm } from './PlantArt.jsx'
-import { potColors, stands, stones, standPrice, stonePrice, STAND_LIFT_CM } from '../data/products.js'
+import { potColors, stands, stones, standPrice, stonePrice, STAND_LIFT_CM, SALES_OPEN } from '../data/products.js'
+import { priceText, NotifyLink } from './Soon.jsx'
 import BambooArt from './BambooArt.jsx'
 import { BAMBOO, VASE_PRICE, stalks, vaseStones, vaseStone, bambooPrice, bambooExtras, bambooUrl, isSet, SET_OFF } from '../data/bamboo.js'
 import MoodToggle, { EveningWall } from './Mood.jsx'
@@ -607,7 +608,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
     const pill = (key, on, label, hex, patch) => <button key={key} onClick={() => onPick({ stand: v.stand, stone: v.stone, ...patch })} aria-pressed={on} className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 font-ui text-xs ring-1 transition ${on ? 'bg-cream/[0.14] ring-cream' : 'ring-cream/15 hover:ring-cream/40'}`}>{hex && <span className="h-3.5 w-3.5 rounded-full border border-white/25" style={{ background: hex }} />}{label}</button>
     return (
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Cam vazo ve taş">
-        {pill('set', isSet(v.stand, v.stone), `Hazır set · ${tl(SET_OFF)} indirim`, '', isSet(v.stand, v.stone) ? { stand: '', stone: '' } : { stand: VASE, stone: v.stone || 'beyaz' })}
+        {pill('set', isSet(v.stand, v.stone), SALES_OPEN ? `Hazır set · ${tl(SET_OFF)} indirim` : 'Hazır set', '', isSet(v.stand, v.stone) ? { stand: '', stone: '' } : { stand: VASE, stone: v.stone || 'beyaz' })}
         {pill('vazo', v.stand === VASE, 'Cam vazo', '', { stand: v.stand ? '' : VASE })}
         {vaseStones.map((s) => pill(s.id, v.stone === s.id, s.name, s.hex, { stone: v.stone === s.id ? '' : s.id }))}
       </div>
@@ -675,7 +676,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
                 </div>
               </div>
               <div>
-                <p className="font-ui text-xs text-cream/60">İsteğe bağlı · <span className="text-cream">vazo +{tl(VASE_PRICE)}, taş +{tl(vaseStones[0].price)}</span></p>
+                <p className="font-ui text-xs text-cream/60">İsteğe bağlı · <span className="text-cream">{SALES_OPEN ? `vazo +${tl(VASE_PRICE)}, taş +${tl(vaseStones[0].price)}` : 'cam vazo ve taş'}</span></p>
                 <div className="mt-2">{vaseSwatches({ stand, stone }, (c) => { setStand(c.stand); setStone(c.stone); setAsSample(false) })}</div>
                 {asSample && <p className="mt-2 font-ui text-[11px] leading-relaxed text-cream/60">Görseldeki vazo ve taş örnektir. Seçmezseniz yalnızca bambu gelir.</p>}
               </div>
@@ -708,10 +709,10 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
 
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-cream/[0.06] px-4 py-3 ring-1 ring-cream/10">
               <div>
-                <p className="font-serif text-2xl leading-none">{tl(price)}</p>
+                <p className={`font-serif leading-none ${SALES_OPEN ? 'text-2xl' : 'text-xl'}`}>{priceText(price)}</p>
                 <p className="mt-1 font-ui text-[11px] text-cream/50">{bam ? `${bam} dal · ${isSet(stand, stone) ? 'hazır set, ' : ''}${bambooExtras(stand, stone)}` : [potColors.find((c) => c.id === pot)?.name + ' saksı', stand && 'stand', stone && 'taş'].filter(Boolean).join(' · ')}</p>
               </div>
-              {added ? (
+              {!SALES_OPEN ? <NotifyLink what={bam ? `${BAMBOO.name} (${bam} dal)` : product.name} className={`${btn} shrink-0 bg-cream px-4 py-3 text-moss hover:bg-white`} /> : added ? (
                 <Link to="/sepet" onClick={onClose} className={`${btn} shrink-0 bg-[#C3CFBC] px-5 py-3 text-moss`}>Sepete git</Link>
               ) : (
                 <button onClick={() => addAll([{ product, pot, stand, stone }])} className={`${btn} shrink-0 bg-cream px-5 py-3 text-moss hover:bg-white`}><Icon d={I.bag} size={18} /> Sepete ekle</button>
@@ -788,7 +789,7 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
           <div className="mx-auto grid max-w-2xl grid-cols-[auto_auto_minmax(0,1fr)] gap-2">
             <button onClick={() => setMode('pick')} className={`${btn} border border-cream/25 px-3.5 py-3 hover:bg-cream/10 sm:px-4`}><Icon d={I.plus} size={18} /> Bitki</button>
             <button onClick={save} disabled={busy} className={`${btn} border border-cream/25 px-3.5 py-3 hover:bg-cream/10 sm:px-4`}><Icon d={I.save} size={18} /> {busy ? '…' : 'Kaydet'}</button>
-            {added ? (
+            {!SALES_OPEN ? <NotifyLink what={items.map((i) => (i.product.bamboo ? `${BAMBOO.name} (${i.product.bamboo} dal)` : i.product.name)).join(' ve ')} className={`${btn} bg-cream px-3 py-3 text-moss hover:bg-white`} /> : added ? (
               <Link to="/sepet" onClick={onClose} className={`${btn} bg-[#C3CFBC] px-4 py-3 text-moss`}>Eklendi · Sepete git</Link>
             ) : (
               <button onClick={() => addAll(items)} className={`${btn} bg-cream px-3 py-3 text-moss hover:bg-white`}><Icon d={I.bag} size={18} /> Sepete ekle{items.length > 1 ? ` (${items.length})` : ''}</button>

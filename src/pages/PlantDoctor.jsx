@@ -85,7 +85,7 @@ export default function PlantDoctor() {
     const name = plant?.name || 'Bitkiniz'
     downloadRecheck(plant?.slug || 'bitki', {
       name, cause: main.title, time: main.time,
-      link: `https://sayegarden.vercel.app/bitki-doktoru${window.location.search}`,
+      link: `https://www.sayeplant.com/bitki-doktoru${window.location.search}`,
       help: wa(`Merhaba, bir hafta önce Bitki Doktoru’nu kullandım.\nBitkim: ${plant?.name || 'Listede yok'}\nBelirti: ${symptomText}\nÇıkan sonuç: ${main.title}\nSorun ilerliyor. Fotoğrafını gönderiyorum, birlikte bakabilir miyiz?`),
     })
     setReminded(true)

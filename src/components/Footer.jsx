@@ -1,10 +1,11 @@
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
+import { SALES_OPEN } from '../data/products.js'
 
 const cols = [
   { t: 'Koleksiyon', l: [['Tüm bitkiler', '/bitkiler'], ['Bitki Bulucu', '/bitki-bulucu'], ['Hazır setler', '/setler'], ['Şans bambusu', '/sans-bambusu'], ['Büyük bitkiler', '/bitkiler?boyut=Büyük'], ['Bakımı kolay', '/bitkiler?kategori=kolay'], ['Toprak ve bakım', '/toprak-ve-bakim'], ['Hediyelik', '/bitkiler?kategori=hediye'], ['Hediye sihirbazı', '/hediye-sihirbazi'], ['Hediye kartı', '/hediye-karti']] },
-  { t: 'Saye Plant', l: [['Hakkımızda', '/hakkimizda'], ['Bakım kütüphanesi', '/bakim'], ['Bitki Doktoru', '/bitki-doktoru'], ['Bitkilerim', '/bitkilerim'], ['Blog', '/blog'], ['Saksı değişimi', '/saksi-degisimi'], ['Sıkça sorulanlar', '/sss'], ['Sepetim', '/sepet']] },
+  { t: 'Saye Plant', l: [['Hakkımızda', '/hakkimizda'], ['Bakım kütüphanesi', '/bakim'], ['Bitki Doktoru', '/bitki-doktoru'], ['Bitkilerim', '/bitkilerim'], ['Blog', '/blog'], ['Saksı değişimi', '/saksi-degisimi'], ['Sıkça sorulanlar', '/sss'], ...(SALES_OPEN ? [['Sepetim', '/sepet']] : [])] },
 ]
 
 export default function Footer() {

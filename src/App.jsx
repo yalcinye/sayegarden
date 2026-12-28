@@ -7,6 +7,8 @@ import { AccessoryPopup } from './components/AccessoryUpsell.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
 import Home from './pages/Home.jsx'
 import NotFound from './pages/NotFound.jsx'
+import { SALES_OPEN } from './data/products.js'
+import useCanonical from './lib/useCanonical.js'
 
 // Sayfalar ihtiyaç olunca indirilir: ilk açılış daha hızlı. Ürün ve bitkiler sayfası boşta önceden yüklenir.
 const pageShop = () => import('./pages/Shop.jsx')
@@ -53,6 +55,7 @@ function ScrollToTop() {
 
 export default function App() {
   const { pathname } = useLocation()
+  useCanonical(pathname)
   if (pathname.startsWith('/admin')) {
     return (
       <Suspense fallback={<p className="p-10 text-center text-ink/50">Yükleniyor…</p>}>
@@ -73,7 +76,7 @@ export default function App() {
           <Route path="/ilk-gun" element={<FirstDay />} />
           <Route path="/bitkiler" element={<Shop />} />
           <Route path="/bitkiler/:slug" element={<ProductDetail />} />
-          <Route path="/sepet" element={<Cart />} />
+          <Route path="/sepet" element={SALES_OPEN ? <Cart /> : <Navigate to="/bitkiler" replace />} />
           <Route path="/hediye-karti" element={<GiftCard />} />
           <Route path="/bakim" element={<CareLibrary />} />
           <Route path="/bakim/:slug" element={<CareGuide />} />
@@ -97,8 +100,8 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppButton />
-      <CartDrawer />
-      <AccessoryPopup />
+      {SALES_OPEN && <CartDrawer />}
+      {SALES_OPEN && <AccessoryPopup />}
     </div>
   )
 }

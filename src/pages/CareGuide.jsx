@@ -9,6 +9,7 @@ import { useProducts } from '../products.jsx'
 import { toPlants, lightText } from '../lib/plants.js'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
+import { SALES_OPEN } from '../data/products.js'
 import NotFound from './NotFound.jsx'
 
 // Rehberi henüz yazılmamış bitkilerde kullanılan, her salon bitkisi için geçerli bilgiler.
@@ -105,7 +106,7 @@ export default function CareGuide() {
             <dl className="mt-7 grid grid-cols-2 gap-x-4 gap-y-5 font-ui text-sm">
               {facts.map(([I, t, v]) => <div key={t} className="flex items-start gap-3"><I className="shrink-0 text-brass-dark" strokeWidth={1.4} /><div><dt className="text-ink/60">{t}</dt><dd className="font-medium">{v}</dd></div></div>)}
             </dl>
-            <div className="mt-8 flex flex-wrap gap-3"><a href="#satin-al" className="btn-primary">Bu bitkiyi satın alın</a><Link to={`/bitkilerim?ekle=${slug}`} className="btn-ghost">Bende var, takibe al</Link></div>
+            <div className="mt-8 flex flex-wrap gap-3"><a href="#satin-al" className="btn-primary">{SALES_OPEN ? 'Bu bitkiyi satın alın' : 'Bitkiyi inceleyin'}</a><Link to={`/bitkilerim?ekle=${slug}`} className="btn-ghost">Bende var, takibe al</Link></div>
           </div>
         </div>
       </section>

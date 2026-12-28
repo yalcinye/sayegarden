@@ -4,6 +4,8 @@ import { Check } from './Icons.jsx'
 import { accessories, accessoryOption } from '../data/accessories.js'
 import { litersFor, packsFor, LIMITS } from '../lib/liters.js'
 import { useCart, tl } from '../cart.jsx'
+import { SALES_OPEN } from '../data/products.js'
+import { SOON, NotifyLink } from './Soon.jsx'
 
 const SOIL = 'saye-plant-ozel-topragi'
 const tops = accessories.filter((a) => a.group === 'tas')
@@ -101,14 +103,14 @@ export default function LiterCalc({ className = '' }) {
                   <li key={option.id} className="flex items-center gap-4 rounded-2xl bg-cream/10 p-2.5 pr-4">
                     <span className="flex h-16 w-14 shrink-0 items-end justify-center rounded-xl bg-sand pb-1"><AccessoryArt item={item} option={option} className="h-14 w-auto" /></span>
                     <span className="min-w-0 flex-1 font-ui"><span className="block text-[15px] font-medium leading-snug">{item.name}</span><span className="block text-sm text-cream/75">{qty} paket × {option.label}</span></span>
-                    <span className="font-ui text-[15px]">{tl(qty * option.price)}</span>
+                    {SALES_OPEN && <span className="font-ui text-[15px]">{tl(qty * option.price)}</span>}
                   </li>
                 )
               })}
             </ul>
             <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-7">
-              <span className="font-serif text-4xl">{tl(total)}</span>
-              <button type="button" onClick={() => { packs.forEach((p) => addAccessory(p.option.id, p.qty)); setDone(true) }} className="btn-light">{done ? <><Check width={16} height={16} /> Eklendi</> : 'Hepsini sepete ekle'}</button>
+              <span className={`font-serif ${SALES_OPEN ? 'text-4xl' : 'text-2xl'}`}>{SALES_OPEN ? tl(total) : SOON}</span>
+              {!SALES_OPEN ? <NotifyLink what={packs.map(({ option, qty }) => `${accessoryOption(option.id).item.name} (${qty} × ${option.label})`).join(' ve ')} className="btn-light" /> : <button type="button" onClick={() => { packs.forEach((p) => addAccessory(p.option.id, p.qty)); setDone(true) }} className="btn-light">{done ? <><Check width={16} height={16} /> Eklendi</> : 'Hepsini sepete ekle'}</button>}
             </div>
             <p className="mt-4 font-ui text-xs leading-relaxed text-cream/70">Boş saksıyı doldurmak için yaklaşık miktardır. Bitkinizin kendi toprağı duruyorsa daha azı yeter.</p>
           </>

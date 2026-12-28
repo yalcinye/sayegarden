@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PlantScene from './PlantScene.jsx'
-import { potColors } from '../data/products.js'
+import { potColors, SALES_OPEN } from '../data/products.js'
+import { SOON, NotifyLink } from './Soon.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { Sun, Drop, Check } from './Icons.jsx'
 
@@ -39,7 +40,7 @@ export default function SetCard({ set, wide = false, pot: start = potColors[0].i
                 <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(p.id)} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left">
                   <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ring-1 transition-colors ${on ? 'bg-moss text-cream ring-moss' : 'bg-white ring-ink/25'}`} aria-hidden="true">{on && <Check width={14} height={14} strokeWidth={2.4} />}</span>
                   <span className="min-w-0 flex-1 font-medium leading-snug">{p.name}</span>
-                  <span className="shrink-0 text-ink/70">{tl(p.price)}</span>
+                  {SALES_OPEN && <span className="shrink-0 text-ink/70">{tl(p.price)}</span>}
                 </button>
                 <Link to={`/bitkiler/${p.slug}`} aria-label={`${p.name} sayfasını aç`} className="shrink-0 self-stretch px-3.5 text-ink/65 underline decoration-ink/25 underline-offset-4 hover:text-moss flex items-center">İncele</Link>
               </li>
@@ -50,7 +51,8 @@ export default function SetCard({ set, wide = false, pot: start = potColors[0].i
           <span className="font-ui text-sm">{chosen.length > 1 ? 'Saksılar' : 'Saksı'}: <span className="text-ink/60">{color.name}</span></span>
           <span className="flex gap-2.5">{potColors.map((c) => <button key={c.id} onClick={() => setPot(c.id)} aria-label={c.name} aria-pressed={pot === c.id} className={`h-8 w-8 rounded-full border border-ink/10 ring-2 ring-offset-2 ring-offset-cream transition ${pot === c.id ? 'ring-moss' : 'ring-transparent hover:ring-moss/30'}`} style={{ background: c.hex }} />)}</span>
         </div>
-        <button onClick={() => chosen.forEach(({ p }) => add(p.id, pot))} disabled={!chosen.length} className="btn-primary mt-auto w-full disabled:cursor-not-allowed disabled:opacity-50">{chosen.length ? `${chosen.length > 1 ? `${chosen.length} bitkiyi sepete` : 'Sepete'} ekle · ${tl(total)}` : 'Bir bitki seçin'}</button>
+        {!SALES_OPEN && <p className="mb-3 mt-auto text-center font-ui text-sm font-semibold text-brass-dark">{SOON}</p>}
+        {!SALES_OPEN && chosen.length > 0 ? <NotifyLink what={chosen.map(({ p }) => p.name).join(' ve ')} className="btn-primary w-full" /> : <button onClick={() => chosen.forEach(({ p }) => add(p.id, pot))} disabled={!chosen.length} className="btn-primary mt-auto w-full disabled:cursor-not-allowed disabled:opacity-50">{chosen.length ? `${chosen.length > 1 ? `${chosen.length} bitkiyi sepete` : 'Sepete'} ekle · ${tl(total)}` : 'Bir bitki seçin'}</button>}
       </div>
     </article>
   )

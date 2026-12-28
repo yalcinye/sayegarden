@@ -18,7 +18,7 @@ import BambooFeature from '../components/BambooFeature.jsx'
 import { bambooPhoto } from '../data/bamboo.js'
 import { accessories } from '../data/accessories.js'
 import PlantArt from '../components/PlantArt.jsx'
-import { img, stands, potColors, SAME_DAY_CUTOFF } from '../data/products.js'
+import { img, stands, potColors, SAME_DAY_CUTOFF, SALES_OPEN } from '../data/products.js'
 import { FREE_SHIPPING, tl } from '../cart.jsx'
 import { homeFaqs } from '../data/faqs.js'
 import { useProducts } from '../products.jsx'
@@ -37,8 +37,8 @@ const steps = [
 
 // Kampanya slaytları (ana görsel)
 const slides = [
-  { photo: 'shade-room', alt: 'Güneşli bir salonda, gölgesi duvara düşen yucca', eyebrow: 'Kendi kendini sulayan saksılarda', title: <>Evinize düşen<br />en güzel gölge</>, text: 'Özenle seçilmiş salon bitkileri, kapınıza saksısına dikilmiş ve sulanmış olarak gelir.', cta: ['Alışverişe başlayın', '/bitkiler'], more: ['Büyük bitkiler', '/bitkiler?boyut=Büyük'] },
-  { photo: 'size-buyuk', alt: 'Salonda büyük bir salon bitkisi', eyebrow: 'Bursa içi', title: <>Bursa’ya<br />aynı gün teslimat</>, text: `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verdiğiniz siparişi kendi ekibimizle aynı gün kapınıza getiriyoruz.`, cta: ['Hemen sipariş verin', '/bitkiler'] },
+  { photo: 'shade-room', alt: 'Güneşli bir salonda, gölgesi duvara düşen yucca', eyebrow: SALES_OPEN ? 'Kendi kendini sulayan saksılarda' : 'Çok yakında satışta', title: <>Evinize düşen<br />en güzel gölge</>, text: 'Özenle seçilmiş salon bitkileri, kapınıza saksısına dikilmiş ve sulanmış olarak gelir.', cta: [SALES_OPEN ? 'Alışverişe başlayın' : 'Bitkileri keşfedin', '/bitkiler'], more: ['Büyük bitkiler', '/bitkiler?boyut=Büyük'] },
+  { photo: 'size-buyuk', alt: 'Salonda büyük bir salon bitkisi', eyebrow: 'Bursa içi', title: <>Bursa’ya<br />aynı gün teslimat</>, text: SALES_OPEN ? `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verdiğiniz siparişi kendi ekibimizle aynı gün kapınıza getiriyoruz.` : `Satışa açıldığımızda, hafta içi ${SAME_DAY_CUTOFF}’e kadar verdiğiniz siparişi kendi ekibimiz aynı gün kapınıza getirecek.`, cta: [SALES_OPEN ? 'Hemen sipariş verin' : 'Bitkilere göz atın', '/bitkiler'] },
   { photo: 'home-hero', alt: 'Odada duran bir bitki', eyebrow: 'Yeni · 3B', title: <>Almadan önce<br />odanızda görün</>, text: 'Her bitkiyi telefon kameranızla, gerçek boyuyla odanıza yerleştirin. Nereye yakışacağını görün, sonra karar verin.', cta: ['Bitkinizi seçin', '/bitkiler'], room: true },
 ]
 
@@ -148,7 +148,7 @@ export default function Home() {
 
       <section className="border-b border-ink/10 bg-sand/60">
         <div className="no-scrollbar container-x flex gap-3 overflow-x-auto py-4 font-ui text-[13px] sm:text-sm md:grid md:grid-cols-4 md:gap-4">
-          {[[Truck, `${tl(FREE_SHIPPING)} üzeri ücretsiz kargo`], [Drop, 'Kendi kendini sulayan saksı'], [Shield, '30 gün bitki garantisi'], [Leaf, `Bursa’ya aynı gün teslimat`]].map(([I, t]) => (
+          {[[Truck, SALES_OPEN ? `${tl(FREE_SHIPPING)} üzeri ücretsiz kargo` : 'Saksısına dikilmiş gelir'], [Drop, 'Kendi kendini sulayan saksı'], [Shield, '30 gün bitki garantisi'], [Leaf, `Bursa’ya aynı gün teslimat`]].map(([I, t]) => (
             <p key={t} className="flex shrink-0 items-center gap-2.5 rounded-full bg-cream px-4 py-2.5 text-ink/85 shadow-sm md:justify-center"><I className="shrink-0 text-brass-dark" strokeWidth={1.5} /> {t}</p>
           ))}
         </div>
@@ -202,7 +202,7 @@ export default function Home() {
           <div className="min-w-0 p-7 sm:p-10 lg:p-14">
             <p className="eyebrow">Yeni kategori</p>
             <h2 className="h-display mt-2 text-5xl lg:text-6xl">Toprak ve Bakım</h2>
-            <p className="mt-4 max-w-md font-ui leading-relaxed text-ink/75">Saye Plant özel toprağı, saksı taşları, bitki besini ve yaprak bakım seti. Bitki almadan da sipariş verebilirsiniz.</p>
+            <p className="mt-4 max-w-md font-ui leading-relaxed text-ink/75">Saye Plant özel toprağı, saksı taşları, bitki besini ve yaprak bakım seti.{SALES_OPEN ? ' Bitki almadan da sipariş verebilirsiniz.' : ' Çok yakında satışta.'}</p>
             <Link to="/toprak-ve-bakim" className="btn-primary mt-7">Kategoriyi gezin</Link>
           </div>
           <Link to="/toprak-ve-bakim" tabIndex={-1} aria-hidden="true" className="flex min-w-0 items-end justify-center px-3 pb-6 sm:pb-8 md:pr-10">
@@ -215,7 +215,7 @@ export default function Home() {
               <Link to="/toprak-ve-bakim" className="group block">
                 <span className="flex aspect-[4/5] items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-sand to-[#E6DECF] pb-4"><AccessoryArt item={a} option={a.options[0]} className="h-[78%] w-auto transition-transform duration-700 group-hover:-translate-y-1" /></span>
                 <span className="mt-3 block font-serif text-xl leading-tight">{a.name}</span>
-                <span className="mt-1 block font-ui text-sm text-ink/70">{a.options[0].liters ? `${a.options.map((o) => o.liters).join(', ')} litre · ` : ''}{tl(a.options[0].price)}</span>
+                <span className="mt-1 block font-ui text-sm text-ink/70">{[a.options[0].liters && `${a.options.map((o) => o.liters).join(', ')} litre`, SALES_OPEN && tl(a.options[0].price)].filter(Boolean).join(' · ')}</span>
               </Link>
             </li>
           ))}
@@ -229,7 +229,7 @@ export default function Home() {
           <span className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
           <span className="relative font-ui text-xs font-medium uppercase tracking-[0.18em] text-brass-light">Bursa içi</span>
           <span className="relative mt-1 font-serif text-3xl leading-tight">Aynı gün teslimat</span>
-          <span className="relative mt-1 font-ui text-sm text-cream/85">Hafta içi {SAME_DAY_CUTOFF}’e kadar sipariş verin.</span>
+          <span className="relative mt-1 font-ui text-sm text-cream/85">{SALES_OPEN ? `Hafta içi ${SAME_DAY_CUTOFF}’e kadar sipariş verin.` : 'Satışa açıldığımızda, kendi ekibimizle.'}</span>
         </Link>
         <Link to={featured[0] ? `/bitkiler/${featured[0].slug}?oda=1` : '/bitkiler'} className="group relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-2xl bg-[#E7ECE3] p-6">
           {featured[0] && <PlantArt product={featured[0]} potColor={potColors[3].hex} className="absolute -right-6 -top-4 h-[115%] w-auto transition-transform duration-700 group-hover:-translate-y-1" />}

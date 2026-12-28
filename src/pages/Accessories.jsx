@@ -5,6 +5,8 @@ import LiterCalc from '../components/LiterCalc.jsx'
 import { Check, Chat } from '../components/Icons.jsx'
 import { accessories, groups } from '../data/accessories.js'
 import { useCart, tl } from '../cart.jsx'
+import { SALES_OPEN } from '../data/products.js'
+import { SOON, NotifyLink } from '../components/Soon.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 
@@ -43,8 +45,8 @@ function Item({ item, wide = false }) {
           <ul className="mt-2 space-y-2 text-ink/75">{item.tips.map((t) => <li key={t} className="flex gap-2.5"><Check width={16} height={16} className="mt-0.5 shrink-0 text-moss" />{t}</li>)}</ul>
         </details>
         <div className={`flex items-center justify-between gap-4 pt-5 ${wide ? '' : 'mt-auto'}`}>
-          <span className="font-serif text-3xl">{tl(o.price)}</span>
-          <button onClick={() => { addAccessory(o.id); setDone(true) }} aria-label={`${item.name}${o.liters ? ` ${o.label}` : ''} sepete ekle`} className="btn-primary !px-6">{done ? <><Check width={16} height={16} /> Eklendi</> : 'Sepete ekle'}</button>
+          <span className={SALES_OPEN ? 'font-serif text-3xl' : 'font-ui text-sm font-semibold leading-snug text-brass-dark'}>{SALES_OPEN ? tl(o.price) : SOON}</span>
+          {!SALES_OPEN ? <NotifyLink what={`${item.name}${o.liters ? ` (${o.label})` : ''}`} className="btn-primary shrink-0 !px-5" /> : <button onClick={() => { addAccessory(o.id); setDone(true) }} aria-label={`${item.name}${o.liters ? ` ${o.label}` : ''} sepete ekle`} className="btn-primary !px-6">{done ? <><Check width={16} height={16} /> Eklendi</> : 'Sepete ekle'}</button>}
         </div>
       </div>
     </article>
@@ -59,7 +61,7 @@ export default function Accessories() {
       <div className="max-w-2xl">
         <p className="eyebrow">Toprak ve Bakım</p>
         <h1 className="h-display mt-2 text-5xl sm:text-6xl">Bitkinizin ihtiyacı olan her şey</h1>
-        <p className="mt-4 font-ui leading-relaxed text-ink/75">Toprağı, taşı, besini ve bakımı bir arada. Yeni bir bitki almadan da sepetinize ekleyebilirsiniz.</p>
+        <p className="mt-4 font-ui leading-relaxed text-ink/75">Toprağı, taşı, besini ve bakımı bir arada. {SALES_OPEN ? 'Yeni bir bitki almadan da sepetinize ekleyebilirsiniz.' : 'Çok yakında, bitki almadan da sipariş verebileceksiniz.'}</p>
       </div>
       {groups.map((g) => {
         const list = accessories.filter((a) => a.group === g.id)

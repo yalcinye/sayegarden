@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { BAMBOO, stalks, bambooPhoto } from '../data/bamboo.js'
-import { tl } from '../cart.jsx'
+import { SALES_OPEN } from '../data/products.js'
+import { priceText } from './Soon.jsx'
 
 // Bitki listesindeki Şans Bambusu kartı (ProductCard ile aynı düzen).
 export default function BambooCard() {
@@ -13,7 +14,7 @@ export default function BambooCard() {
       </Link>
       <h3 className="mt-3 text-xl leading-tight sm:text-2xl"><Link to={BAMBOO.to} className="hover:text-moss-light">{BAMBOO.name}</Link></h3>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-        <p className="font-ui text-[15px] font-semibold text-ink">{tl(min)}{!same && <span className="font-normal text-ink/60">’den başlar</span>}</p>
+        <p className={`font-ui font-semibold ${SALES_OPEN ? 'text-[15px] text-ink' : 'text-[13px] text-brass-dark'}`}>{priceText(min)}{SALES_OPEN && !same && <span className="font-normal text-ink/60">’den başlar</span>}</p>
         <p className="font-ui text-xs text-ink/60">{BAMBOO.height}</p>
         <p className="w-full font-ui text-xs text-ink/60">Cam vazo ve taş isteğe bağlı</p>
       </div>

@@ -5,6 +5,7 @@ import { Bag, Menu, Close, Search, PawMark } from './Icons.jsx'
 import { useCart, FREE_SHIPPING, tl } from '../cart.jsx'
 import { useFavs } from '../favorites.jsx'
 import { Heart } from './FavButton.jsx'
+import { SALES_OPEN } from '../data/products.js'
 
 const links = [
   { to: '/bitkiler', label: 'Tüm Bitkiler' },
@@ -29,7 +30,7 @@ const links = [
   { to: '/favoriler', label: 'Favorilerim' },
 ]
 
-const messages = [`${tl(FREE_SHIPPING)} üzeri ücretsiz kargo`, 'Bursa’ya aynı gün teslimat', '30 gün sağlıklı bitki garantisi', 'Kendi kendini sulayan saksı', 'Ücretsiz kişisel hediye notu', 'Odanızda 3B görün']
+const messages = [SALES_OPEN ? `${tl(FREE_SHIPPING)} üzeri ücretsiz kargo` : 'Çok yakında satıştayız, şimdiden gezin', 'Bursa’ya aynı gün teslimat', '30 gün sağlıklı bitki garantisi', 'Kendi kendini sulayan saksı', 'Ücretsiz kişisel hediye notu', 'Odanızda 3B görün']
 
 // Üstteki kategori şeridi (bilgisayarda ortada, telefonda yana kayar)
 const cats = [
@@ -93,10 +94,10 @@ export default function Header() {
               <Heart on={false} width={22} height={22} strokeWidth={1.5} />
               {favs.length > 0 && <span className="absolute -right-1.5 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#B5533C] px-1 font-ui text-[10px] font-semibold text-white">{favs.length}</span>}
             </Link>
-            <button onClick={() => setOpen(true)} className="relative p-1 text-ink hover:text-moss" aria-label={`Sepet, ${count} ürün`}>
+            {SALES_OPEN && <button onClick={() => setOpen(true)} className="relative p-1 text-ink hover:text-moss" aria-label={`Sepet, ${count} ürün`}>
               <Bag width={22} height={22} strokeWidth={1.5} />
               {count > 0 && <span className="absolute -right-1.5 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-moss px-1 font-ui text-[10px] font-semibold text-white">{count}</span>}
-            </button>
+            </button>}
           </div>
         </div>
         <nav aria-label="Kategoriler" className="border-t border-ink/5">

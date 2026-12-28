@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import PlantArt from '../components/PlantArt.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { Check, Chat } from '../components/Icons.jsx'
-import { potColors, repotFrom, repotContents, REPOT_PRICE } from '../data/products.js'
+import { potColors, repotFrom, repotContents, REPOT_PRICE, SALES_OPEN } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
+import { SOON, NotifyLink } from '../components/Soon.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle from '../lib/useTitle.js'
 
@@ -47,7 +48,7 @@ export default function Repot() {
             <p className="font-ui text-xs uppercase tracking-[0.2em] text-clay">Saksı Değişim Paketi</p>
             <h1 className="h-display mt-4 text-5xl sm:text-6xl lg:text-7xl">Büyüyünce büyütelim.</h1>
             <p className="mt-5 max-w-lg font-ui leading-relaxed text-ink/75">Bitkiniz saksısına sığmaz olduysa bu iyi haber: iyi bakılmış demektir. Bir boy büyük Saye saksısını, taze toprağını ve besinini tek kutuda gönderiyoruz; saksı değiştirmek on dakikanızı alır.</p>
-            <a href="#paket" className="btn-primary mt-8">Paketi oluşturun</a>
+            <a href="#paket" className="btn-primary mt-8">{SALES_OPEN ? 'Paketi oluşturun' : 'Paketi inceleyin'}</a>
           </div>
           <div className="flex min-w-0 items-end justify-center gap-2 sm:gap-6" aria-hidden="true">
             <PlantArt product={{ ...sample, size: 'Orta' }} potColor={potHex} className="h-40 w-auto sm:h-64" />
@@ -106,7 +107,7 @@ export default function Repot() {
               </div>
             </div>
 
-            {from === 'orta-buyuk' && choices.length > 0 && (
+            {SALES_OPEN && from === 'orta-buyuk' && choices.length > 0 && (
               <div className="mt-7 font-ui text-sm">
                 <label className="flex cursor-pointer items-start gap-3">
                   <input type="checkbox" checked={withPlant} onChange={(e) => setWithPlant(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-moss" />
@@ -121,12 +122,17 @@ export default function Repot() {
               </div>
             )}
 
+            {!SALES_OPEN ? <div className="mt-8 border-t border-moss/10 pt-6">
+              <p className="font-serif text-2xl text-brass-dark">{SOON}</p>
+              <NotifyLink what={`Saksı Değişim Paketi (${repotFrom.find((r) => r.id === from).name}, ${potColors.find((c) => c.id === pot).name} saksı)`} className="btn-primary mt-4 w-full" />
+            </div> : <>
             <div className="mt-8 flex items-center justify-between border-t border-moss/10 pt-6">
               <span className="font-ui text-sm text-ink/60">Toplam</span>
               <span className="font-serif text-3xl">{tl(price)}</span>
             </div>
             <button onClick={add} disabled={withPlant && from === 'orta-buyuk' && !plant} className="btn-primary mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">Sepete ekle</button>
             <p className="mt-3 text-center font-ui text-xs text-ink/50">Bursa içinde aynı gün teslimat seçebilirsiniz.</p>
+            </>}
           </div>
         </div>
       </section>

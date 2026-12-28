@@ -9,7 +9,8 @@ import Accordion from '../components/Accordion.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import { Drop, Leaf, Sun, Thermo, Truck, Shield, Check } from '../components/Icons.jsx'
 import { BAMBOO, VASE_PRICE, SET_OFF, isSet, bambooPrice, stalks, stalkOf, bambooPhoto, vaseStones, vaseStone, bambooCare, bambooFaqs, bambooProduct } from '../data/bamboo.js'
-import { SAME_DAY_CUTOFF } from '../data/products.js'
+import { SAME_DAY_CUTOFF, SALES_OPEN } from '../data/products.js'
+import { priceText, NotifyLink } from '../components/Soon.jsx'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
@@ -60,7 +61,7 @@ export default function LuckyBamboo() {
   return (
     <>
       {room && <RoomView product={p} stand={vase ? VASE : ''} stone={stone} sample={!chosen} evening={evening} setEvening={setEvening} onStalks={count} onChange={(c) => pick(c.stand === VASE, c.stone)} onClose={() => setRoom(false)} />}
-      <BuyBar target={buy} name={`${BAMBOO.name}, ${n} dal`} price={price * qty} onAdd={add} />
+      <BuyBar target={buy} name={`${BAMBOO.name}, ${n} dal`} what={`${BAMBOO.name} (${n} dal)`} price={price * qty} onAdd={add} />
       <section ref={top} className="container-x scroll-mt-40 py-8 lg:py-10">
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{BAMBOO.name}</span></nav>
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
@@ -97,7 +98,7 @@ export default function LuckyBamboo() {
           <div>
             <h1 className="h-display text-5xl sm:text-6xl">{BAMBOO.name}</h1>
             <p className="mt-2 font-serif text-xl italic text-ink/65">{BAMBOO.latin}</p>
-            <p className="mt-5 text-2xl">{tl(price)}</p>
+            <p className={`mt-5 text-2xl ${SALES_OPEN ? '' : 'font-serif text-brass-dark'}`}>{priceText(price)}</p>
             <p className="mt-4 font-ui leading-relaxed text-ink/75">Toprağı yok, saksısı yok. Yalnızca suyla yaşayan zarif dallar. Kaç dal seçtiğinize göre taşıdığı dilek de değişir.</p>
 
             <div className="mt-8">
@@ -120,9 +121,9 @@ export default function LuckyBamboo() {
             <button onClick={() => (set ? pick(false, '') : pick(true, stone || 'beyaz'))} aria-pressed={set} className={`mt-8 flex w-full items-center gap-4 rounded-2xl border p-4 text-left font-ui transition-colors ${set ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-brass/60 bg-sand/60 hover:border-moss'}`}>
               <span className="flex h-24 w-[4.5rem] shrink-0 items-end justify-center overflow-hidden rounded-xl bg-cream"><BambooArt n={n} stone={(st ?? vaseStones[0]).hex} className="h-24 w-auto" /></span>
               <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><span className="font-serif text-2xl leading-tight">Hazır set</span><span className="rounded-full bg-moss px-2.5 py-0.5 text-[11px] font-medium text-cream">{tl(SET_OFF)} indirim</span></span>
+                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><span className="font-serif text-2xl leading-tight">Hazır set</span>{SALES_OPEN && <span className="rounded-full bg-moss px-2.5 py-0.5 text-[11px] font-medium text-cream">{tl(SET_OFF)} indirim</span>}</span>
                 <span className="mt-1 block text-sm leading-snug text-ink/70">{n} dal, cam vazo ve {(st ?? vaseStones[0]).name.toLocaleLowerCase('tr-TR')} birlikte</span>
-                <span className="mt-1.5 block text-sm"><b className="font-semibold">{tl(setPrice)}</b> <span className="text-ink/60">· ayrı ayrı {tl(setPrice + SET_OFF)}</span></span>
+                {SALES_OPEN && <span className="mt-1.5 block text-sm"><b className="font-semibold">{tl(setPrice)}</b> <span className="text-ink/60">· ayrı ayrı {tl(setPrice + SET_OFF)}</span></span>}
               </span>
               <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border ${set ? 'border-moss bg-moss text-cream' : 'border-ink/25'}`}>{set && <Check width={16} height={16} />}</span>
             </button>
@@ -130,7 +131,7 @@ export default function LuckyBamboo() {
             <div className="mt-8">
               <p className="font-ui text-sm font-medium">Cam vazo <span className="font-normal text-ink/60">(isteğe bağlı): {vase ? 'Vazolu' : 'Vazosuz'}</span></p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3" role="group" aria-label="Cam vazo">
-                {[[false, 'Vazosuz', 'Kendi vazonuz için'], [true, 'Cam vazo', `+${tl(VASE_PRICE)}`]].map(([v, t, note]) => (
+                {[[false, 'Vazosuz', 'Kendi vazonuz için'], [true, 'Cam vazo', SALES_OPEN ? `+${tl(VASE_PRICE)}` : 'Silindir, şeffaf']].map(([v, t, note]) => (
                   <button key={t} onClick={() => pick(v, stone)} aria-pressed={vase === v} className={`flex items-center gap-3 p-3 text-left font-ui text-sm ${box(vase === v)}`}>
                     <span className="flex h-16 w-12 shrink-0 items-end justify-center overflow-hidden rounded-lg bg-sand"><BambooArt n={3} vase={v} stone="" className="h-16 w-auto" /></span>
                     <span><span className="block font-medium">{t}</span><span className="block text-xs text-ink/60">{note}</span></span>
@@ -145,7 +146,7 @@ export default function LuckyBamboo() {
                 {[{ id: '', name: 'Taşsız', note: 'Sade' }, ...vaseStones].map((x) => (
                   <button key={x.id} onClick={() => pick(vase, x.id)} aria-pressed={stone === x.id} className={`p-3 text-center font-ui text-sm ${box(stone === x.id)}`}>
                     <span className={`mx-auto block h-9 w-9 rounded-full border ${x.id ? 'border-ink/10 shadow-inner' : 'border-dashed border-ink/30'}`} style={{ background: x.hex }} />
-                    <span className="mt-2 block font-medium leading-tight">{x.name}</span><span className="mt-0.5 block text-xs text-ink/60">{x.price ? `+${tl(x.price)}` : x.note}</span>
+                    <span className="mt-2 block font-medium leading-tight">{x.name}</span><span className="mt-0.5 block text-xs text-ink/60">{x.price && SALES_OPEN ? `+${tl(x.price)}` : x.note}</span>
                   </button>
                 ))}
               </div>
@@ -159,11 +160,11 @@ export default function LuckyBamboo() {
             </div>
 
             <div ref={buy} className="mt-8 flex gap-3">
-              <QtyPicker value={qty} onChange={(v) => setQty(Math.max(1, v))} />
-              <button className="btn-primary flex-1" onClick={add}>Sepete ekle · {tl(price * qty)}</button>
+              {!SALES_OPEN ? <NotifyLink what={`${BAMBOO.name} (${n} dal)`} className="btn-primary flex-1" /> : <><QtyPicker value={qty} onChange={(v) => setQty(Math.max(1, v))} />
+              <button className="btn-primary flex-1" onClick={add}>Sepete ekle · {tl(price * qty)}</button></>}
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
-              <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>
+              {SALES_OPEN && <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>}
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> Bursa içi aynı gün teslimat <span className="text-ink/50">(hafta içi {SAME_DAY_CUTOFF}’e kadar)</span></li>
               <li className="flex items-center gap-2"><Shield width={18} height={18} /> 30 gün sağlıklı bitki garantisi <span className="text-ink/50">(ilk 48 saatte fotoğrafla)</span></li>
             </ul>

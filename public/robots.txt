@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /sepet
 
-Sitemap: https://sayegarden.vercel.app/sitemap.xml
+Sitemap: https://www.sayeplant.com/sitemap.xml

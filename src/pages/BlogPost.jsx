@@ -6,7 +6,7 @@ import ProductCard from '../components/ProductCard.jsx'
 import { useProducts } from '../products.jsx'
 import { postBySlug, posts, postDate } from '../data/posts.js'
 import { img } from '../data/products.js'
-import { tl } from '../cart.jsx'
+import { priceText } from '../components/Soon.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 import NotFound from './NotFound.jsx'
@@ -26,7 +26,7 @@ function PlantPick({ product: p, facts = [] }) {
       <img src={p.image} alt="" loading="lazy" className="h-28 w-24 shrink-0 rounded-xl object-cover sm:h-32 sm:w-28" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-serif text-xl leading-tight text-ink group-hover:text-moss-light">{p.name}</span>
-        <span className="mt-0.5 text-[15px] font-semibold text-ink">{tl(p.price)}</span>
+        <span className="mt-0.5 text-[15px] font-semibold text-ink">{priceText(p.price)}</span>
         <span className="mt-2 space-y-0.5 text-sm leading-snug text-ink/65">{facts.map(([k, v]) => <span key={k} className="block"><span className="text-ink/45">{k}:</span> {v}</span>)}</span>
         <span className="mt-auto pt-2 text-sm font-medium text-moss">Bitkiyi inceleyin →</span>
       </span>

@@ -54,7 +54,7 @@ export function careCalendar(name, weeks = 4, from = new Date(), { next, since }
   const first = next || new Date(from.getFullYear(), from.getMonth(), from.getDate() + weeks * 7)
   return calendar(`${name} bakımı`, [
     ...ev('su', first, `💧 ${name}: su haznesine bakın`,
-      `Dolum ağzının hilal kapağını kaldırın; hazne boşsa oda sıcaklığında suyla doldurun. Hâlâ su varsa bir sonraki hatırlatmayı bekleyin.\nBakım rehberi: https://sayegarden.vercel.app/bakim\nBir sorun mu var? https://sayegarden.vercel.app/bitki-doktoru`,
+      `Dolum ağzının hilal kapağını kaldırın; hazne boşsa oda sıcaklığında suyla doldurun. Hâlâ su varsa bir sonraki hatırlatmayı bekleyin.\nBakım rehberi: https://www.sayeplant.com/bakim\nBir sorun mu var? https://www.sayeplant.com/bitki-doktoru`,
       [`RRULE:FREQ=WEEKLY;INTERVAL=${weeks};COUNT=${Math.ceil(104 / weeks)}`]),
     ...feedDates(since || from, from).flatMap((f, i) => ev(`besin${i}`, f.date, `🌱 ${name}: sıvı besin (${f.dose} doz)`,
       `Sıvı besini etiketteki dozun ${f.part} kadar, bir şişede suyla karıştırın, sonra hazneye dökün. Konsantre besini doğrudan hazneye dökmeyin.\nYaprak uçları kahverengileşir ya da toprakta beyaz kabuk görürseniz bir sonraki besini atlayın.\nBesin yalnızca mart–eylül arası verilir.`)),

@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import SetCard from '../components/SetCard.jsx'
 import { buildSets } from '../data/sets.js'
+import { SALES_OPEN } from '../data/products.js'
 import { useProducts } from '../products.jsx'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 
 export default function Sets() {
   useTitle('Hazır Setler')
-  useDescription('Aynı ışığı seven, yan yana yakışan salon bitkileri. Köşenizi seçin; bitkileri tek tek ya da birlikte sepete ekleyin.')
+  useDescription('Aynı ışığı seven, yan yana yakışan salon bitkileri. Köşenizi seçin' + (SALES_OPEN ? '; bitkileri tek tek ya da birlikte sepete ekleyin.' : ', bitkileri yan yana görün.'))
   const { products, loading } = useProducts()
   const [first, ...rest] = buildSets(products)
   return (

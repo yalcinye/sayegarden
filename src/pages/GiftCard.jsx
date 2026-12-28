@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import GiftCardArt from '../components/GiftCardArt.jsx'
-import { giftDesigns, giftValues } from '../data/products.js'
+import { giftDesigns, giftValues, SALES_OPEN } from '../data/products.js'
+import { SOON, NotifyLink } from '../components/Soon.jsx'
 import { useCart, tl } from '../cart.jsx'
 import useTitle from '../lib/useTitle.js'
 
 const steps = [
   ['Kartı hazırlayın', 'Tasarımı ve tutarı seçin, isterseniz birkaç satır yazın.'],
   ['Biz gönderelim', 'Hediye kartı, kendine özel koduyla birlikte alıcının e-postasına ulaşır.'],
-  ['Bitkisini o seçsin', 'Sevdiğiniz kişi bitkisini seçer ve hediye kodunu sepette kullanır.'],
+  ['Bitkisini o seçsin', 'Sevdiğiniz kişi bitkisini seçer ve hediye kodunu alışverişinde kullanır.'],
 ]
 const field = 'mt-3 w-full rounded-md border border-ink/20 bg-white/60 px-4 py-3 font-ui text-base focus:border-moss focus:outline-none'
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -49,6 +50,11 @@ export default function GiftCard() {
             </div>
           </fieldset>
 
+          {!SALES_OPEN ? <>
+            <p className="mt-8 font-serif text-2xl text-brass-dark">{SOON}</p>
+            <p className="mt-2 max-w-md font-ui text-sm leading-relaxed text-ink/75">Satışa açıldığımızda tutarı seçip mesajınızı yazacaksınız; kart alıcının e-postasına gönderilecek.</p>
+            <NotifyLink what="Hediye Kartı" className="btn-primary mt-6 w-full" />
+          </> : <>
           <fieldset className="mt-8">
             <legend className="font-ui text-sm font-medium">Tutar</legend>
             <div className="mt-3 grid grid-cols-3 gap-3 font-ui text-sm">
@@ -68,7 +74,7 @@ export default function GiftCard() {
           <p className="mt-3 font-ui text-xs text-ink/60">Gün seçmezseniz kart, siparişiniz tamamlanınca gönderilir.</p>
 
           <button className="btn-primary mt-8 w-full">Sepete ekle · {tl(value)}</button>
-          <p className="mt-3 text-center font-ui text-xs text-ink/60">Online siparişlerimiz çok yakında açılıyor.</p>
+          </>}
         </form>
       </section>
 

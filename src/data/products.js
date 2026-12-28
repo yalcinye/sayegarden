@@ -166,7 +166,8 @@ export const products = [
   { id: 12, slug: 'peperomia-karpuz', name: 'Karpuz Peperomia', latin: 'Peperomia argyreia', price: 420, size: 'Küçük', light: 'Orta dolaylı', water: 'Haftada bir', categories: ['evcil-dostu', 'kolay', 'hediye'], blurb: 'Karpuz kabuğu desenli minik, sevimli yapraklar.' },
 ].map((p) => ({ ...p, image: img(p.slug), gallery: [img(p.slug), img(`${p.slug}-2`), img(`${p.slug}-3`)] }))
 
-// Online satış açılınca true yapın: Google'a fiyat ve "stokta" bilgisi ancak o zaman gönderilir.
+// Satış anahtarı. false: site gezilir, fiyatlar ve sepet gizlidir, "Gelince haber ver" görünür (components/Soon.jsx).
+// Online satış açılınca, gerçek fiyatlar girildikten sonra true yapın: fiyatlar ve sepet geri gelir, Google'a da fiyat gönderilir.
 export const SALES_OPEN = false
 
 // Bursa içi aynı gün teslimat: hafta içi bu saate kadar verilen siparişler aynı gün kapıda.

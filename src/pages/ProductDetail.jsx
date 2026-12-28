@@ -9,6 +9,7 @@ import FavButton from '../components/FavButton.jsx'
 import CalendarButton from '../components/CalendarButton.jsx'
 import { useProducts } from '../products.jsx'
 import { useCart, tl, FREE_SHIPPING, SHIPPING_FEE } from '../cart.jsx'
+import { priceText, NotifyLink } from '../components/Soon.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import BuyBar from '../components/BuyBar.jsx'
 import ProductCard from '../components/ProductCard.jsx'
@@ -58,7 +59,7 @@ function buildSections(p) {
         <>
           <div className="flex items-start justify-between gap-4">
             <div><p className="font-medium text-ink">Standart teslimat</p><p className="text-ink/60">1–3 iş günü</p></div>
-            <p className="text-right"><span className="font-medium text-ink">{tl(SHIPPING_FEE)}</span><br /><span className="text-ink/60">{tl(FREE_SHIPPING)} üzeri ücretsiz</span></p>
+            {SALES_OPEN && <p className="text-right"><span className="font-medium text-ink">{tl(SHIPPING_FEE)}</span><br /><span className="text-ink/60">{tl(FREE_SHIPPING)} üzeri ücretsiz</span></p>}
           </div>
           <p className="mt-3 text-ink/60">Hafta içi {SAME_DAY_CUTOFF}’e kadar verilen siparişler aynı gün kargoya çıkar. Bitkiniz darbeye dayanıklı özel kutusunda gönderilir.</p>
         </>
@@ -128,7 +129,7 @@ export default function ProductDetail() {
       image: (p.gallery || [p.image]).filter((x) => /^https?:/.test(x)),
       brand: { '@type': 'Brand', name: 'Saye Plant' },
       // Satış kapalıyken fiyat ve stok bildirilmez: Google'da yanlış bilgi görünmesin.
-      offers: SALES_OPEN ? { '@type': 'Offer', priceCurrency: 'TRY', price: p.price, availability: 'https://schema.org/InStock', url: `https://sayegarden.vercel.app/bitkiler/${p.slug}` } : undefined,
+      offers: SALES_OPEN ? { '@type': 'Offer', priceCurrency: 'TRY', price: p.price, availability: 'https://schema.org/InStock', url: `https://www.sayeplant.com/bitkiler/${p.slug}` } : undefined,
     })
     document.head.appendChild(el)
     return () => el.remove()
@@ -228,7 +229,7 @@ export default function ProductDetail() {
             </div>
             <p className="mt-2 font-serif text-xl italic text-ink/65">{p.latin}</p>
             <div className="mt-3 flex items-center gap-4"><span className="text-xs text-ink/50">{p.categories.map((c) => categories.find((x) => x.id === c)?.name).join(' · ')}</span></div>
-            <p className="mt-5 text-2xl">{tl(p.price)}</p>
+            <p className={`mt-5 text-2xl ${SALES_OPEN ? '' : 'font-serif text-brass-dark'}`}>{priceText(p.price)}</p>
             <p className="mt-4 font-ui leading-relaxed text-ink/75">{p.blurb} Kendi kendini sulayan saksısında, toprağı ve bakım kartıyla hazır gelir.</p>
 
             {siblings.length > 1 && (
@@ -236,7 +237,7 @@ export default function ProductDetail() {
                 <p className="font-ui text-sm font-medium">Boy</p>
                 <div className="mt-3 grid grid-cols-2 gap-3 font-ui text-sm">
                   {siblings.map((s) => (
-                    <Link key={s.id} to={`/bitkiler/${s.slug}`} aria-current={s.id === p.id ? 'page' : undefined} className={`flex justify-between rounded-md border px-4 py-3 transition-colors ${s.id === p.id ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`}><span>{s.size}</span><span className="text-ink/60">{tl(s.price)}</span></Link>
+                    <Link key={s.id} to={`/bitkiler/${s.slug}`} aria-current={s.id === p.id ? 'page' : undefined} className={`flex justify-between rounded-md border px-4 py-3 transition-colors ${s.id === p.id ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`}><span>{s.size}</span>{SALES_OPEN && <span className="text-ink/60">{tl(s.price)}</span>}</Link>
                   ))}
                 </div>
               </div>
@@ -258,7 +259,7 @@ export default function ProductDetail() {
                   <button key={s.id} onClick={() => setStand(s.id)} aria-pressed={stand === s.id} className={`rounded-md border px-1 pb-2 pt-3 text-center font-ui text-xs transition-colors sm:text-sm ${stand === s.id ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`}>
                     <StandArt stand={s.hex} pot={potHex} />
                     <span className="mt-2 block">{s.name}</span>
-                    <span className="block text-xs text-ink/60">{s.id ? `+${tl(standPrice(s.id, p.size))}` : 'Yalnız saksı'}</span>
+                    <span className="block text-xs text-ink/60">{!s.id ? 'Yalnız saksı' : SALES_OPEN ? `+${tl(standPrice(s.id, p.size))}` : 'Ahşap'}</span>
                   </button>
                 ))}
               </div>
@@ -271,13 +272,13 @@ export default function ProductDetail() {
                   <button key={s.id} onClick={() => setStone(s.id)} aria-pressed={stone === s.id} title={s.note} className={`rounded-md border px-1 pb-2 pt-3 text-center font-ui text-xs transition-colors sm:text-sm ${stone === s.id ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`}>
                     <StoneArt stone={s.hex} pot={potHex} />
                     <span className="mt-2 block leading-tight">{s.name}</span>
-                    <span className="block text-xs text-ink/60">{s.id ? `+${tl(stonePrice(s.id))}` : 'Yalnız toprak'}</span>
+                    <span className="block text-xs text-ink/60">{!s.id ? 'Yalnız toprak' : SALES_OPEN ? `+${tl(stonePrice(s.id))}` : ''}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="mt-8">
+            {SALES_OPEN && <div className="mt-8">
               <p className="font-ui text-sm font-medium">Yanına ekle</p>
               <div className="mt-3 space-y-2">
                 {extras.map((e) => {
@@ -291,14 +292,14 @@ export default function ProductDetail() {
                   )
                 })}
               </div>
-            </div>
+            </div>}
 
             <div ref={buy} className="mt-8 flex gap-3">
-              <QtyPicker value={qty} onChange={(q) => setQty(Math.max(1, q))} />
-              <button className="btn-primary flex-1" onClick={addToCart}>Sepete ekle · {tl(unitPrice * qty)}</button>
+              {!SALES_OPEN ? <NotifyLink what={p.name} className="btn-primary flex-1" /> : <><QtyPicker value={qty} onChange={(q) => setQty(Math.max(1, q))} />
+              <button className="btn-primary flex-1" onClick={addToCart}>Sepete ekle · {tl(unitPrice * qty)}</button></>}
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
-              <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>
+              {SALES_OPEN && <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>}
               <li className="flex items-center gap-2"><Truck width={18} height={18} /> Bursa içi aynı gün teslimat <span className="text-ink/50">(hafta içi {SAME_DAY_CUTOFF}’e kadar)</span></li>
               <li className="flex items-center gap-2"><Shield width={18} height={18} /> 30 gün sağlıklı bitki garantisi <span className="text-ink/50">(ilk 48 saatte fotoğrafla)</span></li>
             </ul>

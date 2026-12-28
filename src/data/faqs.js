@@ -1,5 +1,5 @@
 import { FREE_SHIPPING, SHIPPING_FEE, tl } from '../cart.jsx'
-import { SAME_DAY_CUTOFF } from './products.js'
+import { SAME_DAY_CUTOFF, SALES_OPEN } from './products.js'
 
 // Sıkça sorulan sorular. Ana sayfada homeFaqs, /sss sayfasında faqGroups gösterilir.
 // Cevaplarda [bağlantı metni](/adres) yazımı tıklanabilir bağlantıya dönüşür.
@@ -22,9 +22,9 @@ export const faqGroups = [
       { q: 'Kendi kendini sulayan saksı nasıl çalışır?', a: 'Saksının altında gizli bir su haznesi vardır. Hazneyi doldurursunuz; fitil sistemi suyu toprağın alt katmanına, doğrudan köklere taşır. Bitki ne fazla ne eksik, ihtiyacı kadar su alır.' },
       main.sizes,
       { q: 'Saksı rengini seçebilir miyim?', a: 'Evet. Kum, kil, gece, adaçayı ve bazalt gri renkleri arasından seçim yapabilirsiniz. Siparişiniz kargoya verilmeden önce bize yazarsanız rengi ücretsiz değiştiririz.' },
-      { q: 'Saksı standı alabilir miyim?', a: 'Evet. Ürün sayfasında ceviz, meşe ya da siyah renkli ahşap standı seçip bitkinizle birlikte sepete ekleyebilirsiniz.' },
-      { q: 'Bitkimin yanına başka ne ekleyebilirim?', a: 'Ürün sayfasındaki “Yanına ekle” bölümünden bitki besini ve Yaprak Bakım Seti seçebilirsiniz. Toprak ve 5 litrelik taş paketleri [Toprak ve Bakım](/toprak-ve-bakim) sayfasındadır.' },
-      { q: 'Toprak, taş ya da besini bitki almadan alabilir miyim?', a: 'Evet. [Toprak ve Bakım](/toprak-ve-bakim) sayfasındaki ürünlerin hepsini tek başına sepetinize ekleyebilirsiniz. Saye Plant özel toprağı 5, 10 ve 20 litrelik; pomza, beyaz ve antrasit dolomit 5 litrelik paketlerdedir.' },
+      { q: 'Saksı standı alabilir miyim?', a: SALES_OPEN ? 'Evet. Ürün sayfasında ceviz, meşe ya da siyah renkli ahşap standı seçip bitkinizle birlikte sepete ekleyebilirsiniz.' : 'Evet. Ürün sayfasında ceviz, meşe ya da siyah renkli ahşap standı seçip bitkinizle birlikte 3B olarak görebilirsiniz.' },
+      { q: 'Bitkimin yanına başka ne ekleyebilirim?', a: SALES_OPEN ? 'Ürün sayfasındaki “Yanına ekle” bölümünden bitki besini ve Yaprak Bakım Seti seçebilirsiniz. Toprak ve 5 litrelik taş paketleri [Toprak ve Bakım](/toprak-ve-bakim) sayfasındadır.' : 'Bitki besini, Yaprak Bakım Seti, toprak ve 5 litrelik taş paketleri [Toprak ve Bakım](/toprak-ve-bakim) sayfasındadır.' },
+      { q: 'Toprak, taş ya da besini bitki almadan alabilir miyim?', a: 'Evet. [Toprak ve Bakım](/toprak-ve-bakim) sayfasındaki ürünlerin hepsini tek başına alabilirsiniz. Saye Plant özel toprağı 5, 10 ve 20 litrelik; pomza, beyaz ve antrasit dolomit 5 litrelik paketlerdedir.' },
       { q: 'Şans bambusu nasıl gelir?', a: 'Dalları 80–100 cm boyunda gelir; toprakta değil suda yaşar. Cam vazo ve beyaz ya da antrasit taş isteğe bağlıdır; yalnızca bambuyu da alabilirsiniz. Dal adedini ve anlamını [Şans Bambusu](/sans-bambusu) sayfasında seçebilirsiniz.' },
       { q: 'Saksının üstüne dekoratif taş koyabilir miyim?', a: 'Evet. Ürün sayfasındaki “Saksı üstü taş” bölümünden pomza taşı, beyaz dolomit ya da antrasit dolomit seçebilirsiniz; taşı toprağın üstüne serili olarak göndeririz. Taş toprağı örter, şık durur ve nemin daha uzun süre korunmasına yardım eder.' },
       { q: 'Bitkim fotoğraftakinin aynısı mı olacak?', a: 'Bitkiler canlı olduğu için her birinin yaprak sayısı, biçimi ve tonu biraz farklıdır. Sizinki fotoğraftakine benzer, aynı boy aralığında ve sağlıklı olur ama kendine özgüdür.' },
@@ -53,9 +53,9 @@ export const faqGroups = [
     id: 'siparis',
     title: 'Sipariş ve ödeme',
     items: [
-      { q: 'Nasıl sipariş verebilirim?', a: 'Online siparişlerimiz çok yakında açılıyor. Beğendiğiniz bitkileri şimdiden sepetinize ekleyebilirsiniz, sepetiniz tarayıcınızda saklanır. O zamana kadar sorularınız için [WhatsApp’tan bize yazabilirsiniz](wa).' },
+      { q: 'Nasıl sipariş verebilirim?', a: SALES_OPEN ? 'Online siparişlerimiz çok yakında açılıyor. Beğendiğiniz bitkileri şimdiden sepetinize ekleyebilirsiniz, sepetiniz tarayıcınızda saklanır. O zamana kadar sorularınız için [WhatsApp’tan bize yazabilirsiniz](wa).' : 'Çok yakında satıştayız. Şimdilik bitkileri gezebilir, beğendiklerinizi [Favorilerim](/favoriler) sayfasında saklayabilirsiniz. Bir bitkideki “Gelince haber ver” düğmesine dokunursanız WhatsApp hazır bir mesajla açılır; satışa çıkınca size yazarız.' },
       { q: 'Hangi ödeme yöntemlerini kabul ediyorsunuz?', a: 'Ödeme seçeneklerimizi online siparişler açıldığında bu sayfada paylaşacağız.' },
-      { q: 'Kargo ücreti ne kadar?', a: `${tl(FREE_SHIPPING)} ve üzeri bitki siparişlerinde kargo ücretsizdir; altındaki siparişlerde ${tl(SHIPPING_FEE)} kargo ücreti eklenir. Hediye kartları e-postayla gönderildiği için kargo ücreti yoktur.` },
+      { q: 'Kargo ücreti ne kadar?', a: SALES_OPEN ? `${tl(FREE_SHIPPING)} ve üzeri bitki siparişlerinde kargo ücretsizdir; altındaki siparişlerde ${tl(SHIPPING_FEE)} kargo ücreti eklenir. Hediye kartları e-postayla gönderildiği için kargo ücreti yoktur.` : 'Kargo ücretini satışa açıldığımızda, fiyatlarla birlikte bu sayfada paylaşacağız.' },
       { q: 'Ofisim ya da işletmem için birden çok bitki alabilir miyim?', a: 'Elbette. Mekânınızın ışığına ve ölçülerine göre birlikte seçim yapmak için [WhatsApp’tan bize yazın](wa).' },
     ],
   },
@@ -65,10 +65,10 @@ export const faqGroups = [
     items: [
       main.where,
       { q: 'Siparişim ne zaman gelir?', a: `Hafta içi saat ${SAME_DAY_CUTOFF}’e kadar verilen siparişler aynı gün kargoya çıkar, çoğu şehre 1–3 iş gününde ulaşır. Bursa içindeki siparişleri aynı gün kendi ekibimizle teslim ediyoruz.` },
-      { q: 'Bursa’da aynı gün teslimat var mı?', a: `Evet. Bursa içinde hafta içi saat ${SAME_DAY_CUTOFF}’e kadar verilen siparişleri aynı gün, kendi ekibimizle kapınıza getiriyoruz. Sepette teslimat seçeneği olarak “Bursa içi aynı gün”ü seçmeniz yeterli; ücreti kargoyla aynıdır.` },
+      { q: 'Bursa’da aynı gün teslimat var mı?', a: `Evet. Bursa içinde hafta içi saat ${SAME_DAY_CUTOFF}’e kadar verilen siparişleri aynı gün, kendi ekibimizle kapınıza getiriyoruz.${SALES_OPEN ? ' Sepette teslimat seçeneği olarak “Bursa içi aynı gün”ü seçmeniz yeterli; ücreti kargoyla aynıdır.' : ''}` },
       { q: 'Bitkim büyüdü, saksısını değiştirebilir miyim?', a: 'Evet. [Saksı Değişim Paketi](/saksi-degisimi) ile bir boy büyük Saye saksısını, taze toprağı, pomza taşını (altta drenaj, üstte örtü için) ve besini birlikte gönderiyoruz. İsterseniz boşalan saksınız için yeni bir bitki de ekleyebilirsiniz.' },
       main.safe,
-      { q: 'Soğuk havada bitkim yolda üşür mü?', a: 'Ekim–nisan arasında sepette şehrinizi seçtiğinizde yoldaki hava tahminine bakarız. Don bekleniyorsa daha uygun bir gönderim günü öneririz. Yolda hava 5 °C’nin altına inecek görünüyorsa kutuya ısıtıcı ped koyarız.' },
+      { q: 'Soğuk havada bitkim yolda üşür mü?', a: 'Ekim–nisan arasında yoldaki hava tahminine bakarız. Don bekleniyorsa daha uygun bir gönderim günü öneririz. Yolda hava 5 °C’nin altına inecek görünüyorsa kutuya ısıtıcı ped koyarız.' },
       { q: 'İlk gün fotoğrafı zorunlu mu?', a: '30 günlük Saye garantisi için evet. Bitkiniz geldikten sonraki 48 saat içinde, tamamı görünecek şekilde bir fotoğrafını [İlk gün fotoğrafı](/ilk-gun) sayfasından gönderin. Üye olmanız gerekmez; sipariş numaranız ve adınız yeter. Böylece bitkinizin size nasıl ulaştığını birlikte biliriz. Fotoğrafı [Bitkilerim](/bitkilerim) sayfasında da saklayabilirsiniz. Fotoğraf göndermeseniz de kanundan doğan haklarınız saklıdır.' },
       { q: 'Teslimatta evde olmam gerekir mi?', a: 'Bitkiniz canlı olduğu için kutuda ne kadar az beklerse o kadar iyidir; teslimat günü evde olmanızı ya da teslim alacak birini ayarlamanızı öneririz.' },
       { q: 'Bitki garantiniz var mı?', a: 'Evet, 30 gün. Garantinin geçerli olması için bitkiniz geldikten sonraki 48 saat içinde [ilk gün fotoğrafını](/ilk-gun) bize göndermeniz gerekir. Bitkiniz hasarlı geldiyse ya da 30 gün içinde solarsa ücretsiz yenisini yollarız. Bitkiler canlıdır; küçük lekeler ya da yeni evine alışırken birkaç yaprak dökmesi bu kapsama girmez.' },
@@ -79,7 +79,7 @@ export const faqGroups = [
     id: 'hediye',
     title: 'Hediye',
     items: [
-      { q: 'Hediye olarak sipariş verebilir miyim?', a: 'Evet. Sepet sayfasındaki hediye notu alanına mesajınızı yazın; notunuzu fiyat bilgisi içermeyen özel bir kartla bitkiyle birlikte gönderiyoruz. Tüm bitkilerimizi [Hediyelik](/bitkiler?kategori=hediye) bölümünde bulabilirsiniz.' },
+      { q: 'Hediye olarak sipariş verebilir miyim?', a: 'Evet. Siparişinize kısa bir mesaj ekleyebilirsiniz; notunuzu fiyat bilgisi içermeyen özel bir kartla bitkiyle birlikte gönderiyoruz. Tüm bitkilerimizi [Hediyelik](/bitkiler?kategori=hediye) bölümünde bulabilirsiniz.' },
       { q: 'Hediye kartınız var mı?', a: 'Evet, dijital [hediye kartımız](/hediye-karti) var. Tutarı ve tasarımı seçip mesajınızı yazarsınız; kart, koduyla birlikte alıcının e-postasına gönderilir. Online siparişlerimiz açıldığında satın alabilirsiniz.' },
       { q: 'Hediye kartı ile hediye notu arasındaki fark nedir?', a: 'Hediye kartının parasal değeri vardır; alıcı bitkisini kendisi seçer. Hediye notu ise seçtiğiniz bitkinin yanına eklediğimiz ücretsiz mesajdır.' },
     ],

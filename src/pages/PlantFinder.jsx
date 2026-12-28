@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
-import { potColors } from '../data/products.js'
+import { potColors, SALES_OPEN } from '../data/products.js'
+import { priceText, NotifyLink } from '../components/Soon.jsx'
 import { SPOTS, spotsFor, bestSpots } from '../components/CareArt.jsx'
 import { plantHeightCm } from '../components/PlantArt.jsx'
 import { ICONS, ink } from '../components/FinderIcons.jsx'
@@ -106,7 +107,7 @@ function Match({ m, best, i }) {
         <div className="flex items-start justify-between gap-3 text-moss">
           <div>
             <h3 className="font-serif text-2xl leading-tight text-ink"><Link to={to} className="hover:text-moss">{m.variants.length > 1 ? baseName(v) : v.name}</Link></h3>
-            <p className="mt-0.5 font-ui text-sm font-semibold text-ink">{tl(v.price)}</p>
+            <p className={`mt-0.5 font-ui text-sm font-semibold ${SALES_OPEN ? 'text-ink' : 'text-brass-dark'}`}>{priceText(v.price)}</p>
           </div>
           <Ring value={m.score} />
         </div>
@@ -114,7 +115,7 @@ function Match({ m, best, i }) {
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Paket">
             {m.variants.map((x) => (
               <button key={x.id} role="radio" aria-checked={x.id === v.id} onClick={() => { setSel(x.id); setDone(false) }} className={`rounded-full px-3 py-1.5 font-ui text-xs font-medium ring-1 transition-colors ${x.id === v.id ? 'bg-moss text-cream ring-moss' : 'bg-white text-ink/75 ring-ink/15 hover:ring-moss/50'}`}>
-                {packLabel(x)} <span className={x.id === v.id ? 'text-cream/70' : 'text-ink/45'}>· {tl(x.price)}</span>
+                {packLabel(x)}{SALES_OPEN && <span className={x.id === v.id ? 'text-cream/70' : 'text-ink/45'}> · {tl(x.price)}</span>}
               </button>
             ))}
           </div>
@@ -128,7 +129,7 @@ function Match({ m, best, i }) {
           <Link to={`${to}?oda=1`} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/20 px-3 py-2.5 font-ui text-xs font-medium transition-colors hover:border-moss hover:text-moss sm:text-[13px]">
             <svg width="15" height="15" viewBox="0 0 24 24" {...ink} aria-hidden="true"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5" /></svg> Odanızda görün
           </Link>
-          <button onClick={() => { add(v.id, potColors[0].id); setDone(true) }} className={`inline-flex items-center justify-center rounded-full px-3 py-2.5 font-ui text-xs font-medium transition-colors sm:text-[13px] ${done ? 'bg-moss-light text-cream' : 'bg-moss text-cream hover:bg-moss-dark'}`}>{done ? 'Sepete eklendi' : 'Sepete ekle'}</button>
+          {!SALES_OPEN ? <NotifyLink what={v.name} className="inline-flex items-center justify-center rounded-full bg-moss px-3 py-2.5 font-ui text-xs font-medium text-cream transition-colors hover:bg-moss-dark sm:text-[13px]" /> : <button onClick={() => { add(v.id, potColors[0].id); setDone(true) }} className={`inline-flex items-center justify-center rounded-full px-3 py-2.5 font-ui text-xs font-medium transition-colors sm:text-[13px] ${done ? 'bg-moss-light text-cream' : 'bg-moss text-cream hover:bg-moss-dark'}`}>{done ? 'Sepete eklendi' : 'Sepete ekle'}</button>}
         </div>
       </div>
     </article>
