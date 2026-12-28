@@ -5,11 +5,13 @@ Bu dosya sitede görünmez; depo herkese açık olduğu için buraya kişisel bi
 
 ## Okuma sırası
 Her gün bir grup yakından okunur, sırayla: ürünler → bakım rehberleri → blog ve SSS → setler ve hediye → doktor ve bulucu.
-Son okunan: doktor ve bulucu (2026-12-25). Sıradaki: ürünler.
+Son okunan: blog ve SSS (2026-12-28). Sıradaki: setler ve hediye.
 
 ## Gezinti notları
 - Çok hızlı gezince Vercel robot sanıp sayfaları boş gösteriyor (24 Aralık). Sayfaları tek tek, aralarında birkaç saniye bekleyerek aç. Engellenirse zorlama, raporda yaz.
-- Önce ana akışları dene, bütün bağlantıları gezmeyi sona bırak. 25 Aralık’ta denenemeyenler: 3B’de “Ölçüler” düğmesi (robot basamadı, elle bakılmalı), Hediye Sihirbazı’nın adımları, Bitkilerim’in içi (yalnızca açıldı), Bitki Doktoru ve Bitki Bulucu’nun bütün cevap yolları (birer örnek denendi).
+- Önce ana akışları dene, bütün bağlantıları gezmeyi sona bırak. 28 Aralık itibarıyla denenemeyenler: Hediye Sihirbazı, Bitki Doktoru ve Bitki Bulucu’nun ilk iki adımdan sonrası, Bitkilerim’in içi (yalnızca açıldı).
+- “Ölçüler” düğmesi ürün sayfasında hemen görünmez: önce fotoğrafın altındaki küçük “3B” resmine basılır, düğme sağ üstte çıkar (28 Aralık’ta elle denendi, çalışıyor).
+- Dış sitelerden Aesop, Blue Bottle ve Article robotlara kapalı (403); yeniden deneme.
 - Dracaena Compacta fotoğrafları Wikimedia’dan gelir; hızlı gezince “çok fazla istek” (429) deyip açılmayabilir. Tek tek açılınca çalışıyor (25 Aralık).
 
 ## Önerilen fikirler (bir daha önerilmez)
@@ -30,11 +32,20 @@ Son okunan: doktor ve bulucu (2026-12-25). Sıradaki: ürünler.
 - "Köşemin ışığı" (pencere yönü ve uzaklıktan köşenin ışığını söyler, Bitki Bulucu’ya aktarır): önerildi, cevap bekleniyor
 - "Tek hazne günü" (Bitkilerim’deki bütün bitkiler için ortak bir su günü ve tek takvim hatırlatması): ertelendi, yakında tekrar önerme
 - "Sizinki gibi bir köşede" (ürün sayfasında aynı ışıktaki gerçek müşteri fotoğrafları, izinle; satış başlayınca): önerildi, cevap bekleniyor
+- "İki kelimeyle karakter" (her bitki kartında “Dik. Sakin.” gibi iki kelime): önerildi, cevap bekleniyor
+- "Bitkinizin ilk yılı" (Bitkilerim’de geldiği güne göre ay ay ne beklemeli, ne yapmalı): önerildi, cevap bekleniyor
+- "Yedek fitil ve parça" (saksının fitili ve parçaları ayrıca alınabilir): önerildi, cevap bekleniyor
 
 ## Bakılan siteler (bir daha seçilmez)
 Her sabah her alandan farklı 10 yurt dışı e-ticaret sitesi incelenir: bize ne uyarlayabiliriz? Bakılan siteler buraya tarihiyle, tek satırda eklenir.
+- 2026-12-28: Parachute, Allbirds, Wild One, HAY, Sonos, Rapha, Lovevery, Counter Culture Coffee, Glossier, Fairphone
+- 2026-12-27: Our Place, Allbirds, Glossier, Bellroy, Wild One, HAY, Graza, Lovevery, Teenage Engineering, Trade Coffee
+- 2026-12-26: Allbirds, Our Place, Wild One, Teenage Engineering, Parachute, Kinfolk, Glossier, Rifle Paper Co, Ooni, Little Sleepies
 
 ## Günlük kayıtlar (en yeni üstte)
+- 2026-12-28: Açılan sayfalar sağlam; Vercel robotu yarıda engelledi. Ürün sayfası, 3B ölçüler, sepet ve soğuk hava kontrolü sonradan canlı sitede elle denendi, çalışıyor. Blog ve SSS okundu, düzeltme yok. Fikir: “Yedek fitil ve parça”.
+- 2026-12-27: Site sağlam, 14 bakım rehberi okundu, düzeltme yok. Fikir: “Bitkinizin ilk yılı”.
+- 2026-12-26: Site sağlam, ürün metinleri okundu, düzeltme yok. Fikir: “İki kelimeyle karakter”.
 - 2026-12-25: Site sağlam, 45 sayfa gezildi, telefon ve bilgisayar genişliği denendi. Bitki Doktoru’nda besin ölçüsü sitenin besin planıyla eşitlendi (ilk yıl dörtte bir, sonra yarısı; önce şişede suyla karıştırılır). Fikirler: “Tek hazne günü”, “Sizinki gibi bir köşede”.
 - 2026-12-24: Gezilen sayfalar sağlam, ama gezinti yarım kaldı (Vercel robot sanıp engelledi). Setler ve hediye metinleri okundu, hata yok. Düzeltme yok. Fikir: “Köşemin ışığı”.
 - 2026-12-23 (ikinci kontrol, bulut denemesi): Site sağlam, düzeltme yok. Fikir: “Tatile çıkıyorum”.
