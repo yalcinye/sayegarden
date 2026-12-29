@@ -15,16 +15,16 @@ export const kitchenPrice = (plants) => kitchenSize(plants.length)?.price ?? 0
 
 // water: 'az' (kuru toprak sever) ya da 'cok' (düzenli su ister)
 export const kitchenPlants = [
-  { id: 'biberiye', name: 'Biberiye', water: 'az', sun: 'Günde en az 6 saat güneş', use: 'Fırın patates, et ve ekmek', tip: 'Uçlarından keserek toplayın, kestikçe sıklaşır.' },
-  { id: 'kekik', name: 'Kekik', water: 'az', sun: 'Günde en az 6 saat güneş', use: 'Izgara, salata ve zeytinyağı', tip: 'Küçük yapraklı, yayvan büyür. Sık sık kesin.' },
-  { id: 'lavanta', name: 'Lavanta', water: 'az', sun: 'Günde en az 6 saat güneş', use: 'Kokusu ve mor çiçekleri için', tip: 'Güneşi en çok arayanlardan. En rahat ettiği yer balkondur.' },
-  { id: 'biber', name: 'Biber', water: 'cok', sun: 'Günde 6–8 saat güneş', use: 'Minik, renkli biberler', tip: 'Sıcağı sever, bodur kalır. Çiçek açınca dalını hafifçe sallamak meyve tutmasına yardım eder.' },
-  { id: 'domates', name: 'Çeri domates', water: 'cok', sun: 'Günde 6–8 saat güneş', use: 'Küçük, kiraz boyu domatesler', tip: 'Saksıda yetişen çeşit. Çiçek açınca dalını hafifçe sallayın.' },
-  { id: 'cilek', name: 'Çilek', water: 'cok', sun: 'Günde en az 6 saat güneş', use: 'Dalından koparmalık', tip: 'Kuruyan yaprakları alın, meyveler saksının kenarından sarksın.' },
-  { id: 'nane', name: 'Nane', water: 'cok', sun: 'Güneş ya da yarı gölge', use: 'Çay, cacık ve limonata', tip: 'Hızlı yayılır, sık sık kesin. Güneşi az olan mutfağa en uygunu.' },
-  { id: 'top-feslegen', name: 'Top fesleğen', water: 'cok', sun: 'Günde en az 6 saat güneş', use: 'Minik yapraklı, mis kokulu', tip: 'Kendiliğinden yuvarlak büyür. Soğuğa dayanmaz.' },
-  { id: 'yesil-feslegen', name: 'Yeşil fesleğen', water: 'cok', sun: 'Günde en az 6 saat güneş', use: 'Domates, makarna ve pesto', tip: 'Çiçek tomurcuklarını koparın, yaprak vermeye devam eder.' },
-  { id: 'reyhan', name: 'Reyhan', water: 'cok', sun: 'Günde en az 6 saat güneş', use: 'Salata, şerbet ve kebap yanı', tip: 'Mor yapraklı fesleğen. Tomurcuklarını koparın, soğuktan koruyun.' },
+  { id: 'biberiye', name: 'Biberiye', slogan: 'Kestikçe çoğalır', say: 'Et pişerken bir dal kesin, taze taze tavaya atın.', water: 'az', sun: 'Günde en az 6 saat güneş', tip: 'Uçlarından keserek toplayın, kestikçe sıklaşır.' },
+  { id: 'kekik', name: 'Kekik', slogan: 'Izgaranın en yakın dostu', say: 'Köfteye, salataya, zeytinyağına; birkaç dal yeter.', water: 'az', sun: 'Günde en az 6 saat güneş', tip: 'Küçük yapraklı, yayvan büyür. Sık sık kesin.' },
+  { id: 'lavanta', name: 'Lavanta', slogan: 'Dokunun, mutfak koksun', say: 'Dalına elinizi sürün, kokusu parmaklarınızda kalsın.', water: 'az', sun: 'Günde en az 6 saat güneş', tip: 'Güneşi en çok arayanlardan. En rahat ettiği yer balkondur.' },
+  { id: 'biber', name: 'Biber', slogan: 'Tezgâhın en renklisi', say: 'Minik biberler dalında yavaş yavaş renk değiştirir.', water: 'cok', sun: 'Günde 6–8 saat güneş', tip: 'Sıcağı sever, bodur kalır. Çiçek açınca dalını hafifçe sallamak meyve tutmasına yardım eder.' },
+  { id: 'domates', name: 'Çeri domates', slogan: 'Dalından salataya', say: 'Kızaranı koparın, yıkayın, tabağa ekleyin.', water: 'cok', sun: 'Günde 6–8 saat güneş', tip: 'Saksıda yetişen çeşit. Çiçek açınca dalını hafifçe sallayın.' },
+  { id: 'cilek', name: 'Çilek', slogan: 'İlk kızaran sizin olsun', say: 'Kahvaltı sofrasına dalından taze çilek.', water: 'cok', sun: 'Günde en az 6 saat güneş', tip: 'Kuruyan yaprakları alın, meyveler saksının kenarından sarksın.' },
+  { id: 'nane', name: 'Nane', slogan: 'Kestikçe gürleşir', say: 'Çaya iki yaprak, cacığa bir tutam; hep elinizin altında.', water: 'cok', sun: 'Güneş ya da yarı gölge', tip: 'Hızlı yayılır, sık sık kesin. Güneşi az olan mutfağa en uygunu.' },
+  { id: 'top-feslegen', name: 'Top fesleğen', slogan: 'Minik yaprak, büyük koku', say: 'Salatanın üstüne birkaç yaprak serpin, doğramanıza gerek yok.', water: 'cok', sun: 'Günde en az 6 saat güneş', tip: 'Kendiliğinden yuvarlak büyür. Soğuğa dayanmaz.' },
+  { id: 'yesil-feslegen', name: 'Yeşil fesleğen', slogan: 'Makarnanın son dokunuşu', say: 'Ocaktan alınca birkaç yaprak koparın, üstüne ekleyin.', water: 'cok', sun: 'Günde en az 6 saat güneş', tip: 'Çiçek tomurcuklarını koparın, yaprak vermeye devam eder.' },
+  { id: 'reyhan', name: 'Reyhan', slogan: 'Yazın mor şerbeti', say: 'Kebabın yanına taze taze, şerbetine bol bol.', water: 'cok', sun: 'Günde en az 6 saat güneş', tip: 'Mor yapraklı fesleğen. Tomurcuklarını koparın, soğuktan koruyun.' },
 ]
 export const kitchenPlant = (id) => kitchenPlants.find((p) => p.id === id)
 // Reyhanın görseli geçici: yeşil fesleğen fotoğrafı mora boyandı. Gerçek fotoğrafı gelince reyhan/ust-reyhan/gur-reyhan.webp yeni adlarla değiştirilip bu listeden çıkarılacak.
@@ -46,6 +46,24 @@ export const kitchenMixes = [
 export const fillSet = (plants, n) => Array.from({ length: n }, (_, i) => plants[i % plants.length])
 // 'az' | 'cok' | 'karma'
 export const waterOf = (plants) => { const w = new Set(plants.map((id) => kitchenPlant(id).water)); return w.size > 1 ? 'karma' : [...w][0] }
+// Setteki bitkilerle yapılabilecekler: need'deki her gruptan en az biri sette olmalı. Çok bitkili fikirler önce gelir.
+// Lavanta ve biber için yemek fikri yok: çeşitlerinin yemeklik olduğu kesinleşmeden yazılmaz.
+const basil = ['yesil-feslegen', 'top-feslegen']
+const ideas = [
+  { name: 'Bruschetta', how: 'Kızarmış ekmeğe doğranmış domates, fesleğen ve zeytinyağı.', need: [['domates'], basil] },
+  { name: 'Fırında tavuk ve patates', how: 'Tepsiye birkaç dal biberiye, üstüne taze kekik.', need: [['biberiye'], ['kekik']] },
+  { name: 'Çilekli naneli limonata', how: 'Limon suyu, ezilmiş çilek, birkaç yaprak nane ve buz.', need: [['cilek'], ['nane']] },
+  { name: 'Çoban salata', how: 'Çeri domatesleri ikiye bölün, üstüne taze nane kıyın.', need: [['domates'], ['nane']] },
+  { name: 'Biberiyeli et', how: 'Et mühürlenirken tavaya bir dal biberiye ve tereyağı.', need: [['biberiye']] },
+  { name: 'Fesleğenli makarna', how: 'Yaprakları en son, ocaktan alınca ekleyin.', need: [['yesil-feslegen']] },
+  { name: 'Reyhan şerbeti', how: 'Sıcak suda demleyin, limon ve şekerle soğutun.', need: [['reyhan']] },
+  { name: 'Naneli cacık', how: 'Yoğurt, salatalık ve ince kıyılmış taze nane.', need: [['nane']] },
+  { name: 'Kekikli köfte', how: 'Harcına taze kekik yapraklarını sıyırıp katın.', need: [['kekik']] },
+  { name: 'Peynirli domates tabağı', how: 'Dilim domates, beyaz peynir, üstüne minik fesleğen yaprakları.', need: [['top-feslegen']] },
+  { name: 'Çilekli kahvaltı kâsesi', how: 'Yoğurt, yulaf ve dalından taze çilek.', need: [['cilek']] },
+  { name: 'Zeytinyağlı domates', how: 'İkiye bölün, zeytinyağı ve bir tutam tuz yeter.', need: [['domates']] },
+]
+export const kitchenIdeas = (plants) => ideas.map((d) => ({ ...d, uses: d.need.map((g) => g.find((id) => plants.includes(id))) })).filter((d) => d.uses.every(Boolean)).slice(0, 4)
 export const kitchenFaqs = [
   { q: 'Seti nereye koymalıyım?', a: 'Bol güneş alan her yere: mutfağa, masaya ya da balkona. Ocağın ve fırının sıcağından uzak tutun. Açık balkonda yağmur suyu hazneyi taşırabilir, saçak altı daha uygundur.' },
   { q: 'Her saksıya farklı bitki seçebilir miyim?', a: 'Evet. Her saksının bitkisini tek tek seçersiniz, isterseniz aynı bitkiden birkaç tane de koyabilirsiniz. Biberiye, kekik ve lavanta kuru toprağı; ötekiler suyu sever. Benzer olanları bir araya getirirseniz bakımı kolaylaşır.' },

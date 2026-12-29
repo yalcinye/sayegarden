@@ -7,7 +7,7 @@ import OrderJourney from '../components/OrderJourney.jsx'
 import Accordion from '../components/Accordion.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import { Drop, Sun, Truck, Shield, Check, Leaf } from '../components/Icons.jsx'
-import { KITCHEN, kitchenSizes, kitchenPlants, kitchenPlant, kitchenPrice, kitchenMixes, kitchenFaqs, fillSet, plantList, waterOf, samplePhoto } from '../data/kitchen.js'
+import { KITCHEN, kitchenSizes, kitchenPlants, kitchenPlant, kitchenPrice, kitchenMixes, kitchenFaqs, fillSet, plantList, waterOf, samplePhoto, kitchenIdeas } from '../data/kitchen.js'
 import { SAME_DAY_CUTOFF, SALES_OPEN } from '../data/products.js'
 import { priceText, NotifyLink } from '../components/Soon.jsx'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
@@ -27,13 +27,16 @@ export default function KitchenGarden() {
   const buy = useRef(null), top = useRef(null)
   const [plants, setPlants] = useState(fromUrl)
   const [slot, setSlot] = useState(0)
+  const [last, setLast] = useState(plants[0]) // sloganı görünen bitki: son dokunulan
   const [qty, setQty] = useState(1)
   const n = plants.length, price = kitchenPrice(plants), water = waterOf(plants)
   const size = kitchenSizes.find((s) => s.n === n)
   const resize = (to) => { setPlants(to < n ? plants.slice(0, to) : [...plants, ...Array(to - n).fill(plants[n - 1])]); setSlot(to > n ? n : 0) }
-  const put = (id) => { setPlants(plants.map((p, i) => (i === slot ? id : p))); setSlot((slot + 1) % n) }
-  const mix = (m) => { setPlants(fillSet(m.plants, n)); setSlot(0) }
+  const pick = (i) => { setSlot(i); setLast(plants[i]) }
+  const put = (id) => { setLast(id); setPlants(plants.map((p, i) => (i === slot ? id : p))); setSlot((slot + 1) % n) }
+  const mix = (m) => { setPlants(fillSet(m.plants, n)); setSlot(0); setLast(m.plants[0]) }
   const add = () => addKitchen(plants, qty)
+  const said = kitchenPlant(last), unique = [...new Set(plants)].map(kitchenPlant), cook = kitchenIdeas(plants)
   const what = `${KITCHEN.name} ${size.name} set`
   const box = (on) => `rounded-md border transition-colors ${on ? 'border-moss bg-mint/50 ring-1 ring-moss' : 'border-ink/15 hover:border-moss/50'}`
 
@@ -45,7 +48,7 @@ export default function KitchenGarden() {
         <div className="mt-6 grid gap-8 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-44 md:self-start">
             <div className="relative isolate aspect-[1/1] w-full overflow-hidden rounded-2xl bg-[#E5DCCE] md:aspect-auto md:h-[clamp(420px,calc(100svh-17rem),42rem)]">
-              <KitchenSet plants={plants} active={slot} onPick={setSlot} names title={what} className="absolute inset-0 h-full w-full" />
+              <KitchenSet plants={plants} active={slot} onPick={pick} names title={what} className="absolute inset-0 h-full w-full" />
               <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 font-ui text-xs font-medium text-moss shadow-sm"><Drop width={14} height={14} /> Kendi kendini sular</p>
             </div>
             <p className="mt-2 font-ui text-xs text-ink/55">Bitki fotoğrafları gerçektir, yalnızca reyhanınki temsilîdir; saksı seti tasarım görselidir, son hâli biraz farklı olabilir. Fide mevsimine göre çiçeksiz ya da meyvesiz gelebilir.</p>
@@ -72,7 +75,7 @@ export default function KitchenGarden() {
               <h2 className="text-2xl">Bitkilerinizi seçin</h2>
               <div className="mt-3 flex gap-2 sm:gap-3" role="group" aria-label="Saksılar">
                 {plants.map((p, i) => (
-                  <button key={i} onClick={() => setSlot(i)} aria-pressed={slot === i} aria-label={`${i + 1}. saksı: ${kitchenPlant(p).name}`} className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 px-1 py-2.5 text-center font-ui sm:flex-row sm:gap-2.5 sm:px-2.5 sm:text-left ${box(slot === i)}`}>
+                  <button key={i} onClick={() => pick(i)} aria-pressed={slot === i} aria-label={`${i + 1}. saksı: ${kitchenPlant(p).name}`} className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 px-1 py-2.5 text-center font-ui sm:flex-row sm:gap-2.5 sm:px-2.5 sm:text-left ${box(slot === i)}`}>
                     <KitchenPhoto key={p} id={p} close className="h-11 w-11 shrink-0 animate-[pagein_0.45s_ease] rounded-full" />
                     <span className="min-w-0"><span className="block text-[11px] text-ink/60">{i + 1}. saksı</span><span className="block text-xs font-medium leading-tight sm:text-[13px]">{kitchenPlant(p).name}</span></span>
                   </button>
@@ -85,6 +88,10 @@ export default function KitchenGarden() {
                     <span className="mt-2 block font-ui text-[11px] font-medium leading-tight sm:text-[13px]">{p.name}</span>
                   </button>
                 ))}
+              </div>
+              <div key={last} className="mt-6 flex animate-[fade_0.5s_ease] items-center gap-4 rounded-2xl bg-mint/60 p-4" aria-live="polite">
+                <KitchenPhoto id={last} close className="h-14 w-14 shrink-0 rounded-full" />
+                <div className="min-w-0"><p className="font-serif text-2xl leading-tight">{said.slogan}</p><p className="mt-1 font-ui text-sm leading-relaxed text-ink/75">{said.say}</p></div>
               </div>
               {water === 'karma' && <p className="mt-5 flex gap-2.5 font-ui text-sm leading-relaxed text-ink/75" aria-live="polite"><Drop width={18} height={18} className="mt-0.5 shrink-0 text-brass-dark" />Biberiye, kekik ve lavanta daha az su ister. Onları kendi aralarında seçerseniz bakımı daha kolay olur.</p>}
 
@@ -116,6 +123,28 @@ export default function KitchenGarden() {
               <li className="flex items-center gap-2"><Shield width={18} height={18} className="shrink-0" /> 30 gün sağlıklı bitki garantisi (ilk 48 saatte fotoğrafla)</li>
             </ul>
           </div>
+        </div>
+      </section>
+
+      <section className="container-x pb-14 pt-4 lg:pb-20">
+        <div className="rounded-3xl bg-sand p-6 sm:p-10 lg:p-14">
+          <h2 className="section-title">Bu setle neler yaparsınız?</h2>
+          <p className="mt-3 max-w-xl font-ui leading-relaxed text-ink/75">{cook.length > 0 ? 'Yemek ocaktayken uzanın, taze taze kesin. Seçtiğiniz bitkilere göre birkaç fikir:' : 'Seçtiğiniz bitkiler tezgâhınıza renk ve koku katar.'}</p>
+          {cook.length > 0 ? (
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+              {cook.map((d) => (
+                <li key={d.name} className="flex animate-[fade_0.5s_ease] items-start gap-4 rounded-2xl bg-cream p-5 sm:flex-col">
+                  <span className="flex shrink-0 -space-x-3">{d.uses.map((id) => <KitchenPhoto key={id} id={id} close className="h-12 w-12 rounded-full ring-2 ring-cream sm:h-14 sm:w-14" />)}</span>
+                  <div className="min-w-0"><h3 className="text-2xl leading-tight">{d.name}</h3><p className="mt-1.5 font-ui text-sm leading-relaxed text-ink/75">{d.how}</p></div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4">
+              {unique.map((p) => <li key={p.id} className="flex items-center gap-4 rounded-2xl bg-cream p-5"><KitchenPhoto id={p.id} close className="h-14 w-14 shrink-0 rounded-full" /><div><h3 className="text-2xl leading-tight">{p.slogan}</h3><p className="mt-1.5 font-ui text-sm text-ink/75">{p.say}</p></div></li>)}
+            </ul>
+          )}
+          {cook.length > 0 && <p className="mt-6 font-ui text-xs text-ink/60">Yemeden önce yıkayın. Fideler yeni yerine alışıp büyüsün, ilk hasadı birkaç hafta sonra yapın.</p>}
         </div>
       </section>
 
@@ -152,7 +181,7 @@ export default function KitchenGarden() {
                   {samplePhoto.includes(p.id) && <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 font-ui text-[11px] text-moss">Temsilî görsel</span>}
                 </div>
                 <h3 className="mt-4 text-2xl leading-tight">{p.name}</h3>
-                <p className="mt-1 font-ui text-sm text-brass-light">{p.use}</p>
+                <p className="mt-1 font-ui text-sm text-brass-light">{p.slogan}</p>
                 <ul className="mt-3 space-y-1.5 font-ui text-sm text-cream/85">
                   <li className="flex gap-2"><Sun width={17} height={17} className="mt-0.5 shrink-0" />{p.sun}</li>
                   <li className="flex gap-2"><Drop width={17} height={17} className="mt-0.5 shrink-0" />{p.water === 'az' ? 'Toprak kuruyunca su' : 'Düzenli su, susuz bırakmayın'}</li>
