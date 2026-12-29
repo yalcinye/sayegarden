@@ -6,7 +6,7 @@ import { potColors, stands, stones, extras, repotFrom } from '../data/products.j
 import PlantArt from './PlantArt.jsx'
 import AccessoryArt from './AccessoryArt.jsx'
 import BambooArt from './BambooArt.jsx'
-import KitchenArt from './KitchenArt.jsx'
+import KitchenSet from './KitchenSet.jsx'
 import { KITCHEN, kitchenSize, kitchenUrl, plantList } from '../data/kitchen.js'
 import { BAMBOO, stalkOf, vaseStone, bambooUrl, bambooExtras, isSet, SET_OFF } from '../data/bamboo.js'
 
@@ -108,7 +108,7 @@ function KitchenLine({ item: { key, kitchen, unitPrice, qty }, setQty, remove, o
   const to = kitchenUrl(kitchen)
   return (
     <li className="flex gap-4 py-4">
-      <Link to={to} onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-sand"><KitchenArt plants={kitchen} className="w-full" /></Link>
+      <Link to={to} onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#EAE0D0]"><KitchenSet plants={kitchen} className="w-full" /></Link>
       <div className="flex flex-1 flex-col">
         <div className="flex justify-between gap-2">
           <Link to={to} onClick={onNavigate} className="font-serif text-xl leading-tight">{KITCHEN.name}, {kitchenSize(kitchen.length).name} set</Link>

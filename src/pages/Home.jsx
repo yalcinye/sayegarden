@@ -16,7 +16,7 @@ import AccessoryArt from '../components/AccessoryArt.jsx'
 import LiterCalc from '../components/LiterCalc.jsx'
 import BambooFeature from '../components/BambooFeature.jsx'
 import KitchenFeature from '../components/KitchenFeature.jsx'
-import KitchenArt from '../components/KitchenArt.jsx'
+import KitchenSet from '../components/KitchenSet.jsx'
 import { bambooPhoto } from '../data/bamboo.js'
 import { accessories } from '../data/accessories.js'
 import PlantArt from '../components/PlantArt.jsx'
@@ -167,7 +167,7 @@ export default function Home() {
               <Link to={c.to} className="group block text-center">
                 <span className="relative block">
                 <span className="block aspect-square overflow-hidden rounded-full bg-sand ring-1 ring-ink/10 transition group-hover:ring-2 group-hover:ring-moss">
-                  {c.kitchen ? <KitchenArt plants={['top-feslegen', 'lavanta', 'biber']} className="mx-auto mt-[4%] h-[90%] w-auto transition-transform duration-700 group-hover:scale-110" /> : c.bamboo ? <img src={bambooPhoto(320, 320)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" /> : c.art
+                  {c.kitchen ? <KitchenSet plants={['yesil-feslegen', 'biber', 'nane']} className="h-full w-full transition-transform duration-700 group-hover:scale-110" /> : c.bamboo ? <img src={bambooPhoto(320, 320)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" /> : c.art
                     ? <AccessoryArt item={c.art} option={c.art.options[2]} className="mx-auto mt-[7%] h-[84%] w-auto transition-transform duration-700 group-hover:scale-110" />
                     : <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />}
                 </span>
@@ -180,7 +180,9 @@ export default function Home() {
         </ul>
       </section>
 
-      <section className="container-x pt-12 lg:pt-16"><FinderBanner /></section>
+      <section className="container-x pt-12 lg:pt-16"><KitchenFeature /></section>
+
+      <section className="container-x pt-6 lg:pt-10"><FinderBanner /></section>
 
       {featured.length > 0 && (
         <section className="container-x py-12 lg:py-16">
@@ -197,8 +199,6 @@ export default function Home() {
           <div className="mt-10 text-center"><Link to="/bitkiler" className="btn-primary">Tüm bitkileri görün</Link></div>
         </section>
       )}
-
-      <section className="container-x pt-6 lg:pt-10"><KitchenFeature /></section>
 
       <section className="container-x pt-6 lg:pt-10"><BambooFeature /></section>
 

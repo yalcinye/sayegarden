@@ -6,9 +6,9 @@ export const KITCHEN = {
   keys: 'mutfak bahçesi mutfak balkon tezgah masa set saksı seti ot baharat biberiye kekik lavanta biber çeri domates çilek nane fesleğen top fesleğen yeşil fesleğen reyhan sebze meyve aromatik',
 }
 export const kitchenSizes = [
-  { n: 2, name: '2’li', price: PRICE, note: 'Dar tezgâha' },
-  { n: 3, name: '3’lü', price: PRICE, note: 'Masa ve tezgâha' },
-  { n: 4, name: '4’lü', price: PRICE, note: 'Balkona, büyük masaya' },
+  { n: 2, name: '2’li', price: PRICE },
+  { n: 3, name: '3’lü', price: PRICE },
+  { n: 4, name: '4’lü', price: PRICE },
 ]
 export const kitchenSize = (n) => kitchenSizes.find((s) => s.n === Number(n))
 export const kitchenPrice = (plants) => kitchenSize(plants.length)?.price ?? 0
@@ -27,9 +27,11 @@ export const kitchenPlants = [
   { id: 'reyhan', name: 'Reyhan', water: 'cok', sun: 'Günde en az 6 saat güneş', use: 'Salata, şerbet ve kebap yanı', tip: 'Mor yapraklı fesleğen. Tomurcuklarını koparın, soğuktan koruyun.' },
 ]
 export const kitchenPlant = (id) => kitchenPlants.find((p) => p.id === id)
-// Reyhanın fotoğrafı gelince public/static/mutfak/reyhan.webp olarak eklenip buradan çıkarılacak; o zamana kadar çizimi görünür.
+// Reyhanın fotoğrafı gelince public/static/mutfak/ içine reyhan.webp ve ust-reyhan.webp eklenip buradan çıkarılacak; o zamana kadar saksısı boş görünür.
 const noPhoto = ['reyhan']
 export const kitchenPhoto = (id) => (noPhoto.includes(id) ? null : `/static/mutfak/${id}.webp`)
+// Saksının içinde görünen yakın çekim (KitchenSet)
+export const potPhoto = (id) => (noPhoto.includes(id) ? null : `/static/mutfak/ust-${id}.webp`)
 export const plantList = (plants) => plants.map((id) => kitchenPlant(id).name).join(', ')
 export const kitchenUrl = (plants) => `${KITCHEN.to}?bitki=${plants.join(',')}`
 
@@ -37,24 +39,13 @@ export const kitchenUrl = (plants) => `${KITCHEN.to}?bitki=${plants.join(',')}`
 export const kitchenMixes = [
   { id: 'akdeniz', name: 'Akdeniz', note: 'Az su ister', plants: ['biberiye', 'kekik', 'lavanta'] },
   { id: 'yaz', name: 'Yaz sofrası', note: 'Bol su ister', plants: ['domates', 'biber', 'cilek'] },
-  { id: 'koku', name: 'Kokulu yapraklar', note: 'Bol su ister', plants: ['yesil-feslegen', 'nane', 'reyhan', 'top-feslegen'] },
+  { id: 'koku', name: 'Kokulu yapraklar', note: 'Bol su ister', plants: ['yesil-feslegen', 'nane', 'top-feslegen', 'reyhan'] },
 ]
 export const fillSet = (plants, n) => Array.from({ length: n }, (_, i) => plants[i % plants.length])
 // 'az' | 'cok' | 'karma'
 export const waterOf = (plants) => { const w = new Set(plants.map((id) => kitchenPlant(id).water)); return w.size > 1 ? 'karma' : [...w][0] }
-export const waterText = {
-  az: ['Su istekleri uyumlu', 'Kuru toprağı severler. Hazne boşalınca toprak kuruyana kadar bekleyin, sonra doldurun.'],
-  cok: ['Su istekleri uyumlu', 'Düzenli su isterler. Yazın hazneyi sık kontrol edin, boşalınca doldurun.'],
-  karma: ['Su istekleri farklı', 'Bu sette hem kuru toprak sevenler hem suyu sevenler var. Birlikte seçebilirsiniz; en kolay bakım için benzer olanları bir araya getirin.'],
-}
-
-export const kitchenPlaces = [
-  { id: 'mutfak', name: 'Mutfak', text: 'Tezgâhın pencere önündeki, güneş alan yerine koyun. Ocağın ve fırının sıcağından uzak tutun.' },
-  { id: 'kapali', name: 'Kapalı balkon', text: 'Güneşi bol alan cam kenarı bitkilerin hepsi için çok uygundur. Yazın öğle sıcağında camı aralayın.' },
-  { id: 'acik', name: 'Açık balkon', text: 'En bol güneş burada. Yağmurda hazne taşabilir, seti saçak altına alın. Don beklenen gecelerde içeri taşıyın.' },
-]
-
 export const kitchenFaqs = [
+  { q: 'Seti nereye koymalıyım?', a: 'Bol güneş alan her yere: mutfağa, masaya ya da balkona. Ocağın ve fırının sıcağından uzak tutun. Açık balkonda yağmur suyu hazneyi taşırabilir, saçak altı daha uygundur.' },
   { q: 'Her saksıya farklı bitki seçebilir miyim?', a: 'Evet. Her saksının bitkisini tek tek seçersiniz, isterseniz aynı bitkiden birkaç tane de koyabilirsiniz. Biberiye, kekik ve lavanta kuru toprağı; ötekiler suyu sever. Benzer olanları bir araya getirirseniz bakımı kolaylaşır.' },
   { q: 'Mutfakta güneş az, yine de olur mu?', a: 'Nane yarı gölgeye de uyar, ötekiler bol güneş ister. Güneş almayan bir tezgâhta zayıf ve seyrek büyürler; biber, domates ve çilek meyve vermeyebilir. Mutfağınız loşsa seti balkona ya da güneşli bir pencere önüne koyun.' },
   { q: 'Su haznesi nasıl çalışır?', a: 'Hazneyi siz doldurursunuz, fitil suyu toprağa taşır. Öteki saksılarımızla aynı mantıktır; [nasıl çalıştığını blogda anlattık](/blog/kendi-kendini-sulayan-saksi-nasil-calisir).' },

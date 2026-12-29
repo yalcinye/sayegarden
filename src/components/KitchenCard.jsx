@@ -4,17 +4,16 @@ import { SALES_OPEN } from '../data/products.js'
 import { priceText } from './Soon.jsx'
 import { CareLine } from './ProductCard.jsx'
 import { Sun, Drop } from './Icons.jsx'
-import KitchenArt, { KitchenPlace } from './KitchenArt.jsx'
+import KitchenSet from './KitchenSet.jsx'
 
 // Bitki listesindeki Mutfak Bahçesi kartı (ProductCard ile aynı düzen).
 export default function KitchenCard() {
   const min = Math.min(...kitchenSizes.map((s) => s.price)), same = kitchenSizes.every((s) => s.price === min)
   return (
     <article className="group relative flex flex-col">
-      <Link to={KITCHEN.to} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+      <Link to={KITCHEN.to} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[#EAE0D0]">
         <span className="absolute inset-0 transition-transform duration-1000 ease-out group-hover:scale-[1.04]">
-          <KitchenPlace place="mutfak" className="absolute inset-0 h-full w-full" />
-          <KitchenArt plants={['biberiye', 'kekik', 'lavanta']} className="absolute inset-x-0 bottom-[4%] h-[84%] w-full" />
+          <KitchenSet plants={['yesil-feslegen', 'biber', 'nane']} className="absolute inset-0 h-full w-full" />
         </span>
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-cream/95 px-3 py-1 font-ui text-[11px] font-medium tracking-wide text-ink shadow-sm">Yeni</span>
       </Link>
