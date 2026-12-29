@@ -8,6 +8,8 @@ import { postBySlug, posts, postDate } from '../data/posts.js'
 import { img } from '../data/products.js'
 import { priceText } from '../components/Soon.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
+import { Instagram } from '../components/Icons.jsx'
+import { INSTAGRAM, instagramUrl } from '../lib/instagram.js'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 import NotFound from './NotFound.jsx'
 
@@ -133,6 +135,14 @@ export default function BlogPost() {
             <a href={wa('Merhaba, kendi kendini sulayan saksı hakkında bir sorum var.')} {...ext} className="btn-ghost">WhatsApp’tan sorun</a>
             <Link to="/bitkiler" className="btn-primary">Bitkilere göz atın</Link>
           </div>
+          <a href={instagramUrl} {...ext} className="group !mt-8 flex items-center gap-4 rounded-2xl border border-moss/15 bg-mint/50 p-5 transition-colors hover:border-moss/40 sm:p-6">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-moss text-cream"><Instagram width={24} height={24} /></span>
+            <span className="min-w-0 leading-snug">
+              <span className="block font-serif text-2xl text-ink group-hover:text-moss-light">Bizi Instagram’da takip edin</span>
+              <span className="mt-1 block text-[15px] text-ink/70">@{INSTAGRAM}</span>
+            </span>
+            <span aria-hidden="true" className="ml-auto text-xl text-moss transition-transform group-hover:translate-x-1">→</span>
+          </a>
         </div>
       </div>
 

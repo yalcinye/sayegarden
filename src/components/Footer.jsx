@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
+import { Instagram } from './Icons.jsx'
+import { INSTAGRAM, instagramUrl } from '../lib/instagram.js'
 import { openCookies } from '../lib/cookies.js'
 import { SALES_OPEN } from '../data/products.js'
 
@@ -31,6 +33,10 @@ export default function Footer() {
           <h2 className="text-xl text-brass-light">Bize ulaşın</h2>
           <p className="mt-4 font-ui text-sm leading-relaxed text-cream/80">Bitki seçimi ya da bakımıyla ilgili her sorunuzda yanınızdayız.</p>
           <a href={wa()} {...ext} className="link-line mt-4 inline-block">WhatsApp’tan yazın</a>
+          <a href={instagramUrl} {...ext} aria-label={`Instagram’da @${INSTAGRAM}`} className="group mt-6 flex w-fit items-center gap-3 font-ui text-sm text-cream/80 hover:text-white">
+            <span className="grid h-11 w-11 place-items-center rounded-full border border-cream/25 text-brass-light transition-colors group-hover:border-brass-light group-hover:bg-brass-light group-hover:text-moss"><Instagram /></span>
+            @{INSTAGRAM}
+          </a>
         </div>
       </div>
       <p className="container-x flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-cream/15 py-6 font-ui text-xs text-cream/60">© {new Date().getFullYear()} Saye Plant <button type="button" onClick={openCookies} className="py-1 underline underline-offset-4 hover:text-white">Çerez tercihleri</button></p>

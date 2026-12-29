@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
-import { Bag, Menu, Close, Search, PawMark } from './Icons.jsx'
+import { Bag, Menu, Close, Search, PawMark, Instagram } from './Icons.jsx'
 import { useCart, FREE_SHIPPING, tl } from '../cart.jsx'
 import { useFavs } from '../favorites.jsx'
 import { Heart } from './FavButton.jsx'
+import { INSTAGRAM, instagramUrl } from '../lib/instagram.js'
+import { ext } from '../lib/whatsapp.js'
 import { SALES_OPEN } from '../data/products.js'
 
 const links = [
@@ -126,7 +128,10 @@ export default function Header() {
               <NavLink key={l.label} to={l.to} className="border-b border-ink/5 py-2 font-serif text-2xl text-ink hover:text-moss">{l.label}{l.paw && <PawMark className="ml-2.5 inline-block h-5 w-5 align-[-2px] text-[#B5533C]" />}</NavLink>
             ))}
           </nav>
-          <p className="shrink-0 border-t border-ink/10 px-6 py-5 pr-24 font-ui text-sm text-ink/60">Sorunuz mu var? Sağ alttaki WhatsApp butonundan bize yazın.</p>
+          <div className="shrink-0 border-t border-ink/10 px-6 py-4 pr-24 font-ui text-sm text-ink/60">
+            <a href={instagramUrl} {...ext} aria-label={`Instagram’da @${INSTAGRAM}`} className="flex w-fit items-center gap-2.5 py-1.5 font-medium text-moss hover:text-moss-light"><Instagram />@{INSTAGRAM}</a>
+            <p className="mt-1.5">Sorunuz mu var? Sağ alttaki WhatsApp butonundan bize yazın.</p>
+          </div>
         </aside>
       </div>
     </header>
