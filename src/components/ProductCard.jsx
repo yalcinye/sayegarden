@@ -4,7 +4,26 @@ import { useCart } from '../cart.jsx'
 import { priceText, NotifyLink } from './Soon.jsx'
 import { potColors, SALES_OPEN } from '../data/products.js'
 import FavButton from './FavButton.jsx'
-import { PawMark } from './Icons.jsx'
+import { PawMark, Sun, Drop } from './Icons.jsx'
+import { spotsFor, bestSpots } from './CareArt.jsx'
+import { guideFor } from '../lib/plants.js'
+
+// Karttaki kısa bakım bilgisi: ışık ve su. Bakım rehberinden gelir; rehberi olmayan bitkide su yazılmaz.
+function careLine(p) {
+  const g = guideFor(p), best = bestSpots(p, g)
+  const light = spotsFor(p, g).includes('c') ? 'Loş köşeye uygun' : best.includes('a') ? 'Güneşli pencere' : best.includes('b') ? 'Aydınlık oda' : ''
+  const water = g?.weeks ? `${g.weeks >= 4 ? 'Ayda' : `${g.weeks} haftada`} bir su` : ''
+  return [[Sun, light], [Drop, water]].filter(([, t]) => t)
+}
+
+export function CareLine({ items }) {
+  if (!items.length) return null
+  return (
+    <ul className="mb-0.5 mt-1.5 flex flex-col gap-x-3 gap-y-0.5 font-ui text-xs text-ink/70 sm:flex-row sm:flex-wrap">
+      {items.map(([Icon, t]) => <li key={t} className="flex items-center gap-1 whitespace-nowrap"><Icon width={14} height={14} className="shrink-0 text-moss" aria-hidden="true" />{t}</li>)}
+    </ul>
+  )
+}
 
 export default function ProductCard({ product, className = '' }) {
   const { add } = useCart()
@@ -25,6 +44,7 @@ export default function ProductCard({ product, className = '' }) {
       </Link>
       <FavButton product={product} className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3" />
       <h3 className="mt-3 text-xl leading-tight sm:text-2xl"><Link to={to} className="hover:text-moss-light">{product.name}</Link></h3>
+      <CareLine items={careLine(product)} />
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
         <p className={`font-ui font-semibold ${SALES_OPEN ? 'text-[15px] text-ink' : 'text-[13px] text-brass-dark'}`}>{priceText(product.price)}</p>
         <div className="flex gap-1" role="img" aria-label={`${potColors.length} saksı rengi`}>

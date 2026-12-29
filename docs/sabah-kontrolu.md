@@ -35,7 +35,7 @@ Son okunan: setler ve hediye (2026-12-29). Sıradaki: doktor ve bulucu.
 - "İki kelimeyle karakter" (her bitki kartında “Dik. Sakin.” gibi iki kelime): önerildi, cevap bekleniyor
 - "Bitkinizin ilk yılı" (Bitkilerim’de geldiği güne göre ay ay ne beklemeli, ne yapmalı): önerildi, cevap bekleniyor
 - "Yedek fitil ve parça" (saksının fitili ve parçaları ayrıca alınabilir): önerildi, cevap bekleniyor
-- "Kartta ışık ve su" (her bitki kartında “Loş köşeye uygun · ayda bir su” gibi kısa bir bilgi satırı): önerildi, cevap bekleniyor
+- "Kartta ışık ve su" (her bitki kartında “Loş köşeye uygun · ayda bir su” gibi kısa bir bilgi satırı): yayında
 
 ## Bakılan siteler (bir daha seçilmez)
 Her sabah her alandan farklı 10 yurt dışı e-ticaret sitesi incelenir: bize ne uyarlayabiliriz? Bakılan siteler buraya tarihiyle, tek satırda eklenir.
