@@ -108,7 +108,7 @@ function KitchenLine({ item: { key, kitchen, unitPrice, qty }, setQty, remove, o
   const to = kitchenUrl(kitchen)
   return (
     <li className="flex gap-4 py-4">
-      <Link to={to} onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#EAE0D0]"><KitchenSet plants={kitchen} className="w-full" /></Link>
+      <Link to={to} onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#E5DCCE]"><KitchenSet plants={kitchen} className="w-full" /></Link>
       <div className="flex flex-1 flex-col">
         <div className="flex justify-between gap-2">
           <Link to={to} onClick={onNavigate} className="font-serif text-xl leading-tight">{KITCHEN.name}, {kitchenSize(kitchen.length).name} set</Link>

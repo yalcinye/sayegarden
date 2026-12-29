@@ -13,7 +13,7 @@ export default function KitchenFeature() {
   const put = (id) => { setPlants(plants.map((p, i) => (i === slot ? id : p))); setSlot((slot + 1) % n) }
   return (
     <div className="grid overflow-hidden rounded-3xl bg-mint md:grid-cols-[1fr_1.1fr]">
-      <div className="relative h-[340px] overflow-hidden bg-[#EAE0D0] sm:h-[440px] md:h-auto md:min-h-[540px]">
+      <div className="relative h-[340px] overflow-hidden bg-[#E5DCCE] sm:h-[440px] md:h-auto md:min-h-[540px]">
         <KitchenSet plants={plants} onPick={setSlot} active={slot} names title={KITCHEN.name} className="absolute inset-0 h-full w-full" />
       </div>
       <div className="min-w-0 p-7 sm:p-10 lg:p-14">

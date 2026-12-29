@@ -1,6 +1,6 @@
 import { kitchenPhoto, potPhoto } from '../data/kitchen.js'
 
-// Bitkinin gerçek fotoğrafı. close: saksının içinde görünen yakın çekim. Fotoğrafı henüz yoksa kısa bir not görünür (mini: notsuz).
+// Bitkinin gerçek fotoğrafı. close: yakın çekim. Fotoğrafı henüz yoksa kısa bir not görünür (mini: notsuz).
 export default function KitchenPhoto({ id, alt = '', close, mini, className = '' }) {
   const src = close ? potPhoto(id) : kitchenPhoto(id)
   return src

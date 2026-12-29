@@ -11,7 +11,7 @@ export default function KitchenCard() {
   const min = Math.min(...kitchenSizes.map((s) => s.price)), same = kitchenSizes.every((s) => s.price === min)
   return (
     <article className="group relative flex flex-col">
-      <Link to={KITCHEN.to} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[#EAE0D0]">
+      <Link to={KITCHEN.to} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[#E5DCCE]">
         <span className="absolute inset-0 transition-transform duration-1000 ease-out group-hover:scale-[1.04]">
           <KitchenSet plants={['yesil-feslegen', 'biber', 'nane']} className="absolute inset-0 h-full w-full" />
         </span>

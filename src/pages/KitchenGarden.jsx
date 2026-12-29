@@ -44,7 +44,7 @@ export default function KitchenGarden() {
         <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{KITCHEN.name}</span></nav>
         <div className="mt-6 grid gap-8 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-44 md:self-start">
-            <div className="relative isolate aspect-[1/1] w-full overflow-hidden rounded-2xl bg-[#EAE0D0] md:aspect-auto md:h-[clamp(420px,calc(100svh-17rem),42rem)]">
+            <div className="relative isolate aspect-[1/1] w-full overflow-hidden rounded-2xl bg-[#E5DCCE] md:aspect-auto md:h-[clamp(420px,calc(100svh-17rem),42rem)]">
               <KitchenSet plants={plants} active={slot} onPick={setSlot} names title={what} className="absolute inset-0 h-full w-full" />
               <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 font-ui text-xs font-medium text-moss shadow-sm"><Drop width={14} height={14} /> Kendi kendini sular</p>
             </div>
