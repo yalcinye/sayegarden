@@ -5,6 +5,8 @@ import AccessoryArt from '../components/AccessoryArt.jsx'
 import { accessories } from '../data/accessories.js'
 import ProductCard from '../components/ProductCard.jsx'
 import BambooCard from '../components/BambooCard.jsx'
+import KitchenCard from '../components/KitchenCard.jsx'
+import { KITCHEN } from '../data/kitchen.js'
 import { BAMBOO, stalks } from '../data/bamboo.js'
 import { categories, sizes, SALES_OPEN } from '../data/products.js'
 import { useProducts } from '../products.jsx'
@@ -54,7 +56,9 @@ export default function Shop() {
   // Şans bambusu ayrı bir ürün sayfasıdır; uygun süzgeçlerde listede de görünür.
   const bamboo = !size && (!cat || cat === 'hediye' || cat === 'kolay') && (!light || light === 'b') && (!q || plain(BAMBOO.keys).includes(q))
   const bambooAt = sort === 'onerilen' ? (q ? 0 : 3) : sort === 'artan' ? list.filter((p) => p.price < stalks[0].price).length : list.filter((p) => p.price > stalks[0].price).length
-  const total = list.length + (bamboo ? 1 : 0)
+  const kitchen = !size && (!cat || cat === 'hediye') && !light && (!q || plain(KITCHEN.keys).includes(q))
+  const special = bamboo || kitchen
+  const total = list.length + (bamboo ? 1 : 0) + (kitchen ? 1 : 0)
 
   const title = categories.find((c) => c.id === cat)?.name || (size ? `${size} Bitkiler` : light ? LIGHTS.find(([id]) => id === light)[2] : 'Tüm Bitkiler')
   useTitle(title)
@@ -142,9 +146,10 @@ export default function Shop() {
         <p className="py-20 text-center font-serif text-2xl text-ink/70">Bu seçime uyan bitki yok.</p>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
-          {list.slice(0, bamboo ? bambooAt : undefined).map((p) => <ProductCard key={p.id} product={p} />)}
+          {list.slice(0, special ? bambooAt : undefined).map((p) => <ProductCard key={p.id} product={p} />)}
+          {kitchen && <KitchenCard />}
           {bamboo && <BambooCard />}
-          {bamboo && list.slice(bambooAt).map((p) => <ProductCard key={p.id} product={p} />)}
+          {special && list.slice(bambooAt).map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       )}
 

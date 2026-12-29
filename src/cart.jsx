@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useProducts } from './products.jsx'
 import { accessoryOption } from './data/accessories.js'
 import { stalkOf, bambooPrice } from './data/bamboo.js'
+import { kitchenPlant, kitchenPrice } from './data/kitchen.js'
 import { standPrice, stonePrice, extrasPrice, REPOT_PRICE } from './data/products.js'
 
 const CartContext = createContext(null)
@@ -84,6 +85,13 @@ export function CartProvider({ children }) {
     setLast(null)
     setOpen(true)
   }
+  // Mutfak Bahçesi: seçilen bitkiler sırasıyla; aynı set eklenince adedi artar.
+  const addKitchen = (plants, qty = 1) => {
+    const key = `mutfak:${plants.join('-')}`
+    setItems((prev) => (prev.some((i) => i.key === key) ? prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i)) : [...prev, { key, kitchen: plants, qty }]))
+    setLast(null)
+    setOpen(true)
+  }
   const setQty = (key, qty) =>
     setItems((prev) => (qty <= 0 ? prev.filter((i) => i.key !== key) : prev.map((i) => (i.key === key ? { ...i, qty } : i))))
   const remove = (key) => setItems((prev) => prev.filter((i) => i.key !== key))
@@ -100,6 +108,7 @@ export function CartProvider({ children }) {
         const stalk = stalkOf(i.bamboo.n)
         return stalk && { ...i, unitPrice: bambooPrice(i.bamboo.n, i.bamboo.vase, i.bamboo.stone) }
       }
+      if (i.kitchen) return i.kitchen.every(kitchenPlant) && kitchenPrice(i.kitchen) > 0 && { ...i, unitPrice: kitchenPrice(i.kitchen) }
       if (i.repot) {
         const plant = i.repot.plantId ? products.find((p) => p.id === i.repot.plantId) : null
         return { ...i, plant, unitPrice: REPOT_PRICE + (plant?.price || 0) }
@@ -116,7 +125,7 @@ export function CartProvider({ children }) {
   const shipping = plantTotal === 0 || plantTotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE
 
   return (
-    <CartContext.Provider value={{ items: detailed, last, setLast, update, add, addGift, addRepot, addAccessory, addBamboo, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
+    <CartContext.Provider value={{ items: detailed, last, setLast, update, add, addGift, addRepot, addAccessory, addBamboo, addKitchen, setQty, remove, clear, count, subtotal, plantTotal, shipping, open, setOpen }}>
       {children}
     </CartContext.Provider>
   )

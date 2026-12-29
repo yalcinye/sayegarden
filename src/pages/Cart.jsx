@@ -20,7 +20,7 @@ export default function Cart() {
   const [placed, setPlaced] = useState(false)
   const [delivery, setDelivery] = useState('kargo')
   // Soğuk yalnızca canlı bitkiyi etkiler; toprak, taş ve hediye kartında sorulmaz.
-  const living = items.some((i) => i.product || i.bamboo || i.repot?.plantId)
+  const living = items.some((i) => i.product || i.bamboo || i.kitchen || i.repot?.plantId)
 
   if (placed) {
     return (

@@ -12,6 +12,7 @@ import { SALES_OPEN } from '../data/products.js'
 const links = [
   { to: '/bitkiler', label: 'Tüm Bitkiler' },
   { to: '/bitki-bulucu', label: 'Bitki Bulucu' },
+  { to: '/mutfak-bahcesi', label: 'Mutfak Bahçesi' },
   { to: '/sans-bambusu', label: 'Şans Bambusu' },
   { to: '/setler', label: 'Hazır Setler' },
   { to: '/bitkiler?kategori=kolay', label: 'Bakımı Kolay' },
@@ -38,9 +39,10 @@ const messages = [SALES_OPEN ? `${tl(FREE_SHIPPING)} üzeri ücretsiz kargo` : '
 const cats = [
   { to: '/bitkiler', label: 'Tüm Bitkiler' },
   { to: '/bitki-bulucu', label: 'Bitki Bulucu', star: true },
+  { to: '/mutfak-bahcesi', label: 'Mutfak Bahçesi' },
   { to: '/bitkiler?boyut=Büyük', label: 'Büyük Bitkiler' },
   { to: '/bitkiler?kategori=kolay', label: 'Bakımı Kolay' },
-  { to: '/bitkiler?kategori=az-isik', label: 'Az Işığa Uygun' },
+  { to: '/bitkiler?kategori=az-isik', label: 'Az Işık' },
   { to: '/sans-bambusu', label: 'Şans Bambusu' },
   { to: '/setler', label: 'Setler' },
   { to: '/bitkiler?kategori=evcil-dostu', label: 'Evcil Dostu', paw: true },
@@ -108,10 +110,10 @@ export default function Header() {
         <nav aria-label="Kategoriler" className="border-t border-ink/5">
           <ul className="no-scrollbar mx-auto flex max-w-[1600px] gap-1.5 overflow-x-auto px-5 py-2 lg:px-4 [&>li:first-child]:ml-auto [&>li:last-child]:mr-auto lg:gap-0 2xl:gap-1">
             {cats.map((c) => {
-              const on = (['/bitki-doktoru', '/bitki-bulucu'].includes(c.to) && pathname === c.to) || pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to || (['/bakim', '/blog'].includes(c.to) && pathname.startsWith(`${c.to}/`))
+              const on = (['/bitki-doktoru', '/bitki-bulucu', '/mutfak-bahcesi'].includes(c.to) && pathname === c.to) || pathname + search === encodeURI(c.to) || pathname + decodeURIComponent(search) === c.to || (['/bakim', '/blog'].includes(c.to) && pathname.startsWith(`${c.to}/`))
               return (
                 <li key={c.to} className="shrink-0">
-                  <Link to={c.to} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-1.5 lg:text-[13px] min-[1340px]:text-sm 2xl:px-2 2xl:text-[15px] ${on ? 'bg-moss text-cream' : c.star ? 'bg-mint text-moss hover:bg-moss hover:text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.star && <span aria-hidden="true" className="text-brass">✦</span>}{c.paw && <PawMark className={`h-[15px] w-[15px] shrink-0 ${on ? 'text-brass-light' : 'text-[#B5533C]'}`} />}{c.label}</Link>
+                  <Link to={c.to} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-ui text-[15px] font-medium transition-colors lg:px-1.5 lg:text-[13px] min-[1440px]:text-sm 2xl:px-2 2xl:text-[15px] ${on ? 'bg-moss text-cream' : c.star ? 'bg-mint text-moss hover:bg-moss hover:text-cream' : 'text-ink/85 hover:bg-sand hover:text-moss'}`}>{c.star && <span aria-hidden="true" className="text-brass">✦</span>}{c.paw && <PawMark className={`h-[15px] w-[15px] shrink-0 ${on ? 'text-brass-light' : 'text-[#B5533C]'}`} />}{c.label}</Link>
                 </li>
               )
             })}

@@ -6,6 +6,8 @@ import { potColors, stands, stones, extras, repotFrom } from '../data/products.j
 import PlantArt from './PlantArt.jsx'
 import AccessoryArt from './AccessoryArt.jsx'
 import BambooArt from './BambooArt.jsx'
+import KitchenArt from './KitchenArt.jsx'
+import { KITCHEN, kitchenSize, kitchenUrl, plantList } from '../data/kitchen.js'
 import { BAMBOO, stalkOf, vaseStone, bambooUrl, bambooExtras, isSet, SET_OFF } from '../data/bamboo.js'
 
 const day = (d) => new Date(`${d}T00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -102,6 +104,26 @@ function BambooLine({ item: { key, bamboo, unitPrice, qty }, setQty, remove, onN
   )
 }
 
+function KitchenLine({ item: { key, kitchen, unitPrice, qty }, setQty, remove, onNavigate }) {
+  const to = kitchenUrl(kitchen)
+  return (
+    <li className="flex gap-4 py-4">
+      <Link to={to} onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-sand"><KitchenArt plants={kitchen} className="w-full" /></Link>
+      <div className="flex flex-1 flex-col">
+        <div className="flex justify-between gap-2">
+          <Link to={to} onClick={onNavigate} className="font-serif text-xl leading-tight">{KITCHEN.name}, {kitchenSize(kitchen.length).name} set</Link>
+          <span className="text-sm font-medium">{tl(unitPrice * qty)}</span>
+        </div>
+        <span className="mt-0.5 text-xs text-ink/55">{plantList(kitchen)}</span>
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <QtyPicker small value={qty} onChange={(q) => setQty(key, q)} />
+          <button onClick={() => remove(key)} className="text-xs text-ink/50 underline-offset-2 hover:text-clay hover:underline">Kaldır</button>
+        </div>
+      </div>
+    </li>
+  )
+}
+
 export default function CartLines({ onNavigate }) {
   const { items, setQty, remove } = useCart()
   return (
@@ -110,6 +132,7 @@ export default function CartLines({ onNavigate }) {
         if (i.gift) return <GiftLine key={i.key} item={i} remove={remove} />
         if (i.acc) return <AccessoryLine key={i.key} item={i} setQty={setQty} remove={remove} onNavigate={onNavigate} />
         if (i.bamboo) return <BambooLine key={i.key} item={i} setQty={setQty} remove={remove} onNavigate={onNavigate} />
+        if (i.kitchen) return <KitchenLine key={i.key} item={i} setQty={setQty} remove={remove} onNavigate={onNavigate} />
         if (i.repot) return <RepotLine key={i.key} item={i} setQty={setQty} remove={remove} onNavigate={onNavigate} />
         const pot = potColors.find((c) => c.id === i.potColor)
         const stand = stands.find((s) => s.id === i.stand)

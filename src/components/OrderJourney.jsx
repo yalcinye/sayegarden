@@ -54,13 +54,13 @@ const Parcel = ({ x, y, s = 1, children }) => (
 )
 
 const scenes = {
-  sec: ({ pot, bamboo }) => (
+  sec: ({ pot, bamboo, kitchen }) => (
     <>
       <rect x="66" y="14" width="68" height="122" rx="11" fill={MOSS} />
       <rect x="71" y="21" width="58" height="108" rx="6" fill="#FBF8F2" />
       {bamboo
         ? <><Stalks x={100} y={84} s={0.74} tag="sway" vase={bamboo.vase} stone={bamboo.stone} /><text x="100" y="100" textAnchor="middle" fontSize="11" fontWeight="600" fill={MOSS}>{bamboo.n} dal</text></>
-        : <><Plant pot={pot} x={100} y={82} s={0.86} tag="sway" />{['#E3D5BC', '#C2683F', '#2B2D2A', '#9DAE94'].map((c, i) => <circle key={c} cx={82 + i * 12} cy="96" r="3.8" fill={c} />)}</>}
+        : <><Plant pot={pot} x={100} y={82} s={0.86} tag="sway" />{kitchen ? <text x="100" y="99" textAnchor="middle" fontSize="11" fontWeight="600" fill={MOSS}>{kitchen} saksı</text> : ['#E3D5BC', '#C2683F', '#2B2D2A', '#9DAE94'].map((c, i) => <circle key={c} cx={82 + i * 12} cy="96" r="3.8" fill={c} />)}</>}
       <g data-a="tap" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}><rect x="79" y="107" width="42" height="13" rx="6.5" fill={MOSS} /><path d="M95 113.5l3 3 6-6" stroke="#FBF8F2" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
     </>
   ),
@@ -105,7 +105,7 @@ const STEP = 2600 // her adımın süresi (ms)
 // bamboo: { n, vase, stone } verilirse adımlar şans bambusuna göre yazılır (saksı yok, suda yaşar).
 // Ürün sayfası: siparişin eve gelişi dört adımda. Tarihler bugüne göre hesaplanır.
 // Hareket, telefon ayarlarından etkilenmemesi için kare kare yazılır.
-export default function OrderJourney({ pot, bamboo }) {
+export default function OrderJourney({ pot, bamboo, kitchen }) {
   const [bursa, setBursa] = useState(false)
   const [on, setOn] = useState(0)
   const root = useRef(null)
@@ -138,12 +138,12 @@ export default function OrderJourney({ pot, bamboo }) {
   const warm = coldSeason() && !bursa
   const extras = bamboo && [bamboo.vase && 'Cam vazo', bamboo.stone && (bamboo.vase ? 'taş' : 'Taş')].filter(Boolean).join(' ve ')
   const steps = [
-    { art: 'sec', when: longDay(d.now), title: 'Siz seçersiniz', text: bamboo ? 'Dal adedini, isterseniz cam vazoyu ve taşı seçersiniz.' : 'Bitkinizi, saksı rengini ve isterseniz stand ile taşı seçersiniz.' },
-    { art: 'hazirla', when: longDay(d.ship), title: 'Biz hazırlarız', text: `${bamboo ? `Dallarınızın kökleri nemli kalacak şekilde sarılır ve kutuya girer.${extras ? ` ${extras} da özenle paketlenir.` : ''}` : 'Bitkiniz saksısına yerleşir, sulanır ve kutusuna girer.'}${warm ? ' Yolda hava çok serinse yanına ısıtıcı ped koyarız.' : ''}` },
+    { art: 'sec', when: longDay(d.now), title: 'Siz seçersiniz', text: kitchen ? 'Setin boyunu ve her saksının bitkisini seçersiniz.' : bamboo ? 'Dal adedini, isterseniz cam vazoyu ve taşı seçersiniz.' : 'Bitkinizi, saksı rengini ve isterseniz stand ile taşı seçersiniz.' },
+    { art: 'hazirla', when: longDay(d.ship), title: 'Biz hazırlarız', text: `${bamboo ? `Dallarınızın kökleri nemli kalacak şekilde sarılır ve kutuya girer.${extras ? ` ${extras} da özenle paketlenir.` : ''}` : kitchen ? 'Bitkileriniz saksılarına yerleşir, sulanır ve kutusuna girer.' : 'Bitkiniz saksısına yerleşir, sulanır ve kutusuna girer.'}${warm ? ' Yolda hava çok serinse yanına ısıtıcı ped koyarız.' : ''}` },
     bursa
       ? { art: 'yol', when: longDay(d.ship), title: 'Ekibimiz getirir', text: `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verilen Bursa siparişini aynı gün kendi ekibimiz teslim eder.` }
       : { art: 'yol', when: '1–3 iş günü', title: 'Yola çıkar', text: `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verilen sipariş aynı gün kargoya verilir.` },
-    { art: 'kapi', when: bursa ? longDay(d.ship) : dayRange(d.from, d.to), title: 'Evinize yerleşir', text: `${bamboo ? 'Dalları kutudan çıkarıp suya yerleştirirsiniz.' : 'Şeridi çekip bitkinizi çıkarırsınız.'} 30 günlük garanti için ilk 48 saatte fotoğrafını bize gönderirsiniz.`, link: true },
+    { art: 'kapi', when: bursa ? longDay(d.ship) : dayRange(d.from, d.to), title: 'Evinize yerleşir', text: `${bamboo ? 'Dalları kutudan çıkarıp suya yerleştirirsiniz.' : kitchen ? 'Setinizi kutudan çıkarıp güneşli bir yere koyarsınız.' : 'Şeridi çekip bitkinizi çıkarırsınız.'} 30 günlük garanti için ilk 48 saatte fotoğrafını bize gönderirsiniz.`, link: true },
   ]
   return (
     <section className="container-x pt-8 lg:pt-14" aria-labelledby="yolculuk">
@@ -165,7 +165,7 @@ export default function OrderJourney({ pot, bamboo }) {
               const Scene = scenes[s.art]
               return (
                 <li key={s.art} className="grid grid-cols-[7.5rem_1fr] items-center gap-4 lg:block">
-                  <svg viewBox="0 0 200 150" aria-hidden="true" className={`w-full overflow-hidden rounded-2xl bg-mint transition-shadow duration-500 ${on === i ? 'ring-2 ring-brass-light' : 'ring-2 ring-transparent'}`}><Scene pot={pot} warm={warm} bamboo={bamboo} /></svg>
+                  <svg viewBox="0 0 200 150" aria-hidden="true" className={`w-full overflow-hidden rounded-2xl bg-mint transition-shadow duration-500 ${on === i ? 'ring-2 ring-brass-light' : 'ring-2 ring-transparent'}`}><Scene pot={pot} warm={warm} bamboo={bamboo} kitchen={kitchen} /></svg>
                   <div className="lg:mt-5">
                     <p className="font-ui text-xs font-medium text-brass-light">{s.when}</p>
                     <h3 className="mt-1 text-2xl leading-tight">{s.title}</h3>
