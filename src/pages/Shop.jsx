@@ -74,9 +74,10 @@ export default function Shop() {
     <section className="container-x py-10 lg:py-14">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <h1 className="h-display text-5xl sm:text-6xl">{title}</h1>
-        <label className="flex w-full items-center gap-3 border-b border-ink/30 pb-2 focus-within:border-moss sm:w-72">
+        {/* Telefon ve tablet için; bilgisayarda üst çubuktaki kutu kullanılır (Header.jsx, HeaderSearch) */}
+        <label className="flex w-full items-center gap-3 border-b border-ink/30 pb-2 focus-within:border-moss sm:w-72 lg:hidden">
           <Search width={18} height={18} strokeWidth={1.5} className="text-ink/60" />
-          <input ref={input} type="search" value={query} onChange={(e) => setFilter('ara', e.target.value)} placeholder="Bitki ara" aria-label="Bitki ara" className="w-full bg-transparent font-ui text-base focus:outline-none" />
+          <input ref={input} type="search" value={query} onChange={(e) => setFilter('ara', e.target.value)} placeholder="Bitki ara" aria-label="Bitki ara" autoComplete="off" spellCheck={false} className="w-full bg-transparent font-ui text-base focus:outline-none" />
         </label>
       </div>
 

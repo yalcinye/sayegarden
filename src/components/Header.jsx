@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { Bag, Menu, Close, Search, PawMark, Instagram } from './Icons.jsx'
 import { useCart, FREE_SHIPPING, tl } from '../cart.jsx'
@@ -54,6 +54,33 @@ const cats = [
   { to: '/blog', label: 'Blog' },
 ]
 
+// Bilgisayardaki arama kutusu: yazdıkça sonuçlar /bitkiler sayfasında açılır, imleç kutuda kalır.
+function HeaderSearch() {
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const input = useRef(null)
+  const params = new URLSearchParams(pathname === '/bitkiler' ? search : '')
+  const query = params.get('ara') || ''
+  const [text, setText] = useState(query)
+  // Adres başka yerden değişirse (süzgeç, geri tuşu) kutu ona uyar; yazarken dokunmaz.
+  useEffect(() => { if (document.activeElement !== input.current) setText(query) }, [query, pathname])
+  const go = (value) => {
+    // Yeni arama bütün bitkilerde yapılır; süren aramada seçilen süzgeçler korunur.
+    const next = params.has('ara') ? params : new URLSearchParams()
+    next.set('ara', value)
+    navigate(`/bitkiler?${next}`, { replace: params.has('ara') })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  return (
+    <form role="search" onSubmit={(e) => { e.preventDefault(); go(text) }} className="hidden lg:block">
+      <label className="flex w-56 cursor-text items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-4 py-2.5 font-ui text-sm text-ink/50 transition focus-within:border-moss focus-within:bg-white hover:border-ink/40">
+        <Search width={17} height={17} strokeWidth={1.6} className="shrink-0" />
+        <input ref={input} type="search" value={text} onChange={(e) => { setText(e.target.value); go(e.target.value) }} placeholder="Bitki ara…" aria-label="Bitki ara" autoComplete="off" spellCheck={false} className="w-full min-w-0 bg-transparent text-ink placeholder:text-ink/50 focus:outline-none" />
+      </label>
+    </form>
+  )
+}
+
 export default function Header() {
   const { count, setOpen } = useCart()
   const { ids: favs } = useFavs()
@@ -91,7 +118,7 @@ export default function Header() {
             <button onClick={() => setMenu(true)} className="-ml-1 p-1 text-ink" aria-label="Menüyü aç" aria-expanded={menu}><Menu width={22} height={22} strokeWidth={1.5} /></button>
             {/* Telefonda menünün yanında, bilgisayarda sağda (aşağıda) */}
             <a href={instagramUrl} {...ext} aria-label={`Instagram’da @${INSTAGRAM}`} className="grid h-9 w-9 place-items-center rounded-full bg-moss text-cream transition-colors hover:bg-moss-light lg:hidden"><Instagram width={20} height={20} /></a>
-            <Link to="/bitkiler?ara=" className="hidden w-56 items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-4 py-2.5 font-ui text-sm text-ink/50 transition hover:border-ink/40 lg:flex" aria-label="Bitki ara"><Search width={17} height={17} strokeWidth={1.6} /> Bitki ara…</Link>
+            <HeaderSearch />
           </div>
           <Logo />
           <div className="flex items-center justify-end gap-3 sm:gap-5">
