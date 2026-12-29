@@ -21,11 +21,11 @@ export default function KitchenSet({ plants, active = -1, onPick, names, classNa
       {title && <title>{`${title}: ${plants.map((p) => kitchenPlant(p).name).join(', ')}`}</title>}
       <image href={`/static/mutfak/acili-${n}.webp`} x="-215" y="-215" width="430" height="430" />
       {order.map((i) => {
-        const p = plants[i], [x, y, r] = at[i], photo = bushPhoto(p), size = Math.max(122, HEIGHT[p] * 1.2 + 30)
+        const p = plants[i], [x, y, r] = at[i], size = Math.max(122, HEIGHT[p] * 1.2 + 30)
         return (
           <g key={i} transform={`translate(${x} ${y}) scale(${(r / 50).toFixed(3)})`} onClick={onPick && (() => onPick(i))} className={onPick ? 'cursor-pointer' : undefined}>
             {active === i && <ellipse rx="54.5" ry="29" fill="none" stroke="#1F3529" strokeWidth="3" />}
-            {photo && <image key={p} href={photo} x={-size / 2} y={28 - size} width={size} height={size} className="animate-[pagein_0.45s_ease]" />}
+            <image key={p} href={bushPhoto(p)} x={-size / 2} y={28 - size} width={size} height={size} className="animate-[pagein_0.45s_ease]" />
             {onPick && <path d="M-52-60H52V60H-52Z" fill="transparent" />}
           </g>
         )

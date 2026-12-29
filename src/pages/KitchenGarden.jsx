@@ -7,7 +7,7 @@ import OrderJourney from '../components/OrderJourney.jsx'
 import Accordion from '../components/Accordion.jsx'
 import QtyPicker from '../components/QtyPicker.jsx'
 import { Drop, Sun, Truck, Shield, Check, Leaf } from '../components/Icons.jsx'
-import { KITCHEN, kitchenSizes, kitchenPlants, kitchenPlant, kitchenPrice, kitchenMixes, kitchenFaqs, fillSet, plantList, waterOf } from '../data/kitchen.js'
+import { KITCHEN, kitchenSizes, kitchenPlants, kitchenPlant, kitchenPrice, kitchenMixes, kitchenFaqs, fillSet, plantList, waterOf, samplePhoto } from '../data/kitchen.js'
 import { SAME_DAY_CUTOFF, SALES_OPEN } from '../data/products.js'
 import { priceText, NotifyLink } from '../components/Soon.jsx'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
@@ -48,7 +48,7 @@ export default function KitchenGarden() {
               <KitchenSet plants={plants} active={slot} onPick={setSlot} names title={what} className="absolute inset-0 h-full w-full" />
               <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 font-ui text-xs font-medium text-moss shadow-sm"><Drop width={14} height={14} /> Kendi kendini sular</p>
             </div>
-            <p className="mt-2 font-ui text-xs text-ink/55">Bitki fotoğrafları gerçektir; saksı seti tasarım görselidir, son hâli biraz farklı olabilir. Fide mevsimine göre çiçeksiz ya da meyvesiz gelebilir.</p>
+            <p className="mt-2 font-ui text-xs text-ink/55">Bitki fotoğrafları gerçektir, yalnızca reyhanınki temsilîdir; saksı seti tasarım görselidir, son hâli biraz farklı olabilir. Fide mevsimine göre çiçeksiz ya da meyvesiz gelebilir.</p>
           </div>
 
           <div>
@@ -73,7 +73,7 @@ export default function KitchenGarden() {
               <div className="mt-3 flex gap-2 sm:gap-3" role="group" aria-label="Saksılar">
                 {plants.map((p, i) => (
                   <button key={i} onClick={() => setSlot(i)} aria-pressed={slot === i} aria-label={`${i + 1}. saksı: ${kitchenPlant(p).name}`} className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 px-1 py-2.5 text-center font-ui sm:flex-row sm:gap-2.5 sm:px-2.5 sm:text-left ${box(slot === i)}`}>
-                    <KitchenPhoto key={p} id={p} close mini className="h-11 w-11 shrink-0 animate-[pagein_0.45s_ease] rounded-full" />
+                    <KitchenPhoto key={p} id={p} close className="h-11 w-11 shrink-0 animate-[pagein_0.45s_ease] rounded-full" />
                     <span className="min-w-0"><span className="block text-[11px] text-ink/60">{i + 1}. saksı</span><span className="block text-xs font-medium leading-tight sm:text-[13px]">{kitchenPlant(p).name}</span></span>
                   </button>
                 ))}
@@ -92,7 +92,7 @@ export default function KitchenGarden() {
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {kitchenMixes.map((m) => { const set = fillSet(m.plants, n), on = plants.join() === set.join(); return (
                   <button key={m.id} onClick={() => mix(m)} aria-pressed={on} className={`flex items-center gap-3 px-3 py-2.5 text-left sm:flex-col sm:items-start sm:gap-2 ${box(on)}`}>
-                    <span className="flex -space-x-2.5">{m.plants.slice(0, 3).map((p) => <KitchenPhoto key={p} id={p} close mini className="h-9 w-9 rounded-full ring-2 ring-cream" />)}</span>
+                    <span className="flex -space-x-2.5">{m.plants.slice(0, 3).map((p) => <KitchenPhoto key={p} id={p} close className="h-9 w-9 rounded-full ring-2 ring-cream" />)}</span>
                     <span className="font-ui text-sm font-medium">{m.name}</span>
                   </button>
                 ) })}
@@ -126,7 +126,10 @@ export default function KitchenGarden() {
           <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-5 lg:gap-x-6">
             {kitchenPlants.map((p) => (
               <li key={p.id}>
-                <KitchenPhoto id={p.id} alt={p.name} className="aspect-square w-full rounded-2xl" />
+                <div className="relative">
+                  <KitchenPhoto id={p.id} alt={p.name} className="aspect-square w-full rounded-2xl" />
+                  {samplePhoto.includes(p.id) && <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 font-ui text-[11px] text-moss">Temsilî görsel</span>}
+                </div>
                 <h3 className="mt-4 text-2xl leading-tight">{p.name}</h3>
                 <p className="mt-1 font-ui text-sm text-brass-light">{p.use}</p>
                 <ul className="mt-3 space-y-1.5 font-ui text-sm text-cream/85">

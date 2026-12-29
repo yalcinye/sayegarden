@@ -27,13 +27,13 @@ export const kitchenPlants = [
   { id: 'reyhan', name: 'Reyhan', water: 'cok', sun: 'Günde en az 6 saat güneş', use: 'Salata, şerbet ve kebap yanı', tip: 'Mor yapraklı fesleğen. Tomurcuklarını koparın, soğuktan koruyun.' },
 ]
 export const kitchenPlant = (id) => kitchenPlants.find((p) => p.id === id)
-// Reyhanın fotoğrafı gelince public/static/mutfak/ içine reyhan.webp, ust-reyhan.webp ve gur-reyhan.webp eklenip buradan çıkarılacak; o zamana kadar saksısı boş görünür.
-const noPhoto = ['reyhan']
-export const kitchenPhoto = (id) => (noPhoto.includes(id) ? null : `/static/mutfak/${id}.webp`)
+// Reyhanın görseli geçici: yeşil fesleğen fotoğrafı mora boyandı. Gerçek fotoğrafı gelince reyhan/ust-reyhan/gur-reyhan.webp yeni adlarla değiştirilip bu listeden çıkarılacak.
+export const samplePhoto = ['reyhan']
+export const kitchenPhoto = (id) => `/static/mutfak/${id}.webp`
 // Yakın çekim (seçim daireleri)
-export const potPhoto = (id) => (noPhoto.includes(id) ? null : `/static/mutfak/ust-${id}.webp`)
+export const potPhoto = (id) => `/static/mutfak/ust-${id}.webp`
 // Setteki saksıların içinde görünen, arka planı saydam kare (KitchenSet)
-export const bushPhoto = (id) => (noPhoto.includes(id) ? null : `/static/mutfak/gur-${id}.webp`)
+export const bushPhoto = (id) => `/static/mutfak/gur-${id}.webp`
 export const plantList = (plants) => plants.map((id) => kitchenPlant(id).name).join(', ')
 export const kitchenUrl = (plants) => `${KITCHEN.to}?bitki=${plants.join(',')}`
 
