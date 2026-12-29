@@ -85,12 +85,15 @@ export default function Header() {
       </div>
       <div className="border-b border-ink/10 bg-cream/95 backdrop-blur">
         <div className="container-x grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3 lg:gap-6">
             <button onClick={() => setMenu(true)} className="-ml-1 p-1 text-ink" aria-label="Menüyü aç" aria-expanded={menu}><Menu width={22} height={22} strokeWidth={1.5} /></button>
+            {/* Telefonda menünün yanında, bilgisayarda sağda (aşağıda) */}
+            <a href={instagramUrl} {...ext} aria-label={`Instagram’da @${INSTAGRAM}`} className="grid h-9 w-9 place-items-center rounded-full bg-moss text-cream transition-colors hover:bg-moss-light lg:hidden"><Instagram width={20} height={20} /></a>
             <Link to="/bitkiler?ara=" className="hidden w-56 items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-4 py-2.5 font-ui text-sm text-ink/50 transition hover:border-ink/40 lg:flex" aria-label="Bitki ara"><Search width={17} height={17} strokeWidth={1.6} /> Bitki ara…</Link>
           </div>
           <Logo />
           <div className="flex items-center justify-end gap-3 sm:gap-5">
+            <a href={instagramUrl} {...ext} aria-label={`Instagram’da @${INSTAGRAM}`} className="hidden items-center gap-2 rounded-full bg-moss py-2 pl-3 pr-4 font-ui text-sm font-medium text-cream transition-colors hover:bg-moss-light lg:flex"><Instagram width={20} height={20} />@{INSTAGRAM}</a>
             <Link to="/bitkiler?ara=" className="p-1 text-ink hover:text-moss lg:hidden" aria-label="Bitki ara"><Search width={21} height={21} strokeWidth={1.5} /></Link>
             <Link to="/favoriler" className="relative p-1 text-ink hover:text-moss" aria-label={`Favorilerim, ${favs.length} bitki`}>
               <Heart on={false} width={22} height={22} strokeWidth={1.5} />
