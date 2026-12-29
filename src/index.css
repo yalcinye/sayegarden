@@ -97,3 +97,6 @@
 @keyframes doctorWell { 0%, 30% { opacity: 0 } 50%, 85% { opacity: 1 } 100% { opacity: 0 } }
 .doctor-sick { animation: doctorSick 6s ease-in-out infinite }
 .doctor-well { animation: doctorWell 6s ease-in-out infinite }
+
+/* Ana slaytta sıradaki slayta kalan süre */
+@keyframes herobar { from { transform: scaleX(0); } to { transform: scaleX(1); } }

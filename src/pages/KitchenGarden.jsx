@@ -119,6 +119,27 @@ export default function KitchenGarden() {
         </div>
       </section>
 
+      <section className="container-x pb-16 pt-6 lg:pb-24">
+        <div className="relative isolate overflow-hidden rounded-3xl bg-moss text-cream">
+          <img src="/static/mutfak/dortlu.webp" alt="Güneşli mutfak tezgâhında domates, top fesleğen, biberiye ve lavanta dikili dörtlü set" loading="lazy" width="2000" height="940" className="aspect-[5/4] w-full object-cover object-[80%_50%] md:aspect-[2/1] md:object-right" />
+          <div className="p-7 sm:p-10 md:absolute md:inset-0 md:flex md:flex-col md:justify-center md:bg-gradient-to-r md:from-black/80 md:via-black/50 md:via-30% md:to-transparent md:to-55% lg:p-14">
+            <h2 className="h-display text-4xl sm:text-5xl lg:text-6xl">Dalından<br />tabağınıza</h2>
+            <p className="mt-4 max-w-sm font-ui leading-relaxed text-cream/90">Makarnaya fesleğen, çaya nane, salataya domates. İhtiyacınız kadar koparın, gerisi büyümeye devam etsin.</p>
+          </div>
+        </div>
+        <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-12">
+          {[['/static/mutfak/detay-su.webp', 'Saksıların arasından görünen su haznesi', 'Ortak hazne, tek dolum', 'Saksıların hepsi aynı hazneden içer. Suyu ortadaki boşluktan görür, azaldıkça eklersiniz; her saksıyı ayrı ayrı sulamazsınız.'],
+            ['/static/mutfak/elde.webp', 'Elde tutulan yeşil fesleğen', 'Güneşi gören her yer bahçeniz', 'Mutfakta, masada ya da balkonda; bol güneş alan bir yer yeter. Ocağın sıcağından uzak tutun, don beklenen gecelerde içeri alın.']].map(([src, alt, h, t]) => (
+            <div key={src}>
+              <img src={src} alt={alt} loading="lazy" width="1200" height="960" className="aspect-[5/4] w-full rounded-3xl object-cover" />
+              <h3 className="mt-6 text-3xl sm:text-4xl">{h}</h3>
+              <p className="mt-3 max-w-lg font-ui leading-relaxed text-ink/75">{t}</p>
+            </div>
+          ))}
+        </div>
+        <button onClick={() => top.current.scrollIntoView({ behavior: 'smooth' })} className="btn-primary mt-10">Setinizi kurun</button>
+      </section>
+
       <section className="bg-moss py-16 text-cream lg:py-24">
         <div className="container-x">
           <h2 className="h-display text-4xl sm:text-6xl">Bitkilerle tanışın</h2>
@@ -141,17 +162,6 @@ export default function KitchenGarden() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className="container-x pt-16 lg:pt-24">
-        <div className="grid items-center gap-8 md:grid-cols-2 lg:gap-16">
-          <img src="/static/mutfak/elde.webp" alt="Elde tutulan yeşil fesleğen" loading="lazy" width="900" height="1000" className="aspect-[5/4] w-full rounded-2xl object-cover" />
-          <div className="max-w-md">
-            <h2 className="section-title">Güneşi gören her yer bahçeniz</h2>
-            <p className="mt-5 font-ui leading-relaxed text-ink/75">Mutfakta, masada ya da balkonda; bol güneş alan bir yer yeter. Ocağın sıcağından uzak tutun. Açık balkonda seti saçak altına koyun, don beklenen gecelerde içeri alın.</p>
-            <button onClick={() => top.current.scrollIntoView({ behavior: 'smooth' })} className="btn-primary mt-7">Setinizi kurun</button>
-          </div>
         </div>
       </section>
 

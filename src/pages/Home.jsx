@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard.jsx'
 import Accordion from '../components/Accordion.jsx'
@@ -15,6 +15,7 @@ import { buildSets } from '../data/sets.js'
 import AccessoryArt from '../components/AccessoryArt.jsx'
 import LiterCalc from '../components/LiterCalc.jsx'
 import BambooFeature from '../components/BambooFeature.jsx'
+import Hero from '../components/Hero.jsx'
 import KitchenFeature from '../components/KitchenFeature.jsx'
 import KitchenSet from '../components/KitchenSet.jsx'
 import { bambooPhoto } from '../data/bamboo.js'
@@ -36,59 +37,6 @@ const steps = [
   ['Bitkiniz suyunu çeksin', 'Ne fazla ne eksik, ihtiyacı kadar.', <DrinkScene />],
   ['Siz keyfini çıkarın', 'Her gün sulamayı düşünmenize gerek kalmaz.', <img src={img('home-hero', 700, 770)} alt="" loading="lazy" className="h-full w-full object-cover" />],
 ]
-
-// Kampanya slaytları (ana görsel)
-const slides = [
-  { photo: 'shade-room', alt: 'Güneşli bir salonda, gölgesi duvara düşen yucca', eyebrow: SALES_OPEN ? 'Kendi kendini sulayan saksılarda' : 'Çok yakında satışta', title: <>Evinize düşen<br />en güzel gölge</>, text: 'Özenle seçilmiş salon bitkileri, kapınıza saksısına dikilmiş ve sulanmış olarak gelir.', cta: [SALES_OPEN ? 'Alışverişe başlayın' : 'Bitkileri keşfedin', '/bitkiler'], more: ['Büyük bitkiler', '/bitkiler?boyut=Büyük'] },
-  { photo: 'size-buyuk', alt: 'Salonda büyük bir salon bitkisi', eyebrow: 'Bursa içi', title: <>Bursa’ya<br />aynı gün teslimat</>, text: SALES_OPEN ? `Hafta içi ${SAME_DAY_CUTOFF}’e kadar verdiğiniz siparişi kendi ekibimizle aynı gün kapınıza getiriyoruz.` : `Satışa açıldığımızda, hafta içi ${SAME_DAY_CUTOFF}’e kadar verdiğiniz siparişi kendi ekibimiz aynı gün kapınıza getirecek.`, cta: [SALES_OPEN ? 'Hemen sipariş verin' : 'Bitkilere göz atın', '/bitkiler'] },
-  { photo: 'home-hero', alt: 'Odada duran bir bitki', eyebrow: 'Yeni · 3B', title: <>Almadan önce<br />odanızda görün</>, text: 'Her bitkiyi telefon kameranızla, gerçek boyuyla odanıza yerleştirin. Nereye yakışacağını görün, sonra karar verin.', cta: ['Bitkinizi seçin', '/bitkiler'], room: true },
-]
-
-// Ana görsel: kendiliğinden ilerleyen slayt (telefonda kaydırarak da geçilir)
-function Hero({ roomTo }) {
-  const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const touch = useRef(null)
-  useEffect(() => {
-    if (paused) return
-    const t = setInterval(() => setI((n) => (n + 1) % slides.length), 6500)
-    return () => clearInterval(t)
-  }, [paused, i])
-  const go = (d) => setI((n) => (n + d + slides.length) % slides.length)
-  return (
-    <section
-      className="relative h-[64svh] max-h-[640px] min-h-[460px] overflow-hidden bg-moss"
-      aria-roledescription="slayt gösterisi"
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-      onTouchStart={(e) => { touch.current = e.touches[0].clientX }}
-      onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - (touch.current ?? 0); if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1) }}
-    >
-      {slides.map((sl, n) => (
-        <div key={n} className={`absolute inset-0 transition-opacity duration-1000 ${n === i ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={n !== i}>
-          <img src={img(sl.photo, 2200, 1300)} alt={sl.alt} className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[7000ms] ease-out ${n === i ? 'scale-105' : 'scale-100'}`} loading={n ? 'lazy' : 'eager'} />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/5 md:bg-gradient-to-r md:from-black/70 md:via-black/30 md:to-transparent" />
-          <div className="container-x relative flex h-full flex-col justify-end pb-16 text-cream md:justify-center md:pb-0">
-            <p className="font-ui text-xs font-medium uppercase tracking-[0.2em] text-brass-light">{sl.eyebrow}</p>
-            <h2 className="h-display mt-3 max-w-2xl text-[2.75rem] sm:text-6xl lg:text-7xl">{sl.title}</h2>
-            <p className="mt-4 max-w-md font-ui leading-relaxed text-cream/90">{sl.text}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link to={sl.room ? roomTo : sl.cta[1]} className="btn-light">{sl.room ? 'Odanızda deneyin' : sl.cta[0]}</Link>
-              {sl.more && <Link to={sl.more[1]} className="btn border border-cream/50 text-cream hover:bg-cream/10">{sl.more[0]}</Link>}
-              {sl.room && <Link to={sl.cta[1]} className="btn border border-cream/50 text-cream hover:bg-cream/10">{sl.cta[0]}</Link>}
-            </div>
-          </div>
-        </div>
-      ))}
-      <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-2">
-        {slides.map((_, n) => (
-          <button key={n} onClick={() => setI(n)} aria-label={`${n + 1}. slayt`} aria-current={n === i} className={`h-2 rounded-full transition-all ${n === i ? 'w-7 bg-cream' : 'w-2 bg-cream/50 hover:bg-cream/80'}`} />
-        ))}
-      </div>
-      <button onClick={() => go(-1)} aria-label="Önceki" className="absolute bottom-3 right-[4.25rem] hidden h-10 w-10 place-items-center rounded-full bg-cream/15 text-cream backdrop-blur transition hover:bg-cream/30 md:grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg></button>
-      <button onClick={() => go(1)} aria-label="Sonraki" className="absolute bottom-3 right-5 hidden h-10 w-10 place-items-center rounded-full bg-cream/15 text-cream backdrop-blur transition hover:bg-cream/30 md:grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 18l6-6-6-6" /></svg></button>
-    </section>
-  )
-}
 
 // Yana kayan ürün rafı
 function Shelf({ title, to, list }) {
