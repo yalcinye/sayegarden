@@ -22,7 +22,7 @@ const fromUrl = () => {
 
 export default function KitchenGarden() {
   useTitle(KITCHEN.name)
-  useDescription('Kendi kendini sulayan 2’li, 3’lü ve 4’lü saksı seti. Fesleğen, nane, biberiye, kekik, lavanta, biber, çeri domates ve çilek arasından siz seçin.')
+  useDescription('Kendi kendini sulayan 2’li, 3’lü ve 4’lü saksı seti. Fesleğen, nane, maydanoz, biberiye, kekik, lavanta, biber, çeri domates ve çilek arasından siz seçin.')
   const { addKitchen } = useCart()
   const buy = useRef(null), top = useRef(null)
   const [plants, setPlants] = useState(fromUrl)
@@ -51,7 +51,7 @@ export default function KitchenGarden() {
               <KitchenSet plants={plants} active={slot} onPick={pick} names title={what} className="absolute inset-0 h-full w-full" />
               <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 font-ui text-xs font-medium text-moss shadow-sm"><Drop width={14} height={14} /> Kendi kendini sular</p>
             </div>
-            <p className="mt-2 font-ui text-xs text-ink/55">Bitki fotoğrafları gerçektir, yalnızca reyhanınki temsilîdir; saksı seti tasarım görselidir, son hâli biraz farklı olabilir. Fide mevsimine göre çiçeksiz ya da meyvesiz gelebilir.</p>
+            <p className="mt-2 font-ui text-xs text-ink/55">Bitki fotoğrafları gerçektir, yalnızca reyhan ve maydanozunki temsilîdir; saksı seti tasarım görselidir, son hâli biraz farklı olabilir. Fide mevsimine göre çiçeksiz ya da meyvesiz gelebilir.</p>
           </div>
 
           <div>
@@ -81,7 +81,7 @@ export default function KitchenGarden() {
                   </button>
                 ))}
               </div>
-              <div className="mt-5 grid grid-cols-5 items-start gap-x-2 gap-y-4 sm:gap-x-4" role="group" aria-label={`${slot + 1}. saksının bitkisi`}>
+              <div className="mt-5 grid grid-cols-4 items-start gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-4" role="group" aria-label={`${slot + 1}. saksının bitkisi`}>
                 {kitchenPlants.map((p) => (
                   <button key={p.id} onClick={() => put(p.id)} aria-pressed={plants[slot] === p.id} className="group text-center">
                     <KitchenPhoto id={p.id} close className={`aspect-square w-full rounded-full ring-2 ring-offset-2 ring-offset-cream transition ${plants[slot] === p.id ? 'ring-moss' : 'ring-transparent group-hover:ring-moss/40'}`} />
@@ -173,7 +173,7 @@ export default function KitchenGarden() {
         <div className="container-x">
           <h2 className="h-display text-4xl sm:text-6xl">Bitkilerle tanışın</h2>
           <p className="mt-4 max-w-xl font-ui leading-relaxed text-cream/80">Her birinin tadı, kokusu ve huyu ayrı. Sevdiğinizi bulun, setinize ekleyin.</p>
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-5 lg:gap-x-6">
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
             {kitchenPlants.map((p) => (
               <li key={p.id}>
                 <div className="relative">

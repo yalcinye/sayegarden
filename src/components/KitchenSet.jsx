@@ -9,7 +9,7 @@ const POTS = {
   4: { box: [-1, 14, 120], at: [[-70.6, 8.8, 38.6, 14.1], [-21, -21.3, 35.4, 11.8], [24.1, 26.3, 40.5, 15.5], [67.6, -6.6, 37, 12.9]] },
 }
 // Bitkilerin boyu. gur-*.webp kareleri bu boylara göre hazırlandı.
-const HEIGHT = { biberiye: 82, kekik: 70, lavanta: 82, biber: 68, domates: 62, cilek: 50, nane: 66, 'top-feslegen': 60, 'yesil-feslegen': 64, reyhan: 64 }
+const HEIGHT = { biberiye: 82, kekik: 70, lavanta: 82, biber: 68, domates: 62, cilek: 50, nane: 66, 'top-feslegen': 60, 'yesil-feslegen': 64, reyhan: 64, maydanoz: 66 }
 
 // active: seçili saksı. onPick(i): saksıya dokunma. names: bitki adları saksıların üstünde görünür.
 export default function KitchenSet({ plants, active = -1, onPick, names, className = '', title }) {

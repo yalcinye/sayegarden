@@ -3,7 +3,7 @@
 const PRICE = 100
 export const KITCHEN = {
   name: 'Mutfak Bahçesi', to: '/mutfak-bahcesi',
-  keys: 'mutfak bahçesi mutfak balkon tezgah masa set saksı seti ot baharat biberiye kekik lavanta biber çeri domates çilek nane fesleğen top fesleğen yeşil fesleğen reyhan sebze meyve aromatik',
+  keys: 'mutfak bahçesi mutfak balkon tezgah masa set saksı seti ot baharat biberiye kekik lavanta biber çeri domates çilek nane fesleğen top fesleğen yeşil fesleğen reyhan maydanoz sebze meyve aromatik',
 }
 export const kitchenSizes = [
   { n: 2, name: '2’li', price: PRICE },
@@ -25,10 +25,12 @@ export const kitchenPlants = [
   { id: 'top-feslegen', name: 'Top fesleğen', slogan: 'Minik yaprak, büyük koku', say: 'Salatanın üstüne birkaç yaprak serpin, doğramanıza gerek yok.', water: 'cok', sun: 'Günde en az 6 saat güneş', tip: 'Kendiliğinden yuvarlak büyür. Soğuğa dayanmaz.' },
   { id: 'yesil-feslegen', name: 'Yeşil fesleğen', slogan: 'Makarnanın son dokunuşu', say: 'Ocaktan alınca birkaç yaprak koparın, üstüne ekleyin.', water: 'cok', sun: 'Günde en az 6 saat güneş', tip: 'Çiçek tomurcuklarını koparın, yaprak vermeye devam eder.' },
   { id: 'reyhan', name: 'Reyhan', slogan: 'Yazın mor şerbeti', say: 'Kebabın yanına taze taze, şerbetine bol bol.', water: 'cok', sun: 'Günde en az 6 saat güneş', tip: 'Mor yapraklı fesleğen. Tomurcuklarını koparın, soğuktan koruyun.' },
+  { id: 'maydanoz', name: 'Maydanoz', slogan: 'Her yemeğin son yeşili', say: 'Çorbaya, salataya, köfteye; bir tutam kesin, taze taze serpin.', water: 'cok', sun: 'Güneş ya da yarı gölge', tip: 'Dıştaki dalları dipten kesin, ortadan yenisi gelir.' },
 ]
 export const kitchenPlant = (id) => kitchenPlants.find((p) => p.id === id)
 // Reyhanın görseli geçici: yeşil fesleğen fotoğrafı mora boyandı. Gerçek fotoğrafı gelince reyhan/ust-reyhan/gur-reyhan.webp yeni adlarla değiştirilip bu listeden çıkarılacak.
-export const samplePhoto = ['reyhan']
+// Maydanozunki de geçici: Wikimedia Commons, "Parsley leaves.jpg", Jeffery Martin, CC0. Yaprağı kıvırcığa yakın; kendi fotoğrafı gelince aynı yolla değiştirilecek.
+export const samplePhoto = ['reyhan', 'maydanoz']
 export const kitchenPhoto = (id) => `/static/mutfak/${id}.webp`
 // Yakın çekim (seçim daireleri)
 export const potPhoto = (id) => `/static/mutfak/ust-${id}.webp`
@@ -53,12 +55,13 @@ const ideas = [
   { name: 'Bruschetta', how: 'Kızarmış ekmeğe doğranmış domates, fesleğen ve zeytinyağı.', need: [['domates'], basil] },
   { name: 'Fırında tavuk ve patates', how: 'Tepsiye birkaç dal biberiye, üstüne taze kekik.', need: [['biberiye'], ['kekik']] },
   { name: 'Çilekli naneli limonata', how: 'Limon suyu, ezilmiş çilek, birkaç yaprak nane ve buz.', need: [['cilek'], ['nane']] },
-  { name: 'Çoban salata', how: 'Çeri domatesleri ikiye bölün, üstüne taze nane kıyın.', need: [['domates'], ['nane']] },
+  { name: 'Çoban salata', how: 'Çeri domatesleri ikiye bölün, üstüne taze maydanoz ya da nane kıyın.', need: [['domates'], ['maydanoz', 'nane']] },
   { name: 'Biberiyeli et', how: 'Et mühürlenirken tavaya bir dal biberiye ve tereyağı.', need: [['biberiye']] },
   { name: 'Fesleğenli makarna', how: 'Yaprakları en son, ocaktan alınca ekleyin.', need: [['yesil-feslegen']] },
   { name: 'Reyhan şerbeti', how: 'Sıcak suda demleyin, limon ve şekerle soğutun.', need: [['reyhan']] },
   { name: 'Naneli cacık', how: 'Yoğurt, salatalık ve ince kıyılmış taze nane.', need: [['nane']] },
   { name: 'Kekikli köfte', how: 'Harcına taze kekik yapraklarını sıyırıp katın.', need: [['kekik']] },
+  { name: 'Maydanozlu köfte', how: 'Harcına ince kıyılmış bir tutam taze maydanoz.', need: [['maydanoz']] },
   { name: 'Peynirli domates tabağı', how: 'Dilim domates, beyaz peynir, üstüne minik fesleğen yaprakları.', need: [['top-feslegen']] },
   { name: 'Çilekli kahvaltı kâsesi', how: 'Yoğurt, yulaf ve dalından taze çilek.', need: [['cilek']] },
   { name: 'Zeytinyağlı domates', how: 'İkiye bölün, zeytinyağı ve bir tutam tuz yeter.', need: [['domates']] },
@@ -67,7 +70,7 @@ export const kitchenIdeas = (plants) => ideas.map((d) => ({ ...d, uses: d.need.m
 export const kitchenFaqs = [
   { q: 'Seti nereye koymalıyım?', a: 'Bol güneş alan her yere: mutfağa, masaya ya da balkona. Ocağın ve fırının sıcağından uzak tutun. Açık balkonda yağmur suyu hazneyi taşırabilir, saçak altı daha uygundur.' },
   { q: 'Her saksıya farklı bitki seçebilir miyim?', a: 'Evet. Her saksının bitkisini tek tek seçersiniz, isterseniz aynı bitkiden birkaç tane de koyabilirsiniz. Biberiye, kekik ve lavanta kuru toprağı; ötekiler suyu sever. Benzer olanları bir araya getirirseniz bakımı kolaylaşır.' },
-  { q: 'Mutfakta güneş az, yine de olur mu?', a: 'Nane yarı gölgeye de uyar, ötekiler bol güneş ister. Güneş almayan bir tezgâhta zayıf ve seyrek büyürler; biber, domates ve çilek meyve vermeyebilir. Mutfağınız loşsa seti balkona ya da güneşli bir pencere önüne koyun.' },
+  { q: 'Mutfakta güneş az, yine de olur mu?', a: 'Nane ve maydanoz yarı gölgeye de uyar, ötekiler bol güneş ister. Güneş almayan bir tezgâhta zayıf ve seyrek büyürler; biber, domates ve çilek meyve vermeyebilir. Mutfağınız loşsa seti balkona ya da güneşli bir pencere önüne koyun.' },
   { q: 'Su haznesi nasıl çalışır?', a: 'Hazneyi siz doldurursunuz, fitil suyu toprağa taşır. Öteki saksılarımızla aynı mantıktır; [nasıl çalıştığını blogda anlattık](/blog/kendi-kendini-sulayan-saksi-nasil-calisir).' },
   { q: 'Kışın balkonda kalabilir mi?', a: 'Don beklenen gecelerde içeri alın. Biber, domates, fesleğen ve reyhan soğuğa dayanmaz; haznede donan su da saksıya zarar verebilir.' },
   { q: 'Bütün bitkiler her mevsim olur mu?', a: 'Biber, domates, fesleğen ve reyhan sıcak mevsim bitkileridir; en iyi ilkbahar sonundan yaz sonuna kadar büyürler. Ömürleri çoğunlukla bir mevsimdir; mevsimi bitince o saksıya yeni bir bitki dikebilirsiniz.' },
