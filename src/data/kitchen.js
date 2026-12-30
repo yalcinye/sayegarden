@@ -64,18 +64,6 @@ const ideas = [
   { name: 'Zeytinyağlı domates', how: 'İkiye bölün, zeytinyağı ve bir tutam tuz yeter.', need: [['domates']] },
 ]
 export const kitchenIdeas = (plants) => ideas.map((d) => ({ ...d, uses: d.need.map((g) => g.find((id) => plants.includes(id))) })).filter((d) => d.uses.every(Boolean)).slice(0, 4)
-
-// "Mutfağım uygun mu?" (KitchenLight). Işık basamağı: 3 bol güneş, 2 yarım gün, 1 yarı gölge, 0 yetersiz.
-// Kaynak: Penn State ve Iowa State Extension (otlar günde 6–8 saat güneş ister, güney en iyisi; nane ve kekik doğu/batı penceresine de uyar),
-// NDSU Extension (domates ve biber en çok ışığı isteyenler). Pencereden uzaklaştıkça ışık hızla azalır.
-const SUN = { guney: [3, 1, 0], dogu: [2, 1, 0], bati: [2, 1, 0], kuzey: [1, 0, 0] }
-export const sunLevel = (side, far, blocked) => Math.max(0, SUN[side][far] - (blocked ? 1 : 0))
-// Bitkinin [uygun olduğu, idare ettiği] en düşük basamak
-const NEED = { nane: [2, 1], kekik: [2, 2], biber: [3, 3], domates: [3, 3], lavanta: [3, 3] }
-export const sunFit = (id, level) => { const [good, ok] = NEED[id] ?? [3, 2]; return level >= good ? 'iyi' : level >= ok ? 'olur' : 'yok' }
-// Önerilen set: hepsi o ışığa uyan ve su isteği aynı olan bitkiler
-export const sunSet = (level, n) => fillSet(['nane', 'yesil-feslegen', 'top-feslegen', 'cilek'].filter((id) => sunFit(id, level) !== 'yok'), n)
-
 export const kitchenFaqs = [
   { q: 'Seti nereye koymalıyım?', a: 'Bol güneş alan her yere: mutfağa, masaya ya da balkona. Ocağın ve fırının sıcağından uzak tutun. Açık balkonda yağmur suyu hazneyi taşırabilir, saçak altı daha uygundur.' },
   { q: 'Her saksıya farklı bitki seçebilir miyim?', a: 'Evet. Her saksının bitkisini tek tek seçersiniz, isterseniz aynı bitkiden birkaç tane de koyabilirsiniz. Biberiye, kekik ve lavanta kuru toprağı; ötekiler suyu sever. Benzer olanları bir araya getirirseniz bakımı kolaylaşır.' },

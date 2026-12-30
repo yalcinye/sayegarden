@@ -10,7 +10,6 @@ const POTS = {
 }
 // Bitkilerin boyu. gur-*.webp kareleri bu boylara göre hazırlandı.
 const HEIGHT = { biberiye: 82, kekik: 70, lavanta: 82, biber: 68, domates: 62, cilek: 50, nane: 66, 'top-feslegen': 60, 'yesil-feslegen': 64, reyhan: 64 }
-export const bushSize = (id) => Math.max(122, HEIGHT[id] * 1.2 + 30)
 
 // active: seçili saksı. onPick(i): saksıya dokunma. names: bitki adları saksıların üstünde görünür.
 export default function KitchenSet({ plants, active = -1, onPick, names, className = '', title }) {
@@ -22,7 +21,7 @@ export default function KitchenSet({ plants, active = -1, onPick, names, classNa
       {title && <title>{`${title}: ${plants.map((p) => kitchenPlant(p).name).join(', ')}`}</title>}
       <image href={`/static/mutfak/tezgah-${n}.webp`} x="-215" y="-215" width="430" height="430" />
       {order.map((i) => {
-        const p = plants[i], [x, y, rx, ry] = at[i], k = rx / 44.3, size = bushSize(p) * k
+        const p = plants[i], [x, y, rx, ry] = at[i], k = rx / 44.3, size = Math.max(122, HEIGHT[p] * 1.2 + 30) * k
         return (
           <g key={i} transform={`translate(${x} ${y})`} onClick={onPick && (() => onPick(i))} className={onPick ? 'cursor-pointer' : undefined}>
             {/* Saksının ön kenarı bitkinin önünde kalır */}
