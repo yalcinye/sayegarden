@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import KitchenSet from '../components/KitchenSet.jsx'
 import KitchenPhoto from '../components/KitchenPhoto.jsx'
+import KitchenLight from '../components/KitchenLight.jsx'
 import BuyBar from '../components/BuyBar.jsx'
 import OrderJourney from '../components/OrderJourney.jsx'
 import Accordion from '../components/Accordion.jsx'
@@ -24,7 +25,7 @@ export default function KitchenGarden() {
   useTitle(KITCHEN.name)
   useDescription('Kendi kendini sulayan 2’li, 3’lü ve 4’lü saksı seti. Fesleğen, nane, biberiye, kekik, lavanta, biber, çeri domates ve çilek arasından siz seçin.')
   const { addKitchen } = useCart()
-  const buy = useRef(null), top = useRef(null)
+  const buy = useRef(null), top = useRef(null), sun = useRef(null)
   const [plants, setPlants] = useState(fromUrl)
   const [slot, setSlot] = useState(0)
   const [last, setLast] = useState(plants[0]) // sloganı görünen bitki: son dokunulan
@@ -35,6 +36,8 @@ export default function KitchenGarden() {
   const pick = (i) => { setSlot(i); setLast(plants[i]) }
   const put = (id) => { setLast(id); setPlants(plants.map((p, i) => (i === slot ? id : p))); setSlot((slot + 1) % n) }
   const mix = (m) => { setPlants(fillSet(m.plants, n)); setSlot(0); setLast(m.plants[0]) }
+  const go = (ref) => ref.current.scrollIntoView({ behavior: 'smooth' })
+  const takeSet = (set) => { setPlants(set); setSlot(0); setLast(set[0]); go(top) }
   const add = () => addKitchen(plants, qty)
   const said = kitchenPlant(last), unique = [...new Set(plants)].map(kitchenPlant), cook = kitchenIdeas(plants)
   const what = `${KITCHEN.name} ${size.name} set`
@@ -95,7 +98,9 @@ export default function KitchenGarden() {
               </div>
               {water === 'karma' && <p className="mt-5 flex gap-2.5 font-ui text-sm leading-relaxed text-ink/75" aria-live="polite"><Drop width={18} height={18} className="mt-0.5 shrink-0 text-brass-dark" />Biberiye, kekik ve lavanta daha az su ister. Onları kendi aralarında seçerseniz bakımı daha kolay olur.</p>}
 
-              <p className="mt-7 font-ui text-sm font-medium">Kararsız mısınız? Hazır seçin</p>
+              <button type="button" onClick={() => go(sun)} className="mt-5 flex min-h-[44px] items-center gap-2.5 font-ui text-sm font-medium text-moss"><Sun width={19} height={19} className="shrink-0" /><span className="border-b border-current pb-0.5">Mutfağım uygun mu?</span></button>
+
+              <p className="mt-5 font-ui text-sm font-medium">Kararsız mısınız? Hazır seçin</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {kitchenMixes.map((m) => { const set = fillSet(m.plants, n), on = plants.join() === set.join(); return (
                   <button key={m.id} onClick={() => mix(m)} aria-pressed={on} className={`flex items-center gap-3 px-3 py-2.5 text-left sm:flex-col sm:items-start sm:gap-2 ${box(on)}`}>
@@ -167,6 +172,10 @@ export default function KitchenGarden() {
           ))}
         </div>
         <button onClick={() => top.current.scrollIntoView({ behavior: 'smooth' })} className="btn-primary mt-10">Setinizi kurun</button>
+      </section>
+
+      <section ref={sun} className="container-x scroll-mt-36 md:scroll-mt-44 pb-16 lg:pb-24">
+        <KitchenLight plants={plants} onUse={takeSet} onBack={() => go(top)} />
       </section>
 
       <section className="bg-moss py-16 text-cream lg:py-24">
