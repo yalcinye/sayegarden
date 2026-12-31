@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { img, SAME_DAY_CUTOFF, SALES_OPEN } from '../data/products.js'
 
-const TURN = 8000 // bir slaytın ekranda kalma süresi (ms)
+const TURN = 5000 // bir slaytın ekranda kalma süresi (ms)
 const photo = (key) => ({ wide: img(key, 2000, 1000), tall: img(key, 900, 1250) })
 
 // İlk slayt mağazanın ne sattığını anlatır (en çok o görülür), ardından kampanyalar gelir. tab: alttaki kısa ad
