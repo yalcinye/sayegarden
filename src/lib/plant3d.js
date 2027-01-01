@@ -359,6 +359,7 @@ class Builder {
       }
       const m = new THREE.Mesh(mergeGeometries(geos), mat)
       m.name = mat.name
+      m.userData.spans = geos.map((g) => g.index.count) // yaprak yaprak ayırabilmek için (iPhone)
       root.add(m)
     }
     return root
@@ -412,7 +413,8 @@ function leafMat(name, canvas, rough, veins) {
   t.anisotropy = 8
   const m = new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: rough, metalness: 0, vertexColors: true })
   if (veins) { m.normalMap = leafBump(veins); m.normalScale.setScalar(0.55) }
-  m.envMapIntensity = 0.55
+  m.envMapIntensity = 0.4 // beyaz stüdyo ışığı yaprağın rengini soldurmasın
+  if (name !== 'flower') m.color.setRGB(0.86, 0.9, 0.6) // canlı, sıcak yeşil
   m.onBeforeCompile = translucent
   m.customProgramCacheKey = () => 'saye-yaprak'
   m.name = name
@@ -648,6 +650,7 @@ function materials(kind, seed) {
     alocasia: ['arrow', 0.82], lyrata: ['fiddle', 0.78], pachira: ['lance', 0.36],
   }[kind]
   const [leaf, leaf2] = L(...spec)
+  if (kind === 'areca' || kind === 'pothos') [leaf, leaf2].forEach((m) => m.color.setRGB(0.76, 0.9, 0.78)) // rengi zaten sıcak
   const brown = { yucca: '#9C8460', marginata: '#8C8270', compacta: '#7D7458', lyrata: '#857553', pachira: '#8A7A58', schefflera: '#6B6E3F', areca: '#A9A94F' }[kind] || '#4E7B3C'
   const vc = (m) => { m.vertexColors = true; return m }
   return {
@@ -768,13 +771,28 @@ function potMesh(size, color, seed) {
   return g
 }
 
+// Saksı çakılının kalıbı: köşeler ortaktır, toprağa bakan alt yüzler çizilmez (ekran kartının işi dörtte birine iner).
+let pebbleHalf = null
+function pebbleBase() {
+  if (pebbleHalf) return pebbleHalf
+  const u = new THREE.IcosahedronGeometry(1, 1)
+  u.deleteAttribute('uv'); u.deleteAttribute('normal')
+  const g = mergeVertices(u, 1e-4)
+  g.computeVertexNormals()
+  const p = g.attributes.position, ix = g.index.array, keep = []
+  for (let i = 0; i < ix.length; i += 3) if (p.getY(ix[i]) + p.getY(ix[i + 1]) + p.getY(ix[i + 2]) > -0.9) keep.push(ix[i], ix[i + 1], ix[i + 2])
+  g.setIndex(keep)
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.count * 2), 2))
+  return (pebbleHalf = g)
+}
+
 // Dekoratif taş: toprağın üstünü örten çakıllar, üç tonda.
 function stonesMesh(D, hex, seed) {
   const r = rng(seed + 'tas')
   const porous = hex === '#7B4A3A'
   const mats = [-0.16, 0, 0.12].map((p, i) => plain('stone' + i, p < 0 ? mix(hex, '#000000', -p) : mix(hex, '#FFFFFF', p), porous ? 1 : 0.5))
   const lists = [[], [], []]
-  const base = new THREE.IcosahedronGeometry(1, 1)
+  const base = pebbleBase()
   const R = D.ri - 0.4
   const n = Math.round(R * R * 2.6)
   for (let i = 0; i < n; i++) {
@@ -1135,6 +1153,7 @@ function buildBamboo(product, vase, stone) {
   root.userData = {
     kind: 'bamboo', heightCm: plantHeightCm(product), totalCm: plantHeightCm(product), potRadiusCm: foot, potHeightCm: VASE.h, liftCm: 0, standless: true,
     box: { min: box.min.toArray().map(m), max: box.max.toArray().map(m) },
+    fit: { R: 0.24, wide: 0.48 },
     spots: {
       water: vase ? { pos: [m(-R * 0.5), m(VASE.water), m(R * 0.86)], normal: [0, 0, 1] } : null,
       root: { pos: [m(foot * 0.3), m(floor + 1.6), m(foot * 0.95)], normal: [0, 0, 1] },
@@ -1191,6 +1210,11 @@ export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = 
     pot.position.y = lift
   }
   const box = new THREE.Box3().setFromObject(root)
+  // Ekrandaki boy için ölçü: stand ve taş seçilse de seçilmese de aynıdır.
+  pot.updateMatrixWorld(true)
+  const pb = new THREE.Box3().setFromObject(plant)
+  if (hang) pb.union(new THREE.Box3().setFromObject(hang))
+  const reach = Math.max(D.r, D.rb + D.r * 0.15 * 1.1)
   const m = (v) => v / 100
   const pol = (a, rad, y) => [m(Math.sin(a) * rad), m(y), m(Math.cos(a) * rad)]
   const nrm = (a) => [Math.sin(a), 0, Math.cos(a)]
@@ -1204,6 +1228,7 @@ export function buildPlant(product, potColor = '#E3D5BC', { stand = '', stone = 
     potHeightCm: D.h,
     liftCm: lift,
     box: { min: box.min.toArray().map(m), max: box.max.toArray().map(m) },
+    fit: { R: m(Math.max(reach, -pb.min.x, pb.max.x, -pb.min.z, pb.max.z)), wide: m(Math.max(reach, pb.max.x) + Math.max(reach, -pb.min.x)) },
     spots: {
       notch: { pos: pol(NOTCH_AZ, D.r - D.t - notchDepth(D) * 0.45, lift + D.h - 0.8), normal: [0, 1, 0] },
       liner: { pos: pol(deg(25), D.ri + 0.42, lift + D.h - 1.1), normal: [0, 1, 0] },
@@ -1224,28 +1249,123 @@ function twoFaced(geo) {
 }
 // Telefon kamerasında cam ve su, sahnedeki özel ışığı olmadan çizilir; saydamlıkları buna göre ayarlanır.
 const PHONE_OPACITY = { water: 0.22, 'water-top': 0.48, glass: 0.13, 'glass-base': 0.38, 'glass-rim': 0.5 }
-function forPhone(root) {
-  const extra = []
+// iPhone köşe renklerini okumaz: yaprakların açık ve koyu tonları, tonuna göre ayrılmış dört ayrı malzemeyle verilir.
+function shades(mesh) {
+  const { geometry: geo, material: mat } = mesh, ix = geo.index.array, col = geo.attributes.color
+  const spans = mesh.userData.spans || [ix.length], list = []
+  let at = 0
+  for (const n of spans) {
+    const c = [0, 0, 0]
+    for (let i = at; i < at + n; i++) for (let k = 0; k < 3; k++) c[k] += col.array[ix[i] * col.itemSize + k] / n
+    list.push({ at, n, c, l: c[0] + c[1] + c[2] })
+    at += n
+  }
+  const lo = Math.min(...list.map((x) => x.l)), hi = Math.max(...list.map((x) => x.l)), sets = [[], [], [], []]
+  for (const x of list) sets[Math.min(3, Math.floor(((x.l - lo) / (hi - lo || 1)) * 4))].push(x)
+  const g = new THREE.Group()
+  g.matrixAutoUpdate = mesh.matrixAutoUpdate
+  g.position.copy(mesh.position); g.quaternion.copy(mesh.quaternion); g.scale.copy(mesh.scale)
+  sets.filter((s) => s.length).forEach((s, q) => {
+    const ids = new Map(), index = [], total = s.reduce((a, x) => a + x.n, 0), c = [0, 1, 2].map((k) => s.reduce((a, x) => a + x.c[k] * x.n, 0) / total)
+    for (const x of s) for (let i = x.at; i < x.at + x.n; i++) { if (!ids.has(ix[i])) ids.set(ix[i], ids.size); index.push(ids.get(ix[i])) }
+    const sub = new THREE.BufferGeometry()
+    for (const k of ['position', 'normal', 'uv']) {
+      const a = geo.attributes[k], w = a.itemSize, out = new Float32Array(ids.size * w)
+      for (const [from, to] of ids) for (let j = 0; j < w; j++) out[to * w + j] = a.array[from * w + j]
+      sub.setAttribute(k, new THREE.BufferAttribute(out, w))
+    }
+    sub.setIndex(index)
+    const m = mat.clone()
+    m.vertexColors = false
+    m.name = `${mat.name}-${q}`
+    m.color.multiply(new THREE.Color().setRGB(...c, THREE.LinearSRGBColorSpace))
+    m.side = THREE.FrontSide
+    const both = mat.side === THREE.DoubleSide
+    g.add(new THREE.Mesh(both ? twoFaced(sub) : sub, m))
+  })
+  return g
+}
+function forPhone(root, ios) {
+  const extra = [], swap = []
   root.traverse((o) => {
     if (!o.isMesh) return
     const { name } = o.material
     if (name.startsWith('shine')) { extra.push(o); return }
-    if (!(name in PHONE_OPACITY) && !name.startsWith('leaf')) return
     o.material = o.material.clone()
-    o.material.side = THREE.FrontSide
-    if (name.startsWith('leaf')) o.geometry = twoFaced(o.geometry)
-    else o.material.opacity = PHONE_OPACITY[name]
+    o.material.normalMap = null // dosya küçük kalsın: ince kabartmalar gönderilmez
+    if (name in PHONE_OPACITY) { o.material.opacity = PHONE_OPACITY[name]; o.material.side = THREE.FrontSide }
+    if (ios && o.geometry.attributes.color && o.geometry.index) swap.push(o)
+    else if (ios && o.material.side === THREE.DoubleSide) { o.geometry = twoFaced(o.geometry); o.material.side = THREE.FrontSide }
+    else if (!ios && o.geometry.attributes.color) o.geometry = smallColors(o.geometry)
   })
   extra.forEach((o) => o.removeFromParent())
+  swap.forEach((o) => { const p = o.parent; p.remove(o); p.add(shades(o)) })
+  return root
+}
+// Köşe renkleri bayt olarak yazılır: dosya dörtte bir küçülür
+function smallColors(geo) {
+  const g = new THREE.BufferGeometry(), c = geo.attributes.color, out = new Uint8Array(c.count * 4)
+  for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, geo.attributes[k])
+  g.setIndex(geo.index)
+  for (let i = 0; i < c.count; i++) { for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.round(Math.min(1, c.array[i * 3 + k]) * 255); out[i * 4 + 3] = 255 }
+  g.setAttribute('color', new THREE.BufferAttribute(out, 4, true))
+  return g
+}
+
+// iPhone kamerası (Quick Look) için dosya. Gerçek boy metre cinsindendir.
+export async function plantUSDZ(product, potColor, opts) {
+  const { USDZExporter } = await import('three/examples/jsm/exporters/USDZExporter.js')
+  const scene = new THREE.Scene()
+  scene.add(forPhone(buildPlant(product, potColor, opts), true))
+  scene.updateMatrixWorld(true)
+  const buf = await new USDZExporter().parseAsync(scene, { maxTextureSize: 512 })
+  return new Blob([buf], { type: 'model/vnd.usdz+zip' })
+}
+
+// Android'in 3B görüntüleyicisi için hazır parçalar (araclar/3b-parcalari.mjs üretir, api/model.js birleştirir).
+export async function exportParts(products, potColors, stands, stones, bamboos, vaseStones) {
+  const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js')
+  const files = {}, short = (s) => (s === 'Büyük' ? 'b' : 'o')
+  const put = async (name, obj) => {
+    if (files[name]) return
+    const scene = new THREE.Scene(), g = new THREE.Group()
+    g.add(obj)
+    scene.add(forPhone(g, false))
+    // Gözle görülmeyen son basamaklar atılır, dosya çok daha iyi sıkışır
+    g.traverse((o) => { if (o.isMesh) { o.geometry = o.geometry.clone(); for (const [k, keep] of [['position', 0xFFFFFC00], ['normal', 0xFFFE0000], ['uv', 0xFFFFF000]]) { const a = o.geometry.attributes[k]?.array; if (a) { const u = new Uint32Array(a.buffer, a.byteOffset, a.length); for (let i = 0; i < u.length; i++) u[i] = (u[i] & keep) >>> 0 } } } })
+    files[name] = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 512 })
+  }
+  const list = { stand: STAND_LIFT_CM, saksi: potColors.map((c) => c.id), standlar: stands.map((s) => s.id), taslar: stones.map((s) => s.id), bitki: {}, bambu: {} }
+  for (const p of products) {
+    const { size, D, plant, vines: hang } = plantParts(p), g = new THREE.Group()
+    g.add(plant.clone()); if (hang) g.add(hang.clone())
+    list.bitki[p.slug] = short(size)
+    await put(`bitki-${p.slug}`, g)
+    for (const c of potColors) await put(`saksi-${short(size)}-${c.id}`, potMesh(size, c.hex, 'saye'))
+    for (const s of stands) await put(`stand-${short(size)}-${s.id}`, standMesh(D, s.hex).group)
+    for (const s of stones) await put(`tas-${short(size)}-${s.id}`, stonesMesh(D, s.hex, 'saye'))
+  }
+  for (const p of bamboos) {
+    const n = p.bamboo, all = (list.bambu[p.slug] = {})
+    for (const vase of [true, false]) for (const s of [{ id: '0', hex: '' }, ...vaseStones]) {
+      const [stalks, roots, ...rest] = buildBamboo(p, vase, s.hex).children
+      const k = `${vase ? 'v' : 'y'}${s.hex ? 't' : ''}`, parts = [[`dal-${n}`, stalks.position.y, stalks.scale.y], [`kok-${n}-${k}`, 0, 1]]
+      stalks.position.y = 0; stalks.scale.y = 1
+      await put(`dal-${n}`, stalks)
+      await put(`kok-${n}-${k}`, roots)
+      if (vase) { parts.push(['vazo', 0, 1]); await put('vazo', rest.shift()) }
+      if (s.hex) { const f = `cakil-${n}-${vase ? 'v' : 'y'}-${s.id}`; parts.push([f, 0, 1]); await put(f, rest.shift()) }
+      all[`${vase ? 'vazo' : '0'}.${s.id}`] = parts
+    }
+  }
+  return { files, list }
 }
 
 export async function plantGLB(product, potColor, opts) {
   const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js')
   const scene = new THREE.Scene()
   const root = buildPlant(product, potColor, opts)
-  if (product?.bamboo) forPhone(root)
-  // Telefondaki canlı görünüm dosyası küçük kalsın: ince kabartmalar gönderilmez
-  root.traverse((o) => { if (o.isMesh && o.material.normalMap) { o.material = o.material.clone(); o.material.normalMap = null } })
+  forPhone(root, false)
   scene.add(root)
   const buf = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 512 })
   return { blob: new Blob([buf], { type: 'model/gltf-binary' }), info: root.userData }
@@ -1253,15 +1373,8 @@ export async function plantGLB(product, potColor, opts) {
 
 // Fotoğraf modu için: bitkinin seçilen açıdan, şeffaf zeminli resmi.
 // Döner: { canvas, footY } — footY, saksı tabanının merkezinin resimdeki dikey yeri (0–1).
-let renderer = null, env = null
-export function renderSprite(product, potColor, azimuth = 0, px = 900, opts) {
-  const root = buildPlant(product, potColor, opts)
-  root.rotation.y = deg(azimuth)
-  const scene = new THREE.Scene()
-  scene.add(root)
-  const sun = new THREE.DirectionalLight('#FFFAF2', 2.2)
-  sun.position.set(-1.5, 2.5, 2)
-  scene.add(sun)
+// Çizimi sahnenin kendi motoru yapar (stage3d.js → sprite); ikinci bir 3B motoru açılmaz.
+export function renderSprite(renderer, scene, root, px = 900) {
   const box = new THREE.Box3().setFromObject(root)
   const size = box.getSize(new THREE.Vector3())
   const elev = deg(8)
@@ -1278,18 +1391,8 @@ export function renderSprite(product, potColor, azimuth = 0, px = 900, opts) {
   cam.updateProjectionMatrix()
   const aspect = (cam.right - cam.left) / (cam.top - cam.bottom)
   const H = px, W = Math.round(px * aspect)
-  if (!renderer) {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
-    renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.toneMapping = THREE.NeutralToneMapping
-    renderer.toneMappingExposure = 1.04
-    env = studioEnv(renderer)
-  }
-  scene.environment = env
-  scene.environmentIntensity = 0.85
   renderer.setPixelRatio(1)
   renderer.setSize(W, H, false)
-  renderer.setClearColor(0x000000, 0)
   renderer.render(scene, cam)
   const out = document.createElement('canvas')
   out.width = W; out.height = H

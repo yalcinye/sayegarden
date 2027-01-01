@@ -26,8 +26,10 @@ function Person() {
 
 export default function SizeCompare({ product, potColor, pot, stand = '', stone = '', standHex = '#6B4429' }) {
   const art = useRef(null)
+  const fig = useRef(null)
   const [top, setTop] = useState(0)
   const [sp, setSp] = useState(null)
+  const [near, setNear] = useState(false)
   const lift = stand ? STAND_LIFT_CM : 0
   const plantCm = plantHeightCm(product)
 
@@ -35,10 +37,15 @@ export default function SizeCompare({ product, potColor, pot, stand = '', stone 
   useEffect(() => setSp(null), [product])
   useEffect(() => {
     let live = true
-    const t = setTimeout(() => {
+    // Bölüm ekrana yaklaşınca çizilir; sayfa açılırken 3B görünümü bekletmesin.
+    const t = setInterval(() => {
+      const b = fig.current?.getBoundingClientRect()
+      if (!b || b.top > window.innerHeight + 500 || b.bottom < -500) return
+      clearInterval(t)
+      setNear(true)
       sprite(product, pot, 28, stand, stone).then((s) => { if (live) setSp(s) }).catch(() => {})
-    }, 700)
-    return () => { live = false; clearTimeout(t) }
+    }, 400)
+    return () => { live = false; clearInterval(t) }
   }, [product, pot, stand, stone])
 
   const total = sp ? Math.round(sp.heightCm) : plantCm + lift
@@ -75,7 +82,7 @@ export default function SizeCompare({ product, potColor, pot, stand = '', stone 
   const label = Math.min(x0 + Math.max(potW, 40) / 2 + 26, W - 50)
 
   return (
-    <figure className="overflow-hidden rounded-2xl ring-1 ring-ink/5">
+    <figure ref={fig} className="overflow-hidden rounded-2xl ring-1 ring-ink/5">
       <svg viewBox={`0 0 ${W} ${VH}`} className="block h-auto w-full" role="img" aria-label={`${product.name}, yerden yaklaşık ${total} cm; 170 cm boyunda bir insanla karşılaştırma`}>
         <defs>
           <linearGradient id="sc-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F6F1E8" /><stop offset="1" stopColor="#ECE4D6" /></linearGradient>
@@ -123,7 +130,7 @@ export default function SizeCompare({ product, potColor, pot, stand = '', stone 
                 <rect x={x0 + artW * 0.17 - 3} y={floor - lift * U} width="3" height={lift * U} rx="1" />
               </g>
             )}
-            <PlantArt ref={art} product={product} potColor={potColor} />
+            {near && <PlantArt ref={art} product={product} potColor={potColor} />}
           </g>
         )}
 

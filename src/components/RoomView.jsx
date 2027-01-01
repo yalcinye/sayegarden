@@ -10,9 +10,10 @@ import MoodToggle, { EveningWall } from './Mood.jsx'
 import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { plantName, guideFor } from '../lib/plants.js'
+import LiveAr from './LiveAr.jsx'
 
 // "Odanızda görün"
-// 1) Canlı AR: bitkinin 3B modeli, telefon kamerasında zemine GERÇEK BOYUYLA konur (Android: WebXR, iPhone: AR Quick Look).
+// 1) Canlı AR: bitkinin 3B modeli, telefon kamerasında zemine GERÇEK BOYUYLA konur (LiveAr.jsx, lib/ar.js).
 //    Ölçek sabittir; müşteri büyütüp küçültemez, etrafında dolaşabilir.
 // 2) Fotoğraf: odanın fotoğrafına aynı 3B bitkinin görüntüsü konur. Boy perspektiften hesaplanır:
 //    bitkinin piksel boyu = (bitki boyu / kamera yüksekliği) × (taban çizgisi − göz hizası çizgisi)
@@ -21,7 +22,6 @@ import { plantName, guideFor } from '../lib/plants.js'
 
 const load3d = () => import('../lib/plant3d.js')
 const loadStage = () => import('../lib/stage3d.js')
-const loadViewer = () => import('@google/model-viewer')
 
 const sample = () => {
   const narrow = typeof window !== 'undefined' && window.innerWidth < 640
@@ -69,21 +69,17 @@ const spriteCache = new Map()
 export function sprite(product, pot, az, stand = '', stone = '') {
   const key = `${product.id}|${product.size}|${pot}|${az}|${stand}|${stone}`
   if (!spriteCache.has(key)) {
-    spriteCache.set(key, load3d().then(async ({ renderSprite }) => {
-      const s = renderSprite(product, potHex(pot), az, 1000, opts3d(stand, stone))
+    spriteCache.set(key, loadStage().then(async ({ getStage }) => {
+      const s = await getStage().sprite(product, potHex(pot), az, 1000, opts3d(stand, stone))
       const blob = await new Promise((ok) => s.canvas.toBlob(ok, 'image/png'))
       return { url: URL.createObjectURL(blob), w: s.canvas.width, h: s.canvas.height, footY: s.footY, footX: s.footX, topY: s.topY, heightCm: s.heightCm }
     }))
   }
   return spriteCache.get(key)
 }
-// 3B dosya (GLB) — bitki ve seçim (saksı, stand, taş) başına bir kez. AR de aynı dosyayı açar.
-const glbCache = new Map()
-function glbUrl(product, { pot, stand, stone }) {
-  const key = `${product.id}|${product.size}|${pot}|${stand}|${stone}`
-  if (!glbCache.has(key)) glbCache.set(key, load3d().then(({ plantGLB }) => plantGLB(product, potHex(pot), opts3d(stand, stone))).then(({ blob, info }) => ({ url: URL.createObjectURL(blob), info })))
-  return glbCache.get(key)
-}
+// Telefon kamerası için dosyalar (lib/ar.js)
+const makeUsdz = (p, { pot, stand, stone }) => load3d().then(({ plantUSDZ }) => plantUSDZ(p, potHex(pot), opts3d(stand, stone)))
+const glbUrl = (p, { pot, stand, stone }) => load3d().then(({ plantGLB }) => plantGLB(p, potHex(pot), opts3d(stand, stone))).then(({ blob }) => URL.createObjectURL(blob))
 
 // Fotoğrafın ışığı: bölge bölge parlaklık ve sıcaklık. Bitkiler buna göre tonlanır.
 function lightMap(img) {
@@ -152,26 +148,26 @@ function Placed({ item, sp, box, scene, selected, onDown }) {
 // --- 3B görüntüleyici + canlı AR -------------------------------------------------
 // Stüdyo ışığında döner model; ölçü çizgileri, saksıyı tanıtan noktalar ve hazır açılar. Sahne: lib/stage3d.js
 const RAD = Math.PI / 180
-const TAN = Math.tan(15 * RAD) // 30 derecelik görüş açısının yarısı
+const TAN = Math.tan(10 * RAD) // 20 derecelik görüş açısının yarısı (stage3d.js → FOV)
 const PAD = { top: 52, bottom: 68 }
 // Açılar: bitki, saksı ve stand çerçeveye tam sığar; üstteki ve alttaki düğmelerin altında kalmaz.
-export function viewFor(kind, { box, potRadiusCm, liftCm, potHeightCm, standless }, w, h, p) {
+export function viewFor(kind, { box, fit, potRadiusCm, liftCm, potHeightCm, standless }, w, h, p) {
   const frame = p.wide && w > h * 1.2 ? { top: p.wide, bottom: p.wide } : p // geniş çerçevede düğmeler köşede kalır
   const pad = kind === 'dims' ? { top: frame.top + 8, bottom: frame.bottom + (liftCm ? 40 : 8) } : frame // ölçü etiketlerine yer
   const H = box.max[1]
-  const R = Math.max(potRadiusCm / 100, ...[box.min[0], box.max[0], box.min[2], box.max[2]].map(Math.abs)) // dönerken de sığsın
+  const R = fit.R // dönerken de sığsın; stand ve taş seçimiyle değişmez
   const usable = (extra) => Math.max(0.5, (h - frame.top - frame.bottom - extra) / h)
   const shift = (d) => ((pad.bottom - pad.top) / 2) * ((2 * TAN * d) / h)
   const wideFit = R / (TAN * (w / h) * 0.95)
   // Bitkinin ekrandaki boyu hiç değişmez: uzaklık, en çok yer isteyen görünüme (standlı ve ölçülü) göre bir kez bulunur.
   const tall = H + (standless ? 0 : STAND_LIFT_CM - liftCm) / 100
-  const wide = box.max[0] - box.min[0]
+  const wide = fit.wide
   const d = Math.max(
     0.35 * R + Math.max((tall * 0.97 + R * 0.24) / (2 * TAN * usable(0)), wideFit),
     p.solo ? 0 : 0.3 * R + Math.max(tall / (2 * TAN * usable(48)), (wide * 1.12 + 0.2) / (2 * TAN * (w / h) * 0.86)),
     p.solo || standless ? 0 : 0.2 * R + (tall * 0.56 + wide * 0.8) / (2 * TAN * usable(0)),
   )
-  if (kind === 'pot') return { az: 28 * RAD, polar: 68 * RAD, r: Math.max(0.6, (potRadiusCm * (liftCm ? 8.2 : 6.2)) / 100) * Math.max(1, (0.8 * h) / w), target: [0, (liftCm ? (liftCm + potHeightCm) * 0.48 : potHeightCm * 0.42) / 100, 0] }
+  if (kind === 'pot') return { az: 28 * RAD, polar: 68 * RAD, r: 1.52 * Math.max(0.6, (potRadiusCm * (liftCm ? 8.2 : 6.2)) / 100) * Math.max(1, (0.8 * h) / w), target: [0, (liftCm ? (liftCm + potHeightCm) * 0.48 : potHeightCm * 0.42) / 100, 0] }
   if (kind === 'dims') {
     return { az: 0, polar: 84 * RAD, r: d, target: [(box.min[0] + box.max[0]) / 2 - (liftCm ? 0 : 0.04), H / 2 + 0.03 - shift(d), 0] }
   }
@@ -198,6 +194,7 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
   const [info, setInfo] = useState(null)
   const [ready, setReady] = useState(false)
   const [spot, setSpot] = useState(null)
+  const [fail, setFail] = useState(false)
   const now = useRef({})
   now.current = { view, setView, dims, tour, pad, info, cfg, evening }
 
@@ -241,7 +238,7 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
         },
       })
       setInfo(s.show(product, potHex(now.current.cfg.pot), opts3d(now.current.cfg.stand, now.current.cfg.stone)))
-    }).catch(() => live && onStatus('error'))
+    }).catch((e) => { console.error('3B açılamadı:', e); if (live) { setFail(true); onStatus('error') } })
     return () => { live = false; stage.current?.detach(el); stage.current = null }
   }, [product, free]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -319,42 +316,11 @@ export function Viewer3D({ product, cfg, view, setView, dims, tour, evening = fa
       </div>
       {!ready && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          {product.bamboo ? <BambooArt n={product.bamboo} vase={Boolean(cfg.stand)} stone={vaseStone(cfg.stone)?.hex || ''} className="h-3/4 w-auto animate-pulse opacity-25" /> : <PlantArt product={product} potColor={potHex(cfg.pot)} className="h-3/4 w-auto animate-pulse opacity-25" />}
+          {product.bamboo ? <BambooArt n={product.bamboo} vase={Boolean(cfg.stand)} stone={vaseStone(cfg.stone)?.hex || ''} className={`h-3/4 w-auto ${fail ? '' : 'animate-pulse opacity-25'}`} /> : <PlantArt product={product} potColor={potHex(cfg.pot)} className={`h-3/4 w-auto ${fail ? '' : 'animate-pulse opacity-25'}`} />}
+          {fail && <p className="absolute inset-x-6 bottom-20 rounded-full bg-moss/85 px-4 py-2 text-center font-ui text-xs text-cream">3B görünüm bu tarayıcıda açılamadı, çizimi gösteriyoruz.</p>}
         </div>
       )}
       {tour && !spot && ready && <p className="pointer-events-none absolute inset-x-0 bottom-16 mx-auto w-max max-w-[90%] rounded-full bg-moss/85 px-3.5 py-1.5 text-center font-ui text-[11px] text-cream backdrop-blur">Numaralara dokunun · {product.bamboo ? 'bambuyu' : 'saksıyı'} çevirip inceleyin</p>}
-    </div>
-  )
-}
-
-// Telefon kamerasında canlı görünüm: gerçek boyutlu model dosyası arka planda, yalnızca dokunmatik cihazda hazırlanır.
-function ArModel({ product, cfg, onAr, onStatus }) {
-  const ref = useRef(null)
-  const [url, setUrl] = useState('')
-  useEffect(() => {
-    let live = true
-    onAr(null)
-    const t = setTimeout(() => {
-      Promise.all([glbUrl(product, cfg), loadViewer()]).then(([m]) => { if (live) setUrl(m.url) }).catch(() => live && onStatus('error'))
-    }, 1100)
-    return () => { live = false; clearTimeout(t) }
-  }, [product, cfg, onAr, onStatus])
-  useEffect(() => {
-    const el = ref.current
-    if (!el || !url) return
-    const onLoad = () => onAr(Boolean(el.canActivateAR))
-    const onState = (e) => onStatus(e.detail?.status)
-    const onError = () => onStatus('error')
-    el.addEventListener('load', onLoad)
-    el.addEventListener('ar-status', onState)
-    el.addEventListener('error', onError)
-    if (el.loaded) onLoad()
-    return () => { el.removeEventListener('load', onLoad); el.removeEventListener('ar-status', onState); el.removeEventListener('error', onError) }
-  }, [url, onAr, onStatus])
-  if (!url) return null
-  return (
-    <div className="pointer-events-none absolute inset-0 opacity-0" aria-hidden="true">
-      <model-viewer ref={ref} id="saye-3d" src={url} loading="eager" reveal="auto" ar="" ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor" interaction-prompt="none" shadow-intensity="1" style={{ width: '100%', height: '100%', background: 'transparent' }}><span slot="ar-button" /></model-viewer>
     </div>
   )
 }
@@ -384,8 +350,6 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
   useEffect(() => { if (!asSample) onChange?.(cfg); setAdded(false) }, [cfg]) // eslint-disable-line react-hooks/exhaustive-deps
   const price = bam ? bambooPrice(bam, stand, stone) : product.price + standPrice(stand, product.size) + stonePrice(stone)
   const totalCm = Math.round(plantHeightCm(product) + (stand && !bam ? STAND_LIFT_CM : 0))
-  const [ar, setAr] = useState(null) // null: bilinmiyor, true/false
-  const [arNote, setArNote] = useState('')
   const [scene, setScene] = useState(null) // { src, img, horizon, camH, floor, light }
   const [items, setItems] = useState([])
   const [sprites, setSprites] = useState({})
@@ -443,17 +407,6 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
     const t = setTimeout(() => setHint(false), 6000)
     return () => clearTimeout(t)
   }, [hint, mode])
-
-  const onArStatus = useCallback((s) => {
-    if (s === 'failed') setArNote('Canlı görüntü bu cihazda açılamadı. Fotoğrafınızda deneyebilirsiniz.')
-    if (s === 'error') setAr(false)
-  }, [])
-  const startAr = () => {
-    setArNote('')
-    const el = document.getElementById('saye-3d')
-    if (el?.canActivateAR) el.activateAR()
-    else setArNote('Canlı görüntü bu cihazda desteklenmiyor. Fotoğrafınızda deneyebilirsiniz.')
-  }
 
   const newItem = (p, x, base, potId, st = stand, sn = stone) => ({ uid: nextId.current++, product: p, pot: potId || pot, stand: st, stone: sn, x, base, ref: base, az: 0 })
 
@@ -648,7 +601,6 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
           <div className="relative isolate mx-3 h-[56vh] min-h-[320px] shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)] sm:mx-6 lg:mr-0 lg:h-auto lg:flex-1">
             <EveningWall on={evening} />
-            {touch && <ArModel product={product} cfg={cfg} onAr={setAr} onStatus={onArStatus} />}
             <Viewer3D free product={product} cfg={cfg} view={view} setView={setView} dims={dims} tour={tour} evening={evening} onStatus={noop} />
             <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
               <span className="whitespace-nowrap rounded-full bg-white/80 px-3 py-1.5 font-ui text-[11px] font-medium tracking-wide text-moss shadow-sm backdrop-blur">3B · <span className="hidden sm:inline">gerçek boy </span>{heightText(product, totalCm)}</span>
@@ -719,14 +671,9 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
               )}
             </div>
 
-            {ar !== false && (touch || ar) ? (
-              <div>
-                <button onClick={startAr} disabled={ar === null} className={`${btn} w-full border border-cream/30 px-5 py-3.5 text-base hover:bg-cream/10`}>
-                  <Icon d={I.ar} size={22} /> {ar === null ? 'Hazırlanıyor…' : 'Odanızda canlı görün'}
-                </button>
-                <p className="mt-2 text-center font-ui text-xs leading-relaxed text-cream/55">{bam ? 'Kamerayı sehpanıza, masanıza ya da zemine doğrultun; bambunuz gerçek boyuyla oraya konur.' : 'Kamerayı zemine doğrultun; bitki seçtiğiniz saksı ve standla, gerçek boyuyla yere konur.'}</p>
-              </div>
-            ) : !touch ? (
+            {touch ? (
+              <LiveAr product={product} cfg={cfg} makeUsdz={makeUsdz} glbUrl={glbUrl} pageUrl={qrUrl} btn={btn} icon={<Icon d={I.ar} size={22} />} text={bam ? 'Kamerayı sehpanıza, masanıza ya da zemine doğrultun; bambunuz gerçek boyuyla oraya konur.' : 'Kamerayı zemine doğrultun; bitki seçtiğiniz saksı ve standla, gerçek boyuyla yere konur.'} />
+            ) : (
               <div className="flex items-center gap-4 rounded-2xl bg-cream/[0.06] p-4 ring-1 ring-cream/10">
                 <Qr url={qrUrl} />
                 <div>
@@ -734,15 +681,12 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
                   <p className="mt-1 font-ui text-xs leading-relaxed text-cream/60">{bam ? 'Seçtiğiniz bambuyu telefon kameranızda odanıza gerçek boyuyla yerleştirin.' : 'Seçtiğiniz saksı, stand ve taşla bitkiyi telefon kameranızda odanıza gerçek boyuyla yerleştirin.'}</p>
                 </div>
               </div>
-            ) : (
-              <p className="rounded-xl bg-cream/[0.06] px-4 py-3 font-ui text-xs leading-relaxed text-cream/65 ring-1 ring-cream/10">Canlı kamera görüntüsü bu tarayıcıda açılamıyor. Sayfayı Android’de <b className="text-cream">Chrome</b>, iPhone’da <b className="text-cream">Safari</b> ile açarsanız bitkiyi odanızda canlı görebilirsiniz.</p>
             )}
-            {arNote && <p role="alert" className="font-ui text-xs text-[#E8B98F]">{arNote}</p>}
 
             <div>
-              <p className="font-ui text-xs text-cream/60">{ar ? 'ya da odanızın fotoğrafında deneyin' : 'Odanızın fotoğrafında deneyin'}</p>
+              <p className="font-ui text-xs text-cream/60">{touch ? 'ya da odanızın fotoğrafında deneyin' : 'Odanızın fotoğrafında deneyin'}</p>
               <div className="mt-2 grid grid-cols-3 gap-2">
-                <CameraButton onShot={(src, horizon) => open(src, horizon, 140)} onFallback={() => fileInput.current.click()} className={tile} />
+                <CameraButton onShot={(src, horizon) => open(src, horizon, 140)} onNative={pick} className={tile} />
                 <button onClick={() => fileInput.current.click()} className={tile}><Icon d={I.image} /> Galeriden</button>
                 <button onClick={() => { const s = sample(); open(s.src, s.horizon, s.camH, s.at, s.floor) }} disabled={busy} className={tile}><Icon d={I.room} /> {busy ? 'Açılıyor…' : 'Örnek oda'}</button>
               </div>
@@ -841,8 +785,10 @@ export default function RoomView({ product, pot: initialPot, stand: initialStand
 
 // Telefonda kamerayı sayfanın içinde açar; çekim anında telefonun eğimini ölçer,
 // böylece göz hizası çizgisi kendiliğinden doğru yere gelir.
-function CameraButton({ onShot, onFallback, className }) {
+function CameraButton({ onShot, onNative, className }) {
   const [on, setOn] = useState(false)
+  const [denied, setDenied] = useState(false)
+  const native = useRef(null)
   const [level, setLevel] = useState(null)
   const video = useRef(null)
   const stream = useRef(null)
@@ -857,7 +803,8 @@ function CameraButton({ onShot, onFallback, className }) {
   useEffect(() => stop, [])
 
   const start = async () => {
-    if (!navigator.mediaDevices?.getUserMedia) { onFallback(); return }
+    // Siteye kamera izni verilmediyse telefonun kendi kamerası açılır; o, site izni istemez.
+    if (denied || !navigator.mediaDevices?.getUserMedia) { native.current.click(); return }
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         await DeviceOrientationEvent.requestPermission().catch(() => {})
@@ -868,7 +815,7 @@ function CameraButton({ onShot, onFallback, className }) {
       requestAnimationFrame(() => { if (video.current) { video.current.srcObject = stream.current; video.current.play().catch(() => {}) } })
     } catch {
       stop()
-      onFallback()
+      setDenied(true)
     }
   }
   const shoot = () => {
@@ -889,6 +836,8 @@ function CameraButton({ onShot, onFallback, className }) {
   return (
     <>
       <button onClick={start} className={className}><Icon d={I.camera} /> Fotoğraf çek</button>
+      <input ref={native} type="file" accept="image/*" capture="environment" className="hidden" onChange={onNative} />
+      {denied && <p role="status" className="order-last col-span-3 rounded-xl bg-cream/[0.06] px-4 py-3 font-ui text-xs leading-relaxed text-cream/75 ring-1 ring-[#E8B98F]/50">Siteye kamera izni verilmemiş, sorun değil: <b className="text-cream">Fotoğraf çek</b>’e yeniden dokunun, telefonunuzun kendi kamerası açılır.</p>}
       {on && createPortal(
         <div className="fixed inset-0 z-[80] flex flex-col bg-black">
           <video ref={video} playsInline muted className="min-h-0 flex-1 object-cover" />

@@ -110,12 +110,15 @@ export default function OrderJourney({ pot, bamboo, kitchen }) {
   const [on, setOn] = useState(0)
   const root = useRef(null)
   useEffect(() => {
-    let raf = 0, start = 0, last = -1
+    let raf = 0, start = 0, last = -1, looked = -1e9, near = true
     const el = (k) => root.current.querySelectorAll(`[data-a="${k}"]`)
     const set = (k, name, v) => el(k).forEach((x) => x.setAttribute(name, v))
     const tick = (now) => {
       raf = requestAnimationFrame(tick)
       if (!root.current) return
+      // Bölüm ekranda değilken hareket durur: 3B görünümün hızını yemesin.
+      if (now - looked > 250) { looked = now; const b = root.current.getBoundingClientRect(); near = b.bottom > -150 && b.top < window.innerHeight + 150 }
+      if (!near) return
       if (!start) start = now
       const t = now - start, i = Math.floor(t / STEP) % 4, u = (t % STEP) / STEP
       if (i !== last) { last = i; setOn(i) }

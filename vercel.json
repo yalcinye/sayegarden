@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "headers": [{ "source": "/static/fonts/(.*).woff2", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }],
+  "functions": { "api/model.js": { "includeFiles": "modeller/3b/**" } },
+  "headers": [{ "source": "/static/fonts/(.*).woff2", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }, { "source": "/static/3b/isik-(.*).png", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }],
   "redirects": [{ "source": "/qr", "destination": "/bakim", "permanent": false }, { "source": "/foto", "destination": "/ilk-gun", "permanent": false }],
-  "rewrites": [{ "source": "/((?!assets/|static/).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/3b/:ad", "destination": "/api/model?ad=:ad" }, { "source": "/((?!assets/|static/|api/).*)", "destination": "/index.html" }]
 }
