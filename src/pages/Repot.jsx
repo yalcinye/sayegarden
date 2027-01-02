@@ -8,7 +8,7 @@ import { useProducts } from '../products.jsx'
 import { useCart, tl } from '../cart.jsx'
 import { SOON, NotifyLink } from '../components/Soon.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useDescription } from '../lib/useTitle.js'
 
 const SIGNS = [
   ['Kökler dışarı taşıyor', 'İç saksının tabanından ya da haznenin içinden kökler görünüyor.'],
@@ -19,12 +19,13 @@ const SIGNS = [
 const STEPS = [
   ['Hazırlayın', 'Bir gün önce toprağı hafifçe nemlendirin: kök topu dağılmadan çıkar, kökler daha az zorlanır.'],
   ['Çıkarın', 'Saksıyı yan yatırın, gövdeden tutup bitkiyi kök topuyla birlikte nazikçe çekin.'],
-  ['Yerleştirin', 'İç saksının en altına drenaj için bir kat pomza serin; pamuk fitilin ucu pomzanın üstünde, toprağın içinde kalsın. Biraz toprak koyup bitkiyi ortalayın, kenarlarını taze toprakla doldurun.'],
-  ['Besleyin, sulayın, örtün', 'Besini toprağa karıştırın, üstten bir kez sulayın. En son, kalan pomzayı toprağın üstüne serin: toprağı örter, nemini korur. Hazneyi doldurun, gerisini saksı halleder.'],
+  ['Yerleştirin', 'İç saksının en altına drenaj için bir kat pomza serin; pamuk fitilin ucu pomzanın üstünde, toprağın içinde kalsın. Besini taze toprağa karıştırın; biraz toprak koyup bitkiyi ortalayın, kenarlarını doldurun.'],
+  ['Sulayın ve örtün', 'Üstten bir kez sulayın. En son, kalan pomzayı toprağın üstüne serin: toprağı örter, nemini korur. Hazneyi doldurun, gerisini saksı halleder.'],
 ]
 
 export default function Repot() {
   useTitle('Saksı Değişim Paketi')
+  useDescription('Bitkiniz saksısına sığmıyor mu? Bir boy büyük, kendi kendini sulayan saksı, taze toprak, pomza taşı ve bitki besini tek pakette.')
   const { products } = useProducts()
   const { addRepot } = useCart()
   const [from, setFrom] = useState(repotFrom[0].id)

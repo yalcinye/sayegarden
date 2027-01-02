@@ -12,7 +12,7 @@ import { guideFor } from '../lib/plants.js'
 function careLine(p) {
   const g = guideFor(p), best = bestSpots(p, g)
   const light = spotsFor(p, g).includes('c') ? 'Loş köşeye uygun' : best.includes('a') ? 'Güneşli pencere' : best.includes('b') ? 'Aydınlık oda' : ''
-  const water = g?.weeks ? `${g.weeks >= 4 ? 'Ayda' : `${g.weeks} haftada`} bir su` : ''
+  const water = g?.weeks ? `${g.weeks >= 4 ? 'Ayda' : `${g.weeks} haftada`} bir kontrol` : ''
   return [[Sun, light], [Drop, water]].filter(([, t]) => t)
 }
 

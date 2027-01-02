@@ -45,7 +45,9 @@
   .btn-accent { @apply btn bg-moss text-cream hover:bg-moss-dark; }
   .btn-ghost { @apply btn border border-ink/25 text-ink hover:border-ink; }
   .btn-light { @apply btn bg-cream text-moss hover:bg-white; }
-  .link-line { @apply border-b border-current pb-0.5 font-ui text-sm font-medium tracking-wide transition-opacity hover:opacity-70; }
+  .link-line { @apply relative border-b border-current pb-0.5 font-ui text-sm font-medium tracking-wide transition-opacity hover:opacity-70; }
+  /* Görünüşü değiştirmeden parmakla dokunulan alanı büyütür. */
+  .link-line::after { content: ''; position: absolute; inset: -11px -6px; }
   .eyebrow { @apply font-ui text-xs font-medium uppercase tracking-[0.2em] text-brass-dark; }
   .h-display { @apply font-serif font-medium leading-[1.05] tracking-tight; }
   .section-title { @apply font-serif text-4xl font-medium leading-tight tracking-tight sm:text-5xl; }

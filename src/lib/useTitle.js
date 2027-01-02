@@ -7,6 +7,17 @@ export default function useTitle(title) {
   }, [title])
 }
 
+// Aramada görünmemesi gereken sayfalar için (bulunamayan sayfa, favoriler, sepet); sayfadan çıkınca kalkar.
+export function useNoIndex() {
+  useEffect(() => {
+    const el = document.createElement('meta')
+    el.name = 'robots'
+    el.content = 'noindex'
+    document.head.appendChild(el)
+    return () => el.remove()
+  }, [])
+}
+
 // Arama motorları ve paylaşımlar için sayfa açıklaması; sayfadan çıkınca eskisine döner.
 export function useDescription(text) {
   useEffect(() => {

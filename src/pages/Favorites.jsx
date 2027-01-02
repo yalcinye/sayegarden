@@ -3,10 +3,11 @@ import { useProducts } from '../products.jsx'
 import { useFavs } from '../favorites.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Heart } from '../components/FavButton.jsx'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useNoIndex } from '../lib/useTitle.js'
 
 export default function Favorites() {
   useTitle('Favorilerim')
+  useNoIndex()
   const { products, loading } = useProducts()
   const { ids } = useFavs()
   const list = ids.map((id) => products.find((p) => p.id === id)).filter(Boolean)

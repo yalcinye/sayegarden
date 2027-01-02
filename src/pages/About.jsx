@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { img } from '../data/products.js'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useDescription } from '../lib/useTitle.js'
 
 const parts = [
   ['Önce bitki', 'Her bitkiyi formuna ve yaprak sağlığına bakarak seçiyoruz. Durduğu yeri güzelleştirmeyecek bir bitkiyi koleksiyona almıyoruz.'],
@@ -10,6 +10,7 @@ const parts = [
 
 export default function About() {
   useTitle('Hakkımızda')
+  useDescription('Saye, eski dilde gölge demek. Bursa’dan, kendi kendini sulayan saksılarda özenle seçilmiş salon bitkileri gönderen Saye Plant’in hikâyesi.')
   return (
     <>
       <section className="container-x grid items-center gap-10 py-12 md:grid-cols-2 lg:gap-20 lg:py-20">

@@ -8,7 +8,8 @@ import { Leaf, Drop, Sun, Check, Ruler, Thermo, Paw, Help, Chat } from '../compo
 import { useProducts } from '../products.jsx'
 import { toPlants, lightText } from '../lib/plants.js'
 import { wa, ext } from '../lib/whatsapp.js'
-import useTitle from '../lib/useTitle.js'
+import Breadcrumb from '../components/Breadcrumb.jsx'
+import useTitle, { useDescription } from '../lib/useTitle.js'
 import { SALES_OPEN } from '../data/products.js'
 import NotFound from './NotFound.jsx'
 
@@ -41,6 +42,7 @@ export default function CareGuide() {
   const plants = toPlants(products)
   const plant = plants.find((p) => p.slug === slug)
   useTitle(plant && `${plant.name} bakımı`)
+  useDescription(plant && `${plant.name} bakımı: ne sıklıkla sulanır, nasıl bir ışık ister, yaprakları neden sararır? Su, ışık, sıcaklık ve sık görülen sorunlar tek sayfada.`)
   if (!plant && !fresh) return <section className="container-x py-24 text-center text-ink/50">Yükleniyor…</section>
   if (!plant && failed) return <section className="container-x py-24 text-center"><p className="font-serif text-2xl">Bu sayfayı şu an yükleyemedik.</p><button onClick={reload} className="btn-primary mt-6">Tekrar dene</button></section>
   if (!plant) return <NotFound />
@@ -94,7 +96,7 @@ export default function CareGuide() {
   return (
     <>
       <section className="container-x py-8 lg:py-10">
-        <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bakim" className="hover:text-clay">Bakım Kütüphanesi</Link> / <span>{name}</span></nav>
+        <Breadcrumb links={[['Bakım Kütüphanesi', '/bakim']]} current={name} />
         <div className="mt-6 grid items-center gap-8 md:grid-cols-2 lg:gap-16">
           <div>
             <img src={first.image} alt={name} className="aspect-[5/4] w-full rounded-lg bg-sand object-cover" />

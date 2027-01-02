@@ -276,7 +276,7 @@ export function diagnose({ symptom, detail, soil, places = [], guide = null, dat
   PLACES.filter(([id]) => places.includes(id)).forEach(([, t, , p]) => give(t, p))
   plantPoints(guide).forEach(([t, p]) => give(t, p))
   const m = date.getMonth()
-  if (m >= 9 || m <= 1) give('Kış aylarındayız', { ...(detail === 'diri' && { dinlenme: 5.5 }), kuruhava: 0.5, azisik: 0.5, soguk: 0.5, besin: -1, cokgunes: -1, sicak: -1 })
+  if (m >= 9 || m <= 1) give('Günlerin kısaldığı aylardayız', { ...(detail === 'diri' && { dinlenme: 5.5 }), kuruhava: 0.5, azisik: 0.5, soguk: 0.5, besin: -1, cokgunes: -1, sicak: -1 })
   else give('', { dinlenme: -9, cokgunes: 0.5, sicak: 0.5, soguk: -1 })
   // Ayrıntıda hiç geçmeyen neden, ancak ortamdan güçlü destek alırsa listeye girer.
   const all = [...board.values()].filter((r) => r.score >= 2.5).sort((a, b) => b.score - a.score)

@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useNoIndex } from '../lib/useTitle.js'
 
 export default function NotFound() {
   useTitle('Sayfa bulunamadı')
+  useNoIndex()
   return (
     <section className="container-x py-24 text-center">
       <p className="eyebrow">404</p>

@@ -4,7 +4,7 @@ import GiftCardArt from '../components/GiftCardArt.jsx'
 import { giftDesigns, giftValues, SALES_OPEN } from '../data/products.js'
 import { SOON, NotifyLink } from '../components/Soon.jsx'
 import { useCart, tl } from '../cart.jsx'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useDescription } from '../lib/useTitle.js'
 
 const steps = [
   ['Kartı hazırlayın', 'Tasarımı ve tutarı seçin, isterseniz birkaç satır yazın.'],
@@ -17,6 +17,7 @@ const empty = { to: '', email: '', message: '', from: '', date: '' }
 
 export default function GiftCard() {
   useTitle('Hediye Kartı')
+  useDescription('Hangi bitkiyi seveceğinden emin değilseniz Saye Plant hediye kartı gönderin; bitkisini kendisi seçsin.')
   const { addGift } = useCart()
   const [design, setDesign] = useState(giftDesigns[0].id)
   const [value, setValue] = useState(giftValues[1])

@@ -4,7 +4,7 @@ import { Search } from '../components/Icons.jsx'
 import { useProducts } from '../products.jsx'
 import { toPlants, plain } from '../lib/plants.js'
 import { wa, ext } from '../lib/whatsapp.js'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useDescription } from '../lib/useTitle.js'
 import SeasonCard from '../components/SeasonCard.jsx'
 import FirstDayBanner from '../components/FirstDayBanner.jsx'
 import DoctorBanner from '../components/DoctorBanner.jsx'
@@ -12,6 +12,7 @@ import { BAMBOO, bambooPhoto } from '../data/bamboo.js'
 
 export default function CareLibrary() {
   useTitle('Bakım Kütüphanesi')
+  useDescription('Salon bitkilerinin bakım rehberleri: sulama, ışık, sıcaklık, büyüme ve sık görülen sorunlar. Bitkinizi bulun, adım adım okuyun.')
   const { products, loading, failed, reload } = useProducts()
   const [query, setQuery] = useState('')
   const q = plain(query.trim())

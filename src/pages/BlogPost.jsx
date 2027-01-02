@@ -10,6 +10,7 @@ import { priceText } from '../components/Soon.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
 import { Instagram } from '../components/Icons.jsx'
 import { INSTAGRAM, instagramUrl } from '../lib/instagram.js'
+import Breadcrumb from '../components/Breadcrumb.jsx'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 import NotFound from './NotFound.jsx'
 
@@ -105,9 +106,7 @@ export default function BlogPost() {
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <header className="container-x pt-8 lg:pt-12">
-        <nav aria-label="Konum" className="font-ui text-sm text-ink/55">
-          <Link to="/" className="hover:text-ink">Ana sayfa</Link> / <Link to="/blog" className="hover:text-ink">Blog</Link>
-        </nav>
+        <Breadcrumb links={[['Blog', '/blog']]} current={post.title} />
         <div className="mt-6 grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
           <div>
             <span className="inline-block rounded-full bg-mint px-3 py-1 font-ui text-xs font-medium text-moss">{post.tag}</span>

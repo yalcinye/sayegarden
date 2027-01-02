@@ -153,7 +153,7 @@ export default function Header() {
         <aside className={`absolute left-0 top-0 flex h-full w-full max-w-sm flex-col bg-cream transition-transform duration-300 ${menu ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`} role="dialog" aria-label="Menü">
           <div className="flex h-[72px] items-center justify-between border-b border-ink/10 px-6">
             <Logo />
-            <button onClick={() => setMenu(false)} aria-label="Menüyü kapat"><Close width={22} height={22} /></button>
+            <button onClick={() => setMenu(false)} aria-label="Menüyü kapat" className="-mr-3 grid h-11 w-11 place-items-center"><Close width={22} height={22} /></button>
           </div>
           <nav className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6 py-3">
             {links.map((l) => (

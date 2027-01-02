@@ -23,7 +23,7 @@ export default function KitchenFeature() {
         <div className="mt-6 flex gap-2" role="group" aria-label="Set boyu">
           {kitchenSizes.map((s) => <button key={s.n} onClick={() => { setPlants(s.n > n ? [...plants, ...fillSet(['cilek', 'top-feslegen'], s.n - n)] : plants.slice(0, s.n)); setSlot(0) }} aria-pressed={n === s.n} className={`h-11 rounded-full px-5 font-ui text-sm font-medium ring-1 transition-colors ${n === s.n ? 'bg-moss text-cream ring-moss' : 'ring-ink/20 hover:bg-cream'}`}>{s.name}</button>)}
         </div>
-        <ul className="mt-6 grid max-w-md grid-cols-5 gap-x-2 gap-y-4 sm:gap-x-4" aria-label="Bitki seçin">
+        <ul className="mt-6 grid max-w-md grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-4" aria-label="Bitki seçin">
           {kitchenPlants.map((p) => (
             <li key={p.id}><button onClick={() => put(p.id)} aria-label={`${slot + 1}. saksıya ${p.name}`} className="group block w-full text-center">
               <KitchenPhoto id={p.id} close className={`aspect-square w-full rounded-full ring-2 ring-offset-2 ring-offset-mint transition ${plants[slot] === p.id ? 'ring-moss' : 'ring-transparent group-hover:ring-moss/40'}`} />

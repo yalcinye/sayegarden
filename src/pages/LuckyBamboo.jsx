@@ -13,6 +13,7 @@ import { SAME_DAY_CUTOFF, SALES_OPEN } from '../data/products.js'
 import { priceText, NotifyLink } from '../components/Soon.jsx'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
+import Breadcrumb from '../components/Breadcrumb.jsx'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 
 const ICONS = { drop: Drop, leaf: Leaf, sun: Sun, thermo: Thermo }
@@ -63,7 +64,7 @@ export default function LuckyBamboo() {
       {room && <RoomView product={p} stand={vase ? VASE : ''} stone={stone} sample={!chosen} evening={evening} setEvening={setEvening} onStalks={count} onChange={(c) => pick(c.stand === VASE, c.stone)} onClose={() => setRoom(false)} />}
       <BuyBar target={buy} name={`${BAMBOO.name}, ${n} dal`} what={`${BAMBOO.name} (${n} dal)`} price={price * qty} onAdd={add} />
       <section ref={top} className="container-x scroll-mt-40 py-8 lg:py-10">
-        <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{BAMBOO.name}</span></nav>
+        <Breadcrumb links={[['Bitkiler', '/bitkiler']]} current={BAMBOO.name} />
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-44 md:self-start">
             <div className="relative isolate aspect-[4/5] w-full overflow-hidden rounded-lg bg-[radial-gradient(ellipse_at_50%_38%,#FDFBF6_0%,#F1EBDF_55%,#E3DACB_100%)] md:aspect-auto md:h-[clamp(400px,calc(100svh-13.5rem),46rem)]">
@@ -165,8 +166,8 @@ export default function LuckyBamboo() {
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
               {SALES_OPEN && <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>}
-              <li className="flex items-center gap-2"><Truck width={18} height={18} /> Bursa içi aynı gün teslimat <span className="text-ink/50">(hafta içi {SAME_DAY_CUTOFF}’e kadar)</span></li>
-              <li className="flex items-center gap-2"><Shield width={18} height={18} /> 30 gün sağlıklı bitki garantisi <span className="text-ink/50">(ilk 48 saatte fotoğrafla)</span></li>
+              <li className="flex items-start gap-2"><Truck width={18} height={18} className="mt-0.5 shrink-0" /><span>Bursa içi aynı gün teslimat <span className="text-ink/60">(hafta içi {SAME_DAY_CUTOFF}’e kadar)</span></span></li>
+              <li className="flex items-start gap-2"><Shield width={18} height={18} className="mt-0.5 shrink-0" /><span>30 gün sağlıklı bitki garantisi <span className="text-ink/60">(ilk 48 saatte fotoğrafla)</span></span></li>
             </ul>
           </div>
         </div>

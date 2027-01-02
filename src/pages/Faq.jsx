@@ -6,7 +6,7 @@ import { img } from '../data/products.js'
 import { faqGroups } from '../data/faqs.js'
 import { plain, slugify } from '../lib/plants.js'
 import { wa, ext } from '../lib/whatsapp.js'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useDescription } from '../lib/useTitle.js'
 
 // Her soru kendi adresini alır (ör. /sss#kargo-ucreti-ne-kadar); bağlantıyla açılınca o soru açık gelir.
 const groups = faqGroups.map((g) => ({ ...g, items: g.items.map((f) => ({ ...f, id: slugify(f.q) })) }))
@@ -28,6 +28,7 @@ function useFaqSchema() {
 
 export default function Faq() {
   useTitle('Sıkça Sorulanlar')
+  useDescription('Kendi kendini sulayan saksılar, bitki bakımı, teslimat, 30 günlük garanti ve hediye seçenekleri hakkında merak edilenler.')
   useFaqSchema()
   const { hash } = useLocation()
   const [query, setQuery] = useState('')

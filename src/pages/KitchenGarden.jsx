@@ -12,6 +12,7 @@ import { SAME_DAY_CUTOFF, SALES_OPEN } from '../data/products.js'
 import { priceText, NotifyLink } from '../components/Soon.jsx'
 import { useCart, tl, FREE_SHIPPING } from '../cart.jsx'
 import { wa, ext } from '../lib/whatsapp.js'
+import Breadcrumb from '../components/Breadcrumb.jsx'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 
 // Adresten gelen seçim: ?bitki=biberiye,kekik,biber (2–4 bitki)
@@ -44,7 +45,7 @@ export default function KitchenGarden() {
     <>
       <BuyBar target={buy} name={what} what={`${what} (${plantList(plants)})`} price={price * qty} onAdd={add} />
       <section ref={top} className="container-x scroll-mt-40 py-8 lg:py-10">
-        <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{KITCHEN.name}</span></nav>
+        <Breadcrumb links={[['Bitkiler', '/bitkiler']]} current={KITCHEN.name} />
         <div className="mt-6 grid gap-8 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-44 md:self-start">
             <div className="relative isolate aspect-[1/1] w-full overflow-hidden rounded-2xl bg-[#E5DCCE] md:aspect-auto md:h-[clamp(420px,calc(100svh-17rem),42rem)]">

@@ -24,8 +24,8 @@ export default function Footer() {
         {cols.map((c) => (
           <div key={c.t}>
             <h2 className="text-xl text-brass-light">{c.t}</h2>
-            <ul className="mt-4 space-y-3 font-ui text-sm text-cream/80">
-              {c.l.map(([label, to]) => (<li key={label}><Link to={to} className="hover:text-white">{label}</Link></li>))}
+            <ul className="mt-2.5 font-ui text-sm text-cream/80">
+              {c.l.map(([label, to]) => (<li key={label}><Link to={to} className="inline-block py-1.5 hover:text-white">{label}</Link></li>))}
             </ul>
           </div>
         ))}

@@ -14,7 +14,7 @@ import { plain, guideFor } from '../lib/plants.js'
 import { inLight } from '../components/CareArt.jsx'
 import { ICONS } from '../components/FinderIcons.jsx'
 import { recentIds } from '../lib/recent.js'
-import useTitle from '../lib/useTitle.js'
+import useTitle, { useDescription } from '../lib/useTitle.js'
 import PetBanner from '../components/PetBanner.jsx'
 import { Search, PawMark } from '../components/Icons.jsx'
 
@@ -25,6 +25,15 @@ const LIGHTS = [
   ['c', 'Loş köşe', 'Loş köşelere dayananlar', 'Az ışıkta da yeşil kalan bitkiler. Loşta daha yavaş büyürler; aydınlık bir odada daha gür olurlar.'],
   ['d', 'Lamba ışığı', 'Lamba ışığına dayananlar', 'Her gün 14–16 saat açık kalan bir lambayla idare edebilen bitkiler. Biraz gün ışığı her zaman daha iyidir.'],
 ]
+
+// Google ve paylaşımlarda görünen kategori açıklamaları.
+const ABOUT = {
+  kolay: 'Az ilgiyle yaşayan, yeni başlayanlara uygun salon bitkileri. Kendi kendini sulayan saksılarında gelir.',
+  'az-isik': 'Loş köşelere dayanan salon bitkileri: paşa kılıcı, zamia ve ötekiler. Kendi kendini sulayan saksılarında gelir.',
+  'evcil-dostu': 'ASPCA listesine göre kedi ve köpekler için zehirli olmayan salon bitkileri. Kendi kendini sulayan saksılarında gelir.',
+  buyuk: 'Salonun boş köşesini dolduran büyük bitkiler. Kendi kendini sulayan saksılarında, dikilmiş ve sulanmış olarak gelir.',
+  hediye: 'Hediye edilecek salon bitkileri. Saksı rengini siz seçin, kişisel notunuzu fiyat bilgisi olmadan ekleyelim.',
+}
 
 const sorts = { onerilen: 'Önerilen', artan: 'Fiyat: düşükten yükseğe', azalan: 'Fiyat: yüksekten düşüğe' }
 
@@ -62,6 +71,7 @@ export default function Shop() {
 
   const title = categories.find((c) => c.id === cat)?.name || (size ? `${size} Bitkiler` : light ? LIGHTS.find(([id]) => id === light)[2] : 'Tüm Bitkiler')
   useTitle(title)
+  useDescription(ABOUT[cat] || (size ? `${size} boy salon bitkileri: saksısına dikilmiş ve sulanmış olarak, kendi kendini sulayan saksısında gelir.` : light ? LIGHTS.find(([id]) => id === light)[3] : 'Deve tabanından paşa kılıcına, kendi kendini sulayan saksılarda salon bitkileri. Işığa, boya ve bakım kolaylığına göre seçin.'))
   const note = LIGHTS.find(([id]) => id === (light || (cat === 'az-isik' && 'c')))?.[3]
   const setFilter = (key, value) => {
     const next = new URLSearchParams(params)
@@ -113,6 +123,7 @@ export default function Shop() {
         </Link></>
       )}
 
+      <h2 className="sr-only">Bitki listesi</h2>
       <div className="mt-8 flex items-center justify-between gap-4 font-ui text-sm">
         <span className="text-ink/60">{loading || (!total && hits.length) ? '' : `${total} bitki`}</span>
         {SALES_OPEN && <label className="flex items-center gap-2">

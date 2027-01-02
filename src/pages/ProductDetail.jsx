@@ -19,6 +19,7 @@ import StoneArt from '../components/StoneArt.jsx'
 import { LightRoom, WaterSteps, spotsFor, bestSpots } from '../components/CareArt.jsx'
 import PhotoCredit from '../components/PhotoCredit.jsx'
 import { family, plantName, careUrl, lightText, guideFor } from '../lib/plants.js'
+import Breadcrumb from '../components/Breadcrumb.jsx'
 import useTitle, { useDescription } from '../lib/useTitle.js'
 import SizeCompare from '../components/SizeCompare.jsx'
 import SetCard from '../components/SetCard.jsx'
@@ -176,7 +177,7 @@ export default function ProductDetail() {
       <MiniPreview key={p.id} product={p} cfg={cfg3d} gallery={gallery} onOpen={() => setFull(true)} />
       <BuyBar target={buy} name={p.name} price={unitPrice * qty} onAdd={addToCart} />
       <section className="container-x py-8 lg:py-10">
-        <nav className="font-ui text-xs text-ink/55"><Link to="/" className="hover:text-clay">Ana sayfa</Link> / <Link to="/bitkiler" className="hover:text-clay">Bitkiler</Link> / <span>{p.name}</span></nav>
+        <Breadcrumb links={[['Bitkiler', '/bitkiler']]} current={p.name} />
         <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
           <div className="md:sticky md:top-44 md:self-start">
             <div ref={gallery} className="relative">
@@ -300,8 +301,8 @@ export default function ProductDetail() {
             </div>
             <ul className="mt-6 space-y-2 font-ui text-sm text-ink/70">
               {SALES_OPEN && <li className="flex items-center gap-2"><Truck width={18} height={18} /> {tl(FREE_SHIPPING)} üzeri ücretsiz kargo</li>}
-              <li className="flex items-center gap-2"><Truck width={18} height={18} /> Bursa içi aynı gün teslimat <span className="text-ink/50">(hafta içi {SAME_DAY_CUTOFF}’e kadar)</span></li>
-              <li className="flex items-center gap-2"><Shield width={18} height={18} /> 30 gün sağlıklı bitki garantisi <span className="text-ink/50">(ilk 48 saatte fotoğrafla)</span></li>
+              <li className="flex items-start gap-2"><Truck width={18} height={18} className="mt-0.5 shrink-0" /><span>Bursa içi aynı gün teslimat <span className="text-ink/60">(hafta içi {SAME_DAY_CUTOFF}’e kadar)</span></span></li>
+              <li className="flex items-start gap-2"><Shield width={18} height={18} className="mt-0.5 shrink-0" /><span>30 gün sağlıklı bitki garantisi <span className="text-ink/60">(ilk 48 saatte fotoğrafla)</span></span></li>
             </ul>
 
             <div className="mt-10 border-t border-moss/10">
