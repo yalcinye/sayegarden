@@ -99,6 +99,7 @@ export default function LiveAr({ product, cfg, makeUsdz, glbUrl, pageUrl, btn, i
       )}
       <button onClick={start} disabled={!ready} className={`${btn} w-full bg-cream px-5 py-3.5 text-base text-moss hover:bg-white disabled:opacity-60`}>{icon} {ready ? 'Odanızda canlı görün' : 'Hazırlanıyor…'}</button>
       <p className="mt-2 text-center font-ui text-xs leading-relaxed text-cream/55">{text}</p>
+      <p className="mt-1.5 text-center font-ui text-xs leading-relaxed text-cream/80">Bitki koyduğunuz yerde kalır.<br />Tek parmakla taşıyın, iki parmakla döndürün.</p>
       {help ? (
         <div role="status" className="mt-3 rounded-xl bg-cream/[0.06] px-4 py-3 font-ui text-xs leading-relaxed text-cream/75 ring-1 ring-[#E8B98F]/50">
           <b className="text-cream">Kamera açılmadı mı?</b> {HELP[kind]} Olmazsa aşağıdaki “Fotoğraf çek” ile bitkiyi odanızın fotoğrafında görebilirsiniz.
